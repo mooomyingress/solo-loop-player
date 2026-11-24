@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VswjjckVg4smQs89nqqaMA8gtT/o4e+DJ8ziWi4sPRs='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ndRd/rN6IY3F7zWdlse8UsZbzGyp6zLUrkUhubjJCqY='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -146,8 +146,8 @@ body.dragover .app { outline: 2px dashed var(--accent); outline-offset: -4px; }
   height: 100vh;
   min-width: 1080px;
   display: grid;
-  /* top bar · lanes (take the free height) · transport · sub-loop · practice · columns (their content, capped) · status */
-  grid-template-rows: auto minmax(254px, 1fr) auto auto auto minmax(0, 372px) auto;
+  /* top bar · lanes (take the free height) · transport · cards (Sub-loop · Turn · Click) · columns (their content, capped) · status */
+  grid-template-rows: auto minmax(254px, 1fr) auto auto minmax(0, 372px) auto;
   gap: 8px;
   padding: 8px;
 }
@@ -322,20 +322,37 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
 .pos { width: 15.5em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .pos.outside { color: var(--faint); }
 #rate { width: 140px; }
-#rateOut { min-width: 3.2em; text-align: right; }
+#rateOut { min-width: 3.2em; text-align: right; white-space: nowrap; }
+#rateOut .to { color: var(--muted); }
+html.is-phone #rateOut .to { display: none; }
 .presets button { padding: 0 6px; }
 .engine { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .engine.smooth { color: var(--accent); }
-/* practice row (rev 2): the controls wrap one by one (at most two lines with everything on); the practice text takes
-   the rest of the last line */
-.bar.practice { flex-wrap: wrap; row-gap: 5px; column-gap: 7px; padding: 4px 10px; font-size: 12px; }
+/* Cards (2026-11-21, his pick "option 2"): under the transport, three cards side by side: Sub-loop · Turn · Click. Each card:
+   a title and what it does now in words (.ch), its main choice (.cm), then a line of its own settings (.cp). The speed
+   ladder is a split button next to Speed; Advance / Cumulative / Starred only sit in the Phrases panel ("Next phrase"). */
+.bar.practice { display: flex; align-items: stretch; gap: 8px; padding: 0; background: none; border: 0; min-height: 0; font-size: 12px; }
 .bar.practice select:disabled { opacity: 0.5; }
-/* the click options (shown only while Click is on) sit inside their groups without a box of their own */
 .bar.practice .click-opts { display: contents; }
+/* Turn and Click keep their one-line width; the Sub-loop card (which wraps well) gives way first */
+.bar.practice > .card { flex: 1 0 auto; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px 6px; }
+/* the heading never widens its card (width 0 + min-width 100%): the cards share the row by their controls, the words are cut */
+.card > .ch { display: flex; align-items: baseline; gap: 8px; width: 0; min-width: 100%; height: 16px; }
+.og-t { font-size: 9.5px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); user-select: none; white-space: nowrap; }
+.card .og-t, .card .sl-t { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); user-select: none; white-space: nowrap; }
+.card .now { flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: 11.5px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card > .cm { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; row-gap: 4px; min-height: 26px; }
+.card > .cp { display: flex; align-items: center; gap: 5px 14px; flex-wrap: wrap; min-height: 26px; padding-top: 5px; border-top: 1px dashed var(--line); }
+.card .grp { gap: 5px; }
+.card .lbl { color: var(--muted); }
+.card .cp-off { color: var(--faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .sr { position: static; width: auto; height: auto; clip: auto; overflow: visible; margin-left: 3px; }
+.bar.practice > .card.subloop { flex-shrink: 1; }
+html:not(.is-phone) #optBtn { display: none; }
+@media (max-width: 1400px) { .bar.transport .durw, .bar.transport .lw-s { display: none; } }
 /* Sub-loop card (shape of one pass): a card of its own between the transport and the options row. Radiogroup like Gap;
    the Window segment exists only while a fixed length is set. Start / Lead-in / Lead-out open inline under "Options". */
-.bar.subloop { flex-direction: column; align-items: stretch; gap: 0; padding: 4px 10px 3px; font-size: 12px; }
-.sl-row { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .sl-t { font-size: 9.5px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); user-select: none; white-space: nowrap; }
 .shapeseg > button { padding: 0 9px; }
 .shapeseg .tag { color: var(--faint); font-size: 11px; white-space: pre; }
@@ -346,14 +363,10 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
 .sl-win button { height: 24px; padding: 0 8px; }
 .sl-win .nav { padding: 0 9px; font-size: 14px; line-height: 1; }
 .sl-hint { color: var(--faint); font-size: 11.5px; white-space: nowrap; }
-.sl-desc { color: var(--muted); font-size: 11.5px; line-height: 16px; min-height: 16px; padding-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #optBtn { position: relative; gap: 5px; }
 #optBtn .car { width: 8px; height: 8px; fill: currentColor; opacity: 0.6; transition: transform 0.12s; }
 #optBtn[aria-expanded="true"] .car { transform: rotate(180deg); }
 #optBtn .odot { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--star); }
-.sl-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 5px 0 3px; margin-top: 3px; border-top: 1px solid var(--line); }
-.sl-opts[hidden] { display: none; }
-.sl-opts .grp { gap: 4px; }
 .sl-opts select { -webkit-appearance: none; appearance: none; padding: 0 16px 0 6px; field-sizing: content; min-width: 44px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 10px) 52%, calc(100% - 6px) 52%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
@@ -369,37 +382,6 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
 .sl-save input { width: 160px; height: 24px; }
 .sl-save button { height: 24px; padding: 0 8px; }
 .sl-len.naming #saveSub { display: none; }
-/* Visual refresh: three titled groups (Turn, Click, Flow; Shape became the Sub-loop card). The controls still wrap one by one (two lines with
-   everything on); each small-caps title is glued to its group's first control (.og-h) and carries a hairline divider,
-   dropped where a group starts a line (.newline, set by SLP.panels from the layout). */
-.og { display: contents; }
-.og-break { display: none; }
-.og-h { display: inline-flex; align-items: center; gap: 6px; position: relative; white-space: nowrap; }
-.og-h::before { content: ""; position: absolute; left: -4px; top: 3px; bottom: 3px; width: 1px; background: var(--line); }
-.og:first-child .og-h::before, .og-h.newline::before { display: none; }
-.og-t { font-size: 9.5px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); user-select: none; white-space: nowrap; }
-.bar.practice .grp { gap: 4px; }
-/* wide windows (> 1300 px): each group wraps as ONE unit and the row breaks before Click (line 1 Turn + Shape, line 2 Click
-   + Flow + practice text, as the approved mockup). Nothing on line 2 wraps: the practice text gives way first (the ladder part,
-   then the start of the main part, down to 140 px; full text in its title). The forced break is a zero-height line, so the
-   row gap is made of item margins (2.5 px) instead of row-gap. */
-@media (min-width: 1301px) {
-  .bar.practice { column-gap: 10px; row-gap: 0; }
-  .bar.practice > * { margin-top: 2.5px; margin-bottom: 2.5px; }
-  .bar.practice > .og-break { display: block; flex-basis: 100%; height: 0; margin: 0; }
-  .bar.practice > .og { display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
-  .bar.practice .og-h::before { left: -5.5px; }
-  .bar.practice .practice-text { min-width: 140px; }
-}
-/* 1301–1420 px with everything on: after the practice text (down to 120 px) the ladder fields and the Flow buttons tighten */
-@media (min-width: 1301px) and (max-width: 1420px) {
-  .bar.practice { column-gap: 8px; }
-  .bar.practice .practice-text { min-width: 120px; }
-  .bar.practice .ladder-nums input { width: 34px; }
-  .bar.practice .ladder-nums .lbl { font-size: 10.5px; margin-left: 0; }
-  .bar.practice .ladder-nums { gap: 3px; }
-  #cumBtn, #starBtn, #ladBtn, #clickAcc { padding: 0 6px; }
-}
 /* compact selects in the options row: a drawn caret (theme colour) instead of the wide native arrow area */
 .bar.practice select { -webkit-appearance: none; appearance: none; padding: 0 16px 0 6px; field-sizing: content; min-width: 44px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
@@ -409,7 +391,7 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
 .gap-menu button { gap: 6px; }
 .gap-menu button:focus { background: var(--accent-soft); outline: none; }
 .gap-menu .chk { width: 12px; flex: none; text-align: center; color: var(--accent); }
-.practice-text { color: var(--muted); white-space: nowrap; overflow: hidden; flex: 1 1 0; width: 0; min-width: 300px; display: flex; justify-content: safe flex-end; margin-left: 4px; }
+.practice-text { color: var(--muted); white-space: nowrap; overflow: hidden; flex: 1 1 0; width: 0; min-width: 120px; display: flex; justify-content: safe flex-end; margin-left: 4px; }
 /* the important part never shrinks; the speed-ladder part is cut (ellipsis) and gives way first */
 /* refresh: when the line is full the ladder part goes first (shrinks 100000x faster), then the main part is cut at its START
    ("…pass 1 of 2 · your turn": the turn state stays visible); the whole text is in the title */
@@ -431,7 +413,17 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
 /* the click hint ("waits for smooth", "no turn …") sits at the start of the practice text: it never decides a line break, and
    when the space is short the ladder part goes first, then the main text, the hint last (ellipsis; full text in its title) */
 .hint-inline { color: var(--warn); font-size: 11px; white-space: nowrap; flex: 0 0.05 auto; min-width: 4.5em; overflow: hidden; text-overflow: ellipsis; margin-right: 10px; direction: ltr; }
-.ladder-nums input { width: 40px; padding: 0 4px; text-align: right; }
+#ladBtn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#ladBtn[aria-pressed="true"] { position: relative; z-index: 1; font-weight: 600; }
+#ladCaret { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding: 0 5px; color: var(--muted); }
+#ladCaret[aria-expanded="true"] { background: var(--field); color: var(--ink); }
+.lad-menu { left: 0; right: auto; min-width: 230px; padding: 8px 10px; gap: 8px; }
+.lad-menu .lm-h { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lad-menu .ladder-nums { display: grid; grid-template-columns: auto auto; gap: 6px 10px; align-items: center; justify-content: start; }
+.lad-menu .ladder-nums .lbl { margin: 0; color: var(--muted); }
+.lad-menu .u { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.lad-menu .lm-note { color: var(--faint); font-size: 11px; line-height: 15px; max-width: 250px; white-space: normal; }
+.ladder-nums input { width: 46px; padding: 0 4px; text-align: right; }
 /* no spin arrows: they hid the third digit ("100"); ↑ ↓ still step the value */
 .ladder-nums input::-webkit-inner-spin-button, .ladder-nums input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .ladder-nums .lbl { margin-left: 2px; }
@@ -489,6 +481,16 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
 .man { font-size: 10px; color: var(--faint); }
 .detect-line { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--line); }
 .detect-line input[type="range"] { width: 120px; }
+/* "Next phrase" line (2026-11-21): Advance and the two settings that only work with it; dimmed while Advance is Off */
+.adv-line { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.adv-line .og-t { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); user-select: none; white-space: nowrap; margin-right: 2px; }
+.adv-line .grp { gap: 5px; }
+.adv-line .lbl { color: var(--muted); }
+.adv-line select { -webkit-appearance: none; appearance: none; padding: 0 16px 0 6px; field-sizing: content; min-width: 44px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 10px) 52%, calc(100% - 6px) 52%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
+.adv-line.off #cumBtn, .adv-line.off #starBtn { opacity: 0.5; }
+.adv-line .adv-note { color: var(--faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; }
 .progress { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .empty-note { color: var(--muted); padding: 8px; }
 
@@ -585,14 +587,14 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
   .steplegend { display: none; }
   .insp { gap: 6px; padding-top: 6px; padding-bottom: 6px; }
   #chordText { height: 52px; }
-  /* short windows: the Sub-loop card is one line (the description sits after the controls, cut with an ellipsis; full text in its title) */
+  /* short windows: tighter cards; the title sits on the card's top border (no heading line; its words stay in the title's tooltip) */
   html:not(.is-phone) .app { gap: 6px; }
-  html:not(.is-phone) .bar.subloop { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 3px 10px; min-height: 0; }
-  html:not(.is-phone) .sl-row { display: contents; }
-  html:not(.is-phone) .sl-row > .spacer, html:not(.is-phone) .sl-hint { display: none; }
-  html:not(.is-phone) .sl-desc { order: 5; flex: 1 1 0; min-width: 40px; padding: 0; }
-  html:not(.is-phone) #optBtn { order: 6; }
-  html:not(.is-phone) .sl-opts { order: 7; flex: 1 0 100%; margin-top: 0; }
+  html:not(.is-phone) .bar.practice { margin-top: 3px; }
+  html:not(.is-phone) .bar.practice > .card { position: relative; gap: 3px; padding: 7px 10px 4px; }
+  html:not(.is-phone) .card > .ch { position: absolute; top: -7px; left: 8px; width: auto; min-width: 0; max-width: calc(100% - 16px); height: 13px; padding: 0 4px; background: var(--bg); align-items: center; }
+  html:not(.is-phone) .card > .ch .now, html:not(.is-phone) .card > .ch .sl-hint { display: none; }
+  html:not(.is-phone) .card .og-t, html:not(.is-phone) .card .sl-t { line-height: 13px; }
+  html:not(.is-phone) .card > .cp { padding-top: 3px; }
   html:not(.is-phone) .pic-box.ph { height: 60px; }
   html:not(.is-phone) .pic-box.lp { height: 52px; }
   html:not(.is-phone) .insp { gap: 5px; padding-top: 4px; padding-bottom: 4px; }
@@ -614,40 +616,25 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
 @media (max-width: 1300px) {
   #rate { width: 100px; }
   .pos { width: 12.5em; font-size: 12.5px; }
-  .practice-text { min-width: 200px; }
-  /* narrow: tighter practice row, so "phrase · bars · pass · your turn" fits next to the ladder numbers */
-  /* (trade) 5 / 2 px gaps, a tighter Trade button and 32 px ladder fields keep the row at two lines with "your turn" whole */
-  .bar.practice { column-gap: 5px; font-size: 12px; padding: 4px 6px; }
-  .bar.practice .grp { gap: 2px; }
-  .bar.practice select { padding: 0 2px; }
-  /* (refresh) the titles shrink to the hairline; the options-row icons and the "When" word go (the select reads
-     "On my turn" / "Always"); "Silent turn" reads "Silent" (its name and tooltip keep the whole words) */
-  .bar.practice { column-gap: 4px; padding: 4px 5px; }
-  .og-t { display: none; }
-  .click-h:not(.glued) { display: contents; }
-  .click-h:not(.glued) #clickSeg { position: relative; }
-  .click-h:not(.glued) #clickSeg::before { content: ""; position: absolute; left: -2.5px; top: 3px; bottom: 3px; width: 1px; background: var(--line); }
-  #clickSeg.newline::before { display: none; }
-  .og-h::before { left: -2.5px; }
-  .practice-text { margin-left: 2px; }
-  .bar.practice button .ic, .bar.practice label.lbl .ic:not(.keep) { display: none; }
-  .bar.practice button { padding: 0 6px; }
-  .when-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .bar.practice .seg > button { padding: 0 4px; gap: 3px; }
-  .gapgrp .seg > button { font-size: 11px; }
-  .gapgrp .lw { display: none; }
-  .bar.practice .clickseg > button { padding: 0 4px; }
-  .ladder-nums .lbl { font-size: 10.5px; }
-  .bar.practice select { padding: 0 13px 0 4px; min-width: 38px; background-position: calc(100% - 8px) 52%, calc(100% - 4px) 52%; }
-  .bar.practice label.lbl .ic.keep { display: none; }
-  #cumBtn, #starBtn, #ladBtn, #clickAcc { padding: 0 5px; }
   /* the Phrases panel's buttons drop their icons so its header and footer stay on one line each */
   .phrases .panel-head button .ic, .phrases .panel-foot button .ic { display: none; }
+  /* narrow: the practice text may get short (cut at its start, the whole text in its title); Turn and Click may shrink a little */
+  .practice-text { min-width: 90px; }
+  .bar.practice > .card { flex-shrink: 0.25; }
+  .bar.practice > .card.subloop { flex-shrink: 1; }
+  .sl-note { display: none; }
+  /* narrow: the cards drop their button icons, "Silent turn" reads "Silent", the transport's Ladder loses its icon */
+  .bar.practice > .card { padding: 4px 7px 5px; }
+  html:not(.is-phone) .card button .ic, html:not(.is-phone) .card label.lbl .ic:not(.keep), html:not(.is-phone) #ladBtn .ic { display: none; }
+  .card button { padding: 0 6px; }
+  .card .seg > button { padding: 0 5px; gap: 3px; }
+  .gapgrp .lw { display: none; }
+  .card select { padding: 0 13px 0 4px; min-width: 38px; background-position: calc(100% - 8px) 52%, calc(100% - 4px) 52%; }
+  .sl-hint { display: none; }
   #tradeBtn { padding: 0 5px; }
-  #tradeCaret { padding: 0 3px; }
-  #clickVol { width: 48px; }
-  .ladder-nums input { width: 32px; }
-  .ladder-nums .lbl { margin-left: 0; }
+  #tradeCaret, #ladCaret { padding: 0 3px; }
+  #ladBtn { padding: 0 6px; }
+  #clickVol { width: 56px; }
   .appname { display: none; }
   .sync-chip { max-width: 170px; padding: 0 6px; }
 }
@@ -1092,6 +1079,20 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
   .app .bar.practice .ladder-nums[hidden] { display: none; }
   .app .bar.practice .ladder-nums .lbl { font-size: 15px; margin: 0; width: auto; }
   .app .bar.practice .ladder-nums input { width: 100%; height: 44px; text-align: center; }
+  /* (cards, 2026-11-21) the desktop cards become the same titled blocks; the "now" words and the "with the click on" notes
+     stay on the desktop; the speed ladder (#phLadder) and "Next phrase" (#advLine) are moved in by ui-phone.js */
+  .app .bar.practice > .card { flex: none; gap: 8px; padding: 12px 0 14px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  .app .bar.practice > .og.card:last-of-type { border-bottom: 1px solid var(--line); }
+  .app .bar.practice .og > .ch, .app .bar.practice .og > .cm, .app .bar.practice .og > .cp, .app .subloop > .ch { display: contents; }
+  .app .bar.practice .og .now, .app .bar.practice .cp-off { display: none; }
+  /* the Sub-loop description stays under its controls on a phone, as before the cards */
+  .app .subloop > .ch > .sl-desc { order: 1; }
+  .app .subloop > .sl-opts { order: 2; }
+  .app .bar.practice .ladder-nums .u { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); }
+  .app .bar.practice .ladder-nums .u input { flex: 1 1 auto; min-width: 0; }
+  .app .bar.practice > .adv-line { padding: 12px 0 14px; border-bottom: 1px solid var(--line); flex-wrap: nowrap; }
+  .app .bar.practice > .adv-line .adv-note { white-space: normal; font-size: 13px; }
+  html.is-phone #ladWrap { display: none; }
 
   /* Edit tab: the inspector, its tabs as a full-width row; edges stacked; the step arrows all shown */
   .panel.inspector .panel-head { padding: 4px 6px; }
@@ -1302,23 +1303,42 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
     <button id="play" type="button" class="primary" title="Play / pause (Space). A looped phrase starts again from its beginning; Shift-click (Shift+Space) resumes where it stopped"></button>
     <button id="toStart" type="button" title="To the start of the current range (R)"><svg class="ic" aria-hidden="true"><use href="#i-tostart"/></svg>To start</button>
     <button id="loopToggle" type="button" aria-pressed="true" title="Loop on / off (L)"><svg class="ic" aria-hidden="true"><use href="#i-loop"/></svg>Loop</button>
-    <span class="time mono"><span id="now">0:00.000</span> / <span id="dur">-:--</span></span>
+    <span class="time mono"><span id="now">0:00.000</span><span class="durw"> / <span id="dur">-:--</span></span></span>
     <span class="pos" id="posOut" title="Where the playhead is in the form: chorus · bar · chord (Grid tab)"></span>
     <span class="sep"></span>
-    <span class="grp"><label class="lbl" for="rate"><svg class="ic" aria-hidden="true"><use href="#i-speed"/></svg>Speed</label>
+    <span class="grp"><label class="lbl" for="rate"><svg class="ic" aria-hidden="true"><use href="#i-speed"/></svg><span class="lw-s">Speed</span></label>
       <input type="range" id="rate" min="40" max="110" step="1" value="70" title="Speed (Up / Down: ±5%)">
       <output id="rateOut" class="mono" for="rate">70%</output></span>
     <span class="grp presets" id="presets">
       <button type="button" data-rate="50">50</button><button type="button" data-rate="70">70</button><button type="button" data-rate="85">85</button><button type="button" data-rate="100">100</button>
     </span>
+    <span class="split" id="ladWrap">
+      <button type="button" id="ladBtn" aria-pressed="false" title="Speed ladder: start slower and step the speed up every few passes (settings: the arrow)"><svg class="ic" aria-hidden="true"><use href="#i-ladder"/></svg>Ladder</button><button type="button" id="ladCaret" aria-haspopup="dialog" aria-expanded="false" aria-controls="ladMenu" aria-label="Speed ladder settings" title="Speed ladder settings: from, to, step, every"><svg class="glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5h7L5 7.5z"/></svg></button>
+      <div class="menu lad-menu" id="ladMenu" role="dialog" aria-label="Speed ladder settings" hidden>
+        <div class="lm-h">Speed ladder</div>
+        <div class="ladder-nums" id="ladNums">
+          <label class="lbl" for="ladFrom">From</label><span class="u"><input type="number" id="ladFrom" min="40" max="110" step="5" title="Start speed %">%</span>
+          <label class="lbl" for="ladTo">To</label><span class="u"><input type="number" id="ladTo" min="40" max="110" step="5" title="Target speed %">%</span>
+          <label class="lbl" for="ladStep">Step</label><span class="u"><input type="number" id="ladStep" min="1" max="30" step="1" title="Step %">%</span>
+          <label class="lbl" for="ladEvery">Every</label><span class="u"><input type="number" id="ladEvery" min="1" max="32" step="1" title="Passes per step">passes</span>
+        </div>
+        <div class="lm-note" id="ladNote"></div>
+      </div>
+    </span>
+    <span class="practice-text" id="practiceText" title="Current range, played length, passes, gap"><span class="hint-inline" id="clickHint" hidden title="The metronome sounds with smooth playback only (loop on, render ready or 100%), and with On my turn only in a turn gap"></span></span>
     <span class="sep"></span>
     <span class="engine" id="engine" aria-live="off" title="Playback engine"></span>
     <span class="phone-trade phone-only" id="phoneTrade"></span>
   </section>
 
-  <section class="bar subloop" id="subloop" aria-label="Sub-loop">
-    <div class="sl-row">
+  <section class="bar practice" aria-label="Practice">
+  <section class="bar subloop card" id="subloop" aria-label="Sub-loop">
+    <div class="ch">
       <span class="sl-t" id="shapeLbl" title="What one pass of the selected phrase plays: its length and where it starts">Sub-loop</span>
+      <span class="sl-desc now" id="shapeDesc"></span>
+      <span class="sl-hint" id="shapeHint" title="Keys: = longer window, − shorter, , earlier, . later (Shift: half a beat)">= − resize · , . slide</span>
+    </div>
+    <div class="sl-row cm">
       <span class="seg shapeseg" id="shapeSeg" role="radiogroup" aria-labelledby="shapeLbl" title="Sub-loop shape (T cycles)">
         <button type="button" role="radio" aria-checked="false" data-shape="phrase" title="Phrase as played: the loop is exactly the selected phrase or run of phrases, edge to edge. Clears Lead-in / Lead-out">Phrase as played</button>
         <button type="button" role="radio" aria-checked="false" data-shape="fitBeat" title="On the beat: whole beats. An edge within a hair of a beat snaps to it, otherwise it stretches outward. Clears Lead-in / Lead-out">On the beat</button>
@@ -1335,12 +1355,9 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
         <span class="lbl">Slide</span><button type="button" id="winPrev" class="nav" title="Slide the window one beat earlier (,). Shift-click: half a beat" aria-label="Slide the window one beat earlier">‹</button><button type="button" id="winNext" class="nav" title="Slide the window one beat later (.). Shift-click: half a beat" aria-label="Slide the window one beat later">›</button>
         <button type="button" id="winReset" title="Back to the shape you had before the window">Reset</button>
       </span>
-      <span class="spacer"></span>
-      <span class="sl-hint" id="shapeHint" title="Keys: = longer window, − shorter, , earlier, . later (Shift: half a beat)">= − resize · , . slide</span>
       <button type="button" id="optBtn" aria-expanded="false" aria-controls="shapeOpts" title="Options: Lead-in, Lead-out, window Start">Options<svg class="car" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5h7L5 7.5z"/></svg><span class="odot" id="optDot" hidden></span></button>
     </div>
-    <div class="sl-desc" id="shapeDesc"></div>
-    <div class="sl-opts" id="shapeOpts" hidden>
+    <div class="sl-opts cp" id="shapeOpts">
       <span class="grp"><label class="lbl" for="startSel">Start</label>
         <select id="startSel" title="Where a fixed-length window starts (, . slide it)">
           <option value="beat">On the beat</option><option value="phrase">At the phrase</option><option value="half">Half beat</option>
@@ -1350,13 +1367,13 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
       <span class="sl-note" id="optNote"></span>
     </div>
   </section>
-
-  <section class="bar practice" aria-label="Practice">
-    <span class="og" role="group" aria-label="Turn"><span class="og-h"><span class="og-t" aria-hidden="true" title="Your turn: what happens after each pass">Turn</span>
+    <div class="og card" role="group" aria-label="Turn">
+    <div class="og-h ch"><span class="og-t" title="Your turn: what happens after each pass">Turn</span><span class="now" id="turnNow"></span></div>
+    <div class="cm">
     <span class="split" id="tradeWrap">
       <button type="button" id="tradeBtn" aria-pressed="false" title="Trade (Y): one pass with the recording, then your turn"><svg class="ic" aria-hidden="true"><use href="#i-trade"/></svg>Trade</button><button type="button" id="tradeCaret" aria-haspopup="menu" aria-expanded="false" aria-controls="tradeMenu" aria-label="Trade presets" title="Trade presets: choose how your turn sounds"><svg class="glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5h7L5 7.5z"/></svg></button>
       <div class="menu trade-menu" id="tradeMenu" role="menu" aria-label="Trade presets" hidden></div>
-    </span></span>
+    </span>
     <span class="grp gapgrp"><span class="lbl" id="gapLbl">Gap</span>
       <span class="seg" id="gapSeg" role="radiogroup" aria-labelledby="gapLbl" title="Gap between repeats (G cycles)">
         <button type="button" role="radio" aria-checked="false" data-gap="0" title="None: the next pass starts straight away">None</button>
@@ -1366,6 +1383,8 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
       </span>
       <div class="menu gap-menu" id="gapMenu" role="menu" aria-label="Pause between repeats" hidden></div>
     </span>
+    </div>
+    <div class="cp">
     <span class="click-opts" id="clickTurnOpts" hidden>
       <span class="grp"><label class="lbl when-l" for="clickWhen">When</label>
       <select id="clickWhen" title="On my turn: only while the recording is silent (Click only, Silent turn, bar gaps). Always: also with the recording">
@@ -1376,32 +1395,24 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
         <option value="0">Off</option><option value="1">1 beat</option><option value="2">2 beats</option><option value="bar">1 bar</option>
       </select></span>
     </span>
-    </span>
-    <span class="og-break" aria-hidden="true"></span>
-    <span class="og" role="group" aria-label="Click"><span class="og-h click-h"><span class="og-t" aria-hidden="true" title="Metronome on the song’s own beats (C)">Click</span>
+    <span class="cp-off" id="turnOff">Count-in and When: with the click on</span>
+    </div>
+    </div>
+    <div class="og card" role="group" aria-label="Click">
+    <div class="og-h click-h ch"><span class="og-t" title="Metronome on the song’s own beats (C)">Click</span><span class="now" id="clickNow"></span></div>
+    <div class="cm">
     <span class="seg clickseg" id="clickSeg" role="radiogroup" aria-label="Click pattern" title="Metronome (C)"></span>
+    </div>
+    <div class="cp">
     <span class="click-opts" id="clickOpts" hidden>
       <span class="grp"><label class="lbl" for="clickVol" title="Click volume"><svg class="ic keep" aria-hidden="true"><use href="#i-volume"/></svg><span class="sr">Volume</span></label>
       <input type="range" id="clickVol" min="0" max="100" step="1" value="50" title="Click volume"></span>
       <button type="button" id="clickAcc" aria-pressed="true" title="Accent beat 1 (higher and a little louder)"><svg class="ic" aria-hidden="true"><use href="#i-accent"/></svg>Accent</button>
-    </span></span>
     </span>
-    <span class="og" role="group" aria-label="Flow"><span class="og-h"><span class="og-t" aria-hidden="true" title="What happens after several repeats">Flow</span>
-    <span class="grp"><label class="lbl" for="advSel">Advance</label>
-      <select id="advSel" title="Move to the next phrase after this many repeats">
-        <option value="0">Off</option><option value="2">Every 2</option><option value="4">Every 4</option><option value="8">Every 8</option>
-      </select></span></span>
-    <button type="button" id="cumBtn" aria-pressed="false" title="Phrase 1, then 1–2, then 1–3 … (advances with the Advance setting)"><svg class="ic" aria-hidden="true"><use href="#i-cumul"/></svg>Cumulative</button>
-    <button type="button" id="starBtn" aria-pressed="false" title="Advance walks starred phrases only"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Starred only</button>
-    <button type="button" id="ladBtn" aria-pressed="false" title="Step the speed up every few repeats"><svg class="ic" aria-hidden="true"><use href="#i-ladder"/></svg>Speed ladder</button>
-    <span class="grp ladder-nums" id="ladNums" hidden>
-      <span class="lbl">from</span><input type="number" id="ladFrom" min="40" max="110" step="5" title="Start speed %">
-      <span class="lbl">to</span><input type="number" id="ladTo" min="40" max="110" step="5" title="Target speed %">
-      <span class="lbl">step</span><input type="number" id="ladStep" min="1" max="30" step="1" title="Step %">
-      <span class="lbl">every</span><input type="number" id="ladEvery" min="1" max="32" step="1" title="Repeats per step">
-    </span>
-    </span>
-    <span class="practice-text" id="practiceText" title="Current range, played length, passes, gap"><span class="hint-inline" id="clickHint" hidden title="The metronome sounds with smooth playback only (loop on, render ready or 100%), and with On my turn only in a turn gap"></span></span>
+    <span class="cp-off" id="clickOff">Volume and Accent: with the click on</span>
+    </div>
+    </div>
+    <div class="og phone-only" role="group" aria-label="Speed ladder" id="phLadder"><span class="og-h"><span class="og-t">Speed ladder</span></span></div>
   </section>
 
   <section class="cols">
@@ -1430,6 +1441,16 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-
         <label class="lbl" for="sens">More<svg class="ic" aria-hidden="true"><use href="#i-moreph"/></svg></label>
         <span class="spacer"></span>
         <span class="progress" id="detectProgress"></span>
+      </div>
+      <div class="adv-line og" id="advLine" role="group" aria-label="Next phrase">
+        <span class="og-h"><span class="og-t" title="Move on to the next phrase by itself">Next phrase</span></span>
+        <span class="grp"><label class="lbl" for="advSel">Advance</label>
+          <select id="advSel" title="Move to the next phrase after this many passes">
+            <option value="0">Off</option><option value="2">Every 2 passes</option><option value="4">Every 4 passes</option><option value="8">Every 8 passes</option>
+          </select></span>
+        <button type="button" id="cumBtn" aria-pressed="false" title="Cumulative: phrase 1, then 1–2, then 1–3 … (moves with Advance)"><svg class="ic" aria-hidden="true"><use href="#i-cumul"/></svg>Cumulative</button>
+        <button type="button" id="starBtn" aria-pressed="false" title="Advance visits starred phrases only"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Starred only</button>
+        <span class="adv-note" id="advNote"></span>
       </div>
       <ol class="list" id="phraseList"></ol>
       <div class="panel-foot">
@@ -10832,7 +10853,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     U.label(lt, v.song.loopOn ? 'Loop on' : 'Loop off');
     const pct = Math.round(v.song.rate * 100);
     setIfIdle($('#rate'), String(pct));
-    $('#rateOut').textContent = pct + '%';
+    const lad = v.song.practice && v.song.practice.ladder;
+    const ro = $('#rateOut'), rk = pct + '|' + (lad && lad.on ? Math.round(lad.to * 100) : '');
+    if (ro.dataset.k !== rk) { ro.dataset.k = rk; ro.textContent = pct + '%'; if (lad && lad.on) ro.append(h('span', { class: 'to', text: ' → ' + Math.round(lad.to * 100) + '%' })); }
+    $('#rateOut').title = lad && lad.on ? 'Speed ladder on: now ' + pct + '%, rising to ' + Math.round(lad.to * 100) + '%' : 'Speed ' + pct + '%';
     for (const b of U.$$('#presets button')) b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === pct));
     const eng = $('#engine');
     if (eng.textContent !== v.engineText) eng.textContent = v.engineText;
@@ -11033,14 +11057,15 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const saveOpen = () => !$('#saveBox').hidden;
   // Options disclosure (Start, Lead-in, Lead-out): open / closed is a per-viewer preference; a dot on the button and its
   // tooltip name every non-default value while it is closed.
+  const isPhone = () => !!(SLP.phone && SLP.phone.on);
+  const optsShown = () => !isPhone() || !!U.prefs.get('shapeOpts'); // desktop cards: always shown (no Options button)
   function optionsOpen(open) {
     if (open !== undefined) U.prefs.set('shapeOpts', !!open);
-    const on = !!U.prefs.get('shapeOpts');
     options(SLP.store.song());
-    return on;
+    return optsShown();
   }
   function options(song) {
-    const p = song.practice, on = !!U.prefs.get('shapeOpts'), g = song.grid;
+    const p = song.practice, on = optsShown(), g = song.grid;
     const fixed = g ? GH.lengthBeats(g.beatsPerBar, p.length) : null;
     const txt = (id) => { const o = $(id).selectedOptions[0]; return o ? o.textContent : ''; };
     const set = [];
@@ -11055,39 +11080,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const note = fixed ? 'Lead-in and Lead-out are not used with a window.' : 'Start is used only with a window.';
     if ($('#optNote').textContent !== note) $('#optNote').textContent = note;
   }
-  // Options-row layout pass (after a render and on resize).
-  //  · Narrow windows (≤ 1300 px): the controls wrap one by one, but the Click pattern, volume and Accent stay together
-  //    (.glued) when that costs no extra line and leaves the practice text at least 360 px (or its full text); decided from
-  //    scratch every time, so it cannot flip-flop.
-  //  · A group title / Click unit that starts a new line drops its divider (.newline).
-  const ROW_TEXT_MIN = 360;
-  function groupLines() {
-    const row = $('section.practice'), ch = row.querySelector('.click-h'), acc = $('#clickAcc'), seg = $('#clickSeg');
-    const pt = $('#practiceText'), main = pt.querySelector('.pt-main');
-    const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 1300px)').matches;
-    ch.classList.remove('glued');
-    if (narrow && acc.offsetParent && Math.round(seg.getBoundingClientRect().top) !== Math.round(acc.getBoundingClientRect().top)) {
-      const h0 = row.offsetHeight, need = Math.min(ROW_TEXT_MIN, main ? main.scrollWidth + 4 : 0);
-      ch.classList.add('glued');
-      if (row.offsetHeight > h0 || pt.getBoundingClientRect().width < need) ch.classList.remove('glued');
-    }
-    let prevTop = null;
-    for (const el of U.$$('section.practice > *')) {
-      if (el.hidden || el.id === 'subloop' || el.classList.contains('practice-text') || el.classList.contains('og-break')) continue;
-      const isGroup = el.classList.contains('og');
-      for (const c of isGroup ? el.children : [el]) {
-        if (c.hidden || getComputedStyle(c).display === 'none') continue;
-        const kids = getComputedStyle(c).display === 'contents' ? [...c.children].filter((k) => !k.hidden) : [c];
-        for (const k of kids) {
-          const r = k.getBoundingClientRect();
-          if (!r.width) continue;
-          const tp = Math.round(r.top);
-          if (k.classList.contains('og-h') || k === seg) { const nl = prevTop !== null && tp > prevTop + 4; if (k.classList.contains('newline') !== nl) k.classList.toggle('newline', nl); }
-          prevTop = tp;
-        }
-      }
-    }
-  }
+  // (cards, 2026-11-21) the old one-row options layout pass is gone: the cards wrap by themselves. Kept as a hook.
+  function groupLines() {}
   function practice(song) {
     const p = song.practice, g = song.grid;
     trade(song);
@@ -11112,6 +11106,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const on = !!g && p.click !== 'off';
     $('#clickOpts').hidden = !on;
     $('#clickTurnOpts').hidden = !on;
+    $('#clickOff').hidden = on;
+    $('#turnOff').hidden = on;
+    $('#clickOff').textContent = g ? 'Volume and Accent: with the click on' : 'The click needs a bar grid (Grid tab)';
+    $('#turnOff').textContent = g ? 'Count-in and When: with the click on' : 'Count-in and When need a bar grid (Grid tab)';
+    cardWords(song);
     setIfIdle($('#clickWhen'), p.clickWhen);
     const ci = $('#countInSel');
     setIfIdle(ci, String(p.countIn));
@@ -11123,13 +11122,32 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     setIfIdle($('#advSel'), String(p.advanceEvery));
     $('#cumBtn').setAttribute('aria-pressed', String(p.cumulative));
     $('#starBtn').setAttribute('aria-pressed', String(p.starredOnly));
+    const adv = $('#advLine');
+    adv.classList.toggle('off', !p.advanceEvery);
+    const an = !p.advanceEvery ? 'Cumulative and Starred only work with Advance on'
+      : (p.cumulative ? 'grows phrase by phrase' : 'one phrase at a time') + ' every ' + p.advanceEvery + ' passes' + (p.starredOnly ? ', starred only' : '');
+    if ($('#advNote').textContent !== an) { $('#advNote').textContent = an; $('#advNote').title = an; }
     $('#ladBtn').setAttribute('aria-pressed', String(p.ladder.on));
-    $('#ladNums').hidden = !p.ladder.on;
+    $('#ladNums').hidden = isPhone() && !p.ladder.on; // desktop: the numbers live in the Ladder menu, always shown there
+    const L = p.ladder, pc = (x) => Math.round(x * 100) + '%';
+    $('#ladNote').textContent = 'From ' + pc(L.from) + ' up to ' + pc(L.to) + ', +' + Math.round(L.step * 100) + '% every ' + L.every + (L.every === 1 ? ' pass' : ' passes')
+      + (L.on ? '. On.' : '. The Ladder button turns it on.');
     setIfIdle($('#ladFrom'), String(Math.round(p.ladder.from * 100)));
     setIfIdle($('#ladTo'), String(Math.round(p.ladder.to * 100)));
     setIfIdle($('#ladStep'), String(Math.round(p.ladder.step * 100)));
     setIfIdle($('#ladEvery'), String(p.ladder.every));
     groupLines();
+  }
+  // The card headings' words: what Turn and Click do now (the Sub-loop card shows its description, #shapeDesc).
+  function cardWords(song) {
+    const p = song.practice, g = song.grid, S = SLP.store;
+    const bb = g && g.beatsPerBar !== 4 ? 'on the backbeat' : 'on 2 and 4';
+    const click = !g ? 'needs a bar grid' : { off: 'off', all: 'every beat', backbeat: bb, downbeat: 'beat 1 only' }[p.click] || '';
+    const when = !g || p.click === 'off' ? '' : p.clickWhen === 'turn' ? ', on your turn' : ', all the time';
+    const gap = p.gap === 0 || p.gap === '0' ? 'passes run back to back' : p.gap === 'phrase' ? 'you answer every 2nd pass, in silence'
+      : p.gap === 'click' ? 'you play every 2nd pass, over the click' : gapName(p.gap) + ' pause between passes';
+    const turn = (S.tradeOn(p) ? 'trade: ' : '') + gap + (p.countIn && p.countIn !== '0' && g && p.click !== 'off' && p.clickWhen === 'turn' ? ', count-in' : '');
+    for (const [id, t] of [['#turnNow', turn], ['#clickNow', click + when]]) { const el = $(id); if (el.textContent !== t) { el.textContent = t; el.title = t; } }
   }
   // Undo / Redo buttons: disabled when empty; the title says what will be undone.
   function history(H) {
@@ -12519,8 +12537,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *                      More items: every entry clicks the real desktop control, so there is one code path)
  *
  * Phone mode moves nodes: the Trade split button (with its menu) and the practice text into the transport's third row
- * (#phoneTrade), the position text and the engine status into one readout line under the time (#phReadout); leaving
- * phone mode puts them back exactly where they were.
+ * (#phoneTrade), the position text and the engine status into one readout line under the time (#phReadout), the Ladder
+ * button + its numbers and the Next phrase line into the Practice tab; leaving phone mode puts them back exactly where
+ * they were.
  *   select(on)         Select mode of the Phrases tab (a tap on a phrase extends the selection like Shift-click; long press on
  *                      a row turns it on); selUpdate(v) refreshes the selection bar from the page's model
  *   measure()          full-screen sizing (--app-h, --panel-h, html.fullh) on resize / orientationchange / pageshow /
@@ -12549,6 +12568,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       // the Sub-loop card is the first block of the Practice tab
       const sl = $('#subloop'), pr = $('section.practice');
       moved.push([sl, sl.parentNode, sl.nextSibling]); pr.prepend(sl);
+      // (cards, 2026-11-21) the desktop's Ladder split button and the Phrases panel's "Next phrase" line live in the
+      // Practice tab on a phone: the ladder button and its numbers fill the Speed ladder block, Next phrase goes before it
+      const lad = $('#phLadder'), adv = $('#advLine');
+      moved.push([adv, adv.parentNode, adv.nextSibling]); pr.insertBefore(adv, lad);
+      for (const n of [$('#ladBtn'), $('#ladNums')]) { moved.push([n, n.parentNode, n.nextSibling]); lad.append(n); }
     } else if (!phone) {
       while (moved.length) { const [n, parent, next] = moved.pop(); if (parent) parent.insertBefore(n, next); else n.remove(); }
     }
@@ -14181,7 +14205,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       case 'song': queue('songs', 'transport', 'practiceText'); break;
       case 'loops': queue('loops', 'phrases', 'insp', 'practiceText'); break;
       case 'phrases': queue('phrases', 'insp', 'practiceText'); break;
-      case 'practice': queue('practice', 'practiceText', 'insp'); break;
+      case 'practice': queue('practice', 'practiceText', 'insp', 'transport'); break; // transport: the speed readout shows the ladder target
       case 'grid': queue('all'); break;
       case 'sync':
         // another device's changes arrived (not an undo step): the engine follows as after an undo
@@ -14929,6 +14953,25 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     prerenderNext();
   });
   ladNum('#ladFrom', 'from', true); ladNum('#ladTo', 'to', true); ladNum('#ladStep', 'step', true); ladNum('#ladEvery', 'every', false);
+  // Ladder split button (cards, 2026-11-21): the main part turns the ladder on / off, the caret opens its settings (from, to,
+  // step, every). The menu stays open while the numbers are edited (Enter commits a field); Esc, the caret again or a click
+  // outside closes it.
+  const ladWrap = $('#ladWrap'), ladMenu = $('#ladMenu'), ladCaret = $('#ladCaret');
+  function setLadMenu(open, refocus) {
+    if (open) { setMenu(false); setKeys(false); setTradeMenu(false); if (!gapMenu.hidden) setGapMenu(false); }
+    ladMenu.hidden = !open;
+    ladCaret.setAttribute('aria-expanded', String(open));
+    if (open) { const f = $('#ladFrom'); f.focus({ preventScroll: true }); f.select(); }
+    else if (refocus) ladCaret.focus();
+  }
+  ladCaret.addEventListener('click', () => setLadMenu(ladMenu.hidden));
+  ladCaret.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setLadMenu(true); }
+  });
+  ladMenu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setLadMenu(false, true); }
+  });
+  document.addEventListener('click', (e) => { if (!ladMenu.hidden && !ladWrap.contains(e.target)) setLadMenu(false); });
 
   // ---------- undo / redo (rev 2) ----------
   // The store restores the song's data; the engine follows here: the loop region, the practice settings, and the range
@@ -15278,6 +15321,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (e.key === 'Escape') {
       if (!menu.hidden) { setMenu(false); return; }
       if (!tradeMenu.hidden) { setTradeMenu(false); return; }
+      if (!ladMenu.hidden) { setLadMenu(false, true); return; }
       if (!gapMenu.hidden) { setGapMenu(false, true); return; }
       if (!keysPanel.hidden) { setKeys(false); return; }
       if (SLP.syncUI.isOpen) { SLP.syncUI.open(false); $('#syncChip').focus(); return; }
@@ -15387,6 +15431,37 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   SLP.phone.init({ refresh: () => { queue('all'); W.invalidate(); }, status: (m, w) => U.status(m, w) });
   SLP.pwa.init({ engine: E, status: (m, w) => U.status(m, w), playPause: (resume) => playPause(resume), step: (d) => stepPhrase(d),
     songTitle: () => ({ title: song().title, artist: song().artist }) });
+
+  // ---------- Mac app window size (2026-11-21) ----------
+  // The launcher opens a Chrome app window (page URL + ?app=mac), whose size Chrome did not keep: it opened at half the
+  // screen. In that window (never a normal tab, never the phone) the page fills the screen's usable area the first time, then
+  // restores the size and position it last had (saved on resize / move, only while it still fits a screen).
+  (function appWindow() {
+    const appWin = /[?&]app=mac\b/.test(location.search) && !SLP.pwa.mobile && typeof window.resizeTo === 'function';
+    if (!appWin) return;
+    const KEY = 'slp.appWindow';
+    const scr = window.screen;
+    const fits = (b) => b && b.w >= 600 && b.h >= 400 && b.w <= scr.availWidth + 40 && b.h <= scr.availHeight + 40;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+    try {
+      if (fits(saved)) { window.moveTo(saved.x, saved.y); window.resizeTo(saved.w, saved.h); }
+      else { window.moveTo(scr.availLeft || 0, scr.availTop || 0); window.resizeTo(scr.availWidth, scr.availHeight); }
+    } catch (e) { /* not allowed in this window */ }
+    let t = null;
+    const save = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const b = { x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight };
+        if (fits(b)) { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) { /* storage blocked */ } }
+      }, 600);
+    };
+    window.addEventListener('resize', save);
+    setInterval(() => { // a move alone fires no event: check now and then
+      if (document.visibilityState !== 'visible') return;
+      try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || s.x !== window.screenX || s.y !== window.screenY) save(); } catch (e) { /* storage blocked */ }
+    }, 5000);
+  })();
 
   // ---------- start ----------
   applySongToEngine();
