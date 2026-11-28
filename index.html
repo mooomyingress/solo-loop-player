@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A3GUQGZwALl8CQv1XFYd7rhrdWJsWr8W9fRnfLl8KB4='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TuC+K2e7zdozzlYVSlwAECfCl3p+elEMRy5gFkjRlgg='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -899,39 +899,38 @@ html:not(.is-phone) #optBtn { display: none; }
   .bar.transport .grp:not(.presets) { grid-row: 2; grid-column: 4; display: flex; gap: 6px; padding-left: 4px; min-width: 0; }
   #rate { flex: 1 1 auto; width: auto; min-width: 0; }
   #rateOut { min-width: 2.9em; font-size: 15px; font-weight: 600; }
-  /* (2026-11-28) row 3: Ladder (first, right under the speed) · Trade · the practice text. The menus open under the row from
-     its left edge (the splits are not their anchor here). Carets 44 px (tap targets) */
-  .phone-trade { grid-row: 3; grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-width: 0; position: relative; }
-  .phone-trade .split { position: static; flex: none; display: flex; }
-  .phone-trade #tradeBtn, .phone-trade #ladBtn { height: 44px; padding: 0 9px; gap: 5px; font-size: 15px; }
-  .phone-trade #tradeCaret, .phone-trade #ladCaret { height: 44px; width: 44px; justify-content: center; padding: 0; }
-  .phone-trade .split svg.glyph { width: 11px; height: 11px; }
-  .phone-trade .split .ic { width: 15px; height: 15px; flex: none; }
+  /* row 3 (2026-11-28, Dropout added the same day): Ladder (first, right under the speed) · Trade · Dropout, the three splits
+     sharing the row; no practice text on a phone. The menus open under the row from its left edge (the splits are not their
+     anchor here). Carets 44 px (tap targets); the icons go when the row is too narrow for them */
+  .phone-trade { grid-row: 3; grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; min-width: 0; position: relative; }
+  .phone-trade .split { position: static; flex: 1 1 auto; min-width: 0; display: flex; }
+  .phone-trade #tradeBtn, .phone-trade #ladBtn, .phone-trade #dropBtn { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 6px; gap: 4px; justify-content: center; font-size: 14px; font-weight: 400; overflow: hidden; }
+  .phone-trade #tradeBtn[aria-pressed="true"], .phone-trade #ladBtn[aria-pressed="true"], .phone-trade #dropBtn[aria-pressed="true"] { font-weight: 600; }
+  .phone-trade #tradeCaret, .phone-trade #ladCaret, .phone-trade #dropCaret { flex: none; height: 44px; width: 44px; justify-content: center; padding: 0; }
+  .phone-trade .split svg.glyph { width: 10px; height: 10px; }
+  .phone-trade .split .ic { width: 13px; height: 13px; flex: none; }
   .phone-trade .menu { left: 0; right: auto; top: 48px; min-width: 0; width: min(340px, calc(100vw - 24px)); }
   .phone-trade .trade-menu .tm-note { white-space: normal; padding: 4px 12px 6px; }
-  .phone-trade .lad-menu { padding: 12px; gap: 10px; }
-  .phone-trade .lad-menu .lm-h { font-size: 12px; }
+  .phone-trade .lad-menu, .phone-trade .drop-menu { padding: 12px; gap: 10px; }
+  .phone-trade .lad-menu .lm-h, .phone-trade .drop-menu .lm-h { font-size: 12px; }
   .phone-trade .lad-menu .ladder-nums { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px 10px; width: 100%; }
   .phone-trade .lad-menu .ladder-nums .lbl { font-size: 15px; }
   .phone-trade .lad-menu .u { display: flex; min-width: 0; }
   .phone-trade .lad-menu .u input { flex: 1 1 auto; min-width: 0; width: 100%; height: 44px; font-size: 16px; text-align: center; }
   .phone-trade .lm-note { font-size: 13px; line-height: 18px; max-width: none; }
-  .phone-trade .practice-text { flex: 1 1 0; min-width: 0; width: 0; margin: 0; font-size: 13px; justify-content: flex-start; }
-  .phone-trade .practice-text .pt-extra { display: none; }
-  .phone-trade .hint-inline { font-size: 12px; margin-right: 6px; min-width: 0; }
-  /* Dropout: in the Turn block of the Practice tab (its menu opens under it, full width) */
-  .app .bar.practice #dropWrap { position: relative; display: flex; flex-wrap: wrap; align-self: stretch; }
-  .app .bar.practice #dropWrap > button { flex: none; }
-  .app .bar.practice #dropBtn { height: 44px; padding: 0 14px; gap: 6px; font-size: 16px; }
-  .app .bar.practice #dropCaret { height: 44px; width: 44px; justify-content: center; padding: 0; }
-  /* in the flow under the button (the tab scrolls; an absolute menu would open below its bottom edge) */
-  .app .bar.practice .drop-menu { position: static; flex: 1 1 100%; margin-top: 8px; min-width: 0; width: auto; padding: 12px; gap: 10px; box-shadow: none; }
-  .app .bar.practice .drop-menu .lm-h { font-size: 12px; }
-  .app .bar.practice .drop-menu .dm-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; }
-  .app .bar.practice .drop-menu .dm-grid .lbl { font-size: 14px; }
-  .app .bar.practice .drop-menu .seg { display: flex; height: 44px; }
-  .app .bar.practice .drop-menu .seg > button { flex: 1 1 0; height: 44px; padding: 0 2px; justify-content: center; font-size: 14px; min-width: 0; }
-  .app .bar.practice .drop-menu .lm-note { font-size: 13px; line-height: 18px; max-width: none; }
+  .phone-trade .drop-menu .dm-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; }
+  .phone-trade .drop-menu .dm-grid .lbl { font-size: 14px; }
+  .phone-trade .drop-menu .seg { display: flex; height: 44px; }
+  .phone-trade .drop-menu .seg > button { flex: 1 1 0; height: 44px; padding: 0 2px; justify-content: center; font-size: 14px; min-width: 0; }
+  .app .practice-text { display: none; }
+  /* narrow phones (iPhone SE / mini): no icons, so the three words stay whole */
+  @media (max-width: 389px) { .phone-trade .split .ic { display: none; } }
+  /* landscape: the row sits high on the right, so the Dropout menu opens wide to its left (labels beside their choices) to
+     stay above the bottom edge */
+  @media (orientation: landscape) {
+    .phone-trade .drop-menu { left: auto; right: 0; width: min(560px, calc(100vw - 24px)); }
+    .phone-trade .drop-menu .dm-grid { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; }
+  }
 
   /* status: one line at most, above the panels */
   .status:has(> .msg:empty):has(> #statusAsk:empty):has(> .progress:empty) { min-height: 0; }
@@ -12919,8 +12918,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *   menu(open)         the top bar's Menu (proxies for Rename / Add / Delete song, Undo / Redo, Load audio, Sync and the
  *                      More items: every entry clicks the real desktop control, so there is one code path)
  *
- * Phone mode moves nodes: the Ladder and Trade split buttons (with their menus) and the practice text into the transport's
- * third row (#phoneTrade; Ladder first, right under the speed, 2026-11-28; Dropout stays in the Turn block), the position text and the engine status into one readout line under the time (#phReadout), the
+ * Phone mode moves nodes: the Ladder, Trade and Dropout split buttons (with their menus) into the transport's third row
+ * (#phoneTrade; Ladder first, right under the speed; 2026-11-28: Dropout joined the row and the practice text is hidden on a
+ * phone, CSS), the position text and the engine status into one readout line under the time (#phReadout), the
  * Next phrase line into the Practice tab; leaving phone mode puts them back exactly where they were.
  *   select(on)         Select mode of the Phrases tab (a tap on a phrase extends the selection like Shift-click; long press on
  *                      a row turns it on); selUpdate(v) refreshes the selection bar from the page's model
@@ -12935,7 +12935,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const U = SLP.ui, $ = U.$, h = U.h;
   const MQ = '(max-width: 699px), (pointer: coarse) and (max-height: 520px)';
   const TABS = ['loops', 'phrases', 'practice', 'edit', 'ear'];
-  const MOVE = ['#ladWrap', '#tradeWrap', '#practiceText'];
+  const MOVE = ['#ladWrap', '#tradeWrap', '#dropWrap'];
   let api = null, mq = null, on = false;
   const moved = [];
 
@@ -15401,9 +15401,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (open) { setMenu(false); setKeys(false); setTradeMenu(false); setLadMenu(false); if (!gapMenu.hidden) setGapMenu(false); }
     dropMenu.hidden = !open;
     dropCaret.setAttribute('aria-expanded', String(open));
-    if (open && !SLP.phone.on) { const f = dropMenu.querySelector('#dropAmount [aria-checked="true"]') || dropMenu.querySelector('#dropAmount button'); f.focus({ preventScroll: true }); }
-    else if (open) dropMenu.scrollIntoView({ block: 'nearest' }); // the phone: it opens in the Practice tab's flow
-    else if (!open && refocus) dropCaret.focus();
+    if (open) { const f = dropMenu.querySelector('#dropAmount [aria-checked="true"]') || dropMenu.querySelector('#dropAmount button'); f.focus({ preventScroll: true }); }
+    else if (refocus) dropCaret.focus();
   }
   $('#dropBtn').addEventListener('click', () => { setDropMenu(false); toggleDropout(); });
   dropCaret.addEventListener('click', () => setDropMenu(dropMenu.hidden));
