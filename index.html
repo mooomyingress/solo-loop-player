@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ndRd/rN6IY3F7zWdlse8UsZbzGyp6zLUrkUhubjJCqY='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A3GUQGZwALl8CQv1XFYd7rhrdWJsWr8W9fRnfLl8KB4='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -423,6 +423,20 @@ html:not(.is-phone) #optBtn { display: none; }
 .lad-menu .ladder-nums .lbl { margin: 0; color: var(--muted); }
 .lad-menu .u { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
 .lad-menu .lm-note { color: var(--faint); font-size: 11px; line-height: 15px; max-width: 250px; white-space: normal; }
+/* Dropout split button (2026-11-28): like Trade; its menu is a small dialog of segmented choices */
+#dropBtn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#dropBtn[aria-pressed="true"] { position: relative; z-index: 1; font-weight: 600; }
+#dropCaret { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding: 0 5px; color: var(--muted); }
+#dropCaret[aria-expanded="true"] { background: var(--field); color: var(--ink); }
+.drop-menu { left: 0; right: auto; min-width: 330px; padding: 8px 10px; gap: 8px; }
+.drop-menu .lm-h { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.drop-menu .dm-grid { display: grid; grid-template-columns: auto auto; gap: 6px 10px; align-items: center; justify-content: start; }
+.drop-menu .dm-grid .lbl { margin: 0; color: var(--muted); }
+.drop-menu .seg > button { white-space: nowrap; }
+.drop-menu .lm-note { color: var(--faint); font-size: 11px; line-height: 15px; max-width: 320px; white-space: normal; }
+/* the menu's own button style is borderless (menu items): the choices here are real segmented controls and a toggle */
+.menu.drop-menu .seg > button { border: 1px solid var(--line-strong); background: var(--field); width: auto; }
+.menu.drop-menu .seg > button[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
 .ladder-nums input { width: 46px; padding: 0 4px; text-align: right; }
 /* no spin arrows: they hid the third digit ("100"); ↑ ↓ still step the value */
 .ladder-nums input::-webkit-inner-spin-button, .ladder-nums input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -626,13 +640,14 @@ html:not(.is-phone) #optBtn { display: none; }
   /* narrow: the cards drop their button icons, "Silent turn" reads "Silent", the transport's Ladder loses its icon */
   .bar.practice > .card { padding: 4px 7px 5px; }
   html:not(.is-phone) .card button .ic, html:not(.is-phone) .card label.lbl .ic:not(.keep), html:not(.is-phone) #ladBtn .ic { display: none; }
+  #dropBtn { padding: 0 5px; }
   .card button { padding: 0 6px; }
   .card .seg > button { padding: 0 5px; gap: 3px; }
   .gapgrp .lw { display: none; }
   .card select { padding: 0 13px 0 4px; min-width: 38px; background-position: calc(100% - 8px) 52%, calc(100% - 4px) 52%; }
   .sl-hint { display: none; }
   #tradeBtn { padding: 0 5px; }
-  #tradeCaret, #ladCaret { padding: 0 3px; }
+  #tradeCaret, #ladCaret, #dropCaret { padding: 0 3px; }
   #ladBtn { padding: 0 6px; }
   #clickVol { width: 56px; }
   .appname { display: none; }
@@ -884,15 +899,39 @@ html:not(.is-phone) #optBtn { display: none; }
   .bar.transport .grp:not(.presets) { grid-row: 2; grid-column: 4; display: flex; gap: 6px; padding-left: 4px; min-width: 0; }
   #rate { flex: 1 1 auto; width: auto; min-width: 0; }
   #rateOut { min-width: 2.9em; font-size: 15px; font-weight: 600; }
-  .phone-trade { grid-row: 3; grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .phone-trade #tradeBtn { height: 44px; padding: 0 12px; }
-  .phone-trade #tradeCaret { height: 44px; width: 44px; justify-content: center; padding: 0; }
-  .phone-trade #tradeCaret svg.glyph { width: 11px; height: 11px; }
-  .phone-trade .trade-menu { top: 48px; min-width: 0; width: min(330px, calc(100vw - 24px)); }
+  /* (2026-11-28) row 3: Ladder (first, right under the speed) · Trade · the practice text. The menus open under the row from
+     its left edge (the splits are not their anchor here). Carets 44 px (tap targets) */
+  .phone-trade { grid-row: 3; grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-width: 0; position: relative; }
+  .phone-trade .split { position: static; flex: none; display: flex; }
+  .phone-trade #tradeBtn, .phone-trade #ladBtn { height: 44px; padding: 0 9px; gap: 5px; font-size: 15px; }
+  .phone-trade #tradeCaret, .phone-trade #ladCaret { height: 44px; width: 44px; justify-content: center; padding: 0; }
+  .phone-trade .split svg.glyph { width: 11px; height: 11px; }
+  .phone-trade .split .ic { width: 15px; height: 15px; flex: none; }
+  .phone-trade .menu { left: 0; right: auto; top: 48px; min-width: 0; width: min(340px, calc(100vw - 24px)); }
   .phone-trade .trade-menu .tm-note { white-space: normal; padding: 4px 12px 6px; }
+  .phone-trade .lad-menu { padding: 12px; gap: 10px; }
+  .phone-trade .lad-menu .lm-h { font-size: 12px; }
+  .phone-trade .lad-menu .ladder-nums { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px 10px; width: 100%; }
+  .phone-trade .lad-menu .ladder-nums .lbl { font-size: 15px; }
+  .phone-trade .lad-menu .u { display: flex; min-width: 0; }
+  .phone-trade .lad-menu .u input { flex: 1 1 auto; min-width: 0; width: 100%; height: 44px; font-size: 16px; text-align: center; }
+  .phone-trade .lm-note { font-size: 13px; line-height: 18px; max-width: none; }
   .phone-trade .practice-text { flex: 1 1 0; min-width: 0; width: 0; margin: 0; font-size: 13px; justify-content: flex-start; }
   .phone-trade .practice-text .pt-extra { display: none; }
   .phone-trade .hint-inline { font-size: 12px; margin-right: 6px; min-width: 0; }
+  /* Dropout: in the Turn block of the Practice tab (its menu opens under it, full width) */
+  .app .bar.practice #dropWrap { position: relative; display: flex; flex-wrap: wrap; align-self: stretch; }
+  .app .bar.practice #dropWrap > button { flex: none; }
+  .app .bar.practice #dropBtn { height: 44px; padding: 0 14px; gap: 6px; font-size: 16px; }
+  .app .bar.practice #dropCaret { height: 44px; width: 44px; justify-content: center; padding: 0; }
+  /* in the flow under the button (the tab scrolls; an absolute menu would open below its bottom edge) */
+  .app .bar.practice .drop-menu { position: static; flex: 1 1 100%; margin-top: 8px; min-width: 0; width: auto; padding: 12px; gap: 10px; box-shadow: none; }
+  .app .bar.practice .drop-menu .lm-h { font-size: 12px; }
+  .app .bar.practice .drop-menu .dm-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; }
+  .app .bar.practice .drop-menu .dm-grid .lbl { font-size: 14px; }
+  .app .bar.practice .drop-menu .seg { display: flex; height: 44px; }
+  .app .bar.practice .drop-menu .seg > button { flex: 1 1 0; height: 44px; padding: 0 2px; justify-content: center; font-size: 14px; min-width: 0; }
+  .app .bar.practice .drop-menu .lm-note { font-size: 13px; line-height: 18px; max-width: none; }
 
   /* status: one line at most, above the panels */
   .status:has(> .msg:empty):has(> #statusAsk:empty):has(> .progress:empty) { min-height: 0; }
@@ -1080,7 +1119,7 @@ html:not(.is-phone) #optBtn { display: none; }
   .app .bar.practice .ladder-nums .lbl { font-size: 15px; margin: 0; width: auto; }
   .app .bar.practice .ladder-nums input { width: 100%; height: 44px; text-align: center; }
   /* (cards, 2026-11-21) the desktop cards become the same titled blocks; the "now" words and the "with the click on" notes
-     stay on the desktop; the speed ladder (#phLadder) and "Next phrase" (#advLine) are moved in by ui-phone.js */
+     stay on the desktop; "Next phrase" (#advLine) is moved in by ui-phone.js (the Ladder sits in the transport, 2026-11-28) */
   .app .bar.practice > .card { flex: none; gap: 8px; padding: 12px 0 14px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
   .app .bar.practice > .og.card:last-of-type { border-bottom: 1px solid var(--line); }
   .app .bar.practice .og > .ch, .app .bar.practice .og > .cm, .app .bar.practice .og > .cp, .app .subloop > .ch { display: contents; }
@@ -1092,7 +1131,6 @@ html:not(.is-phone) #optBtn { display: none; }
   .app .bar.practice .ladder-nums .u input { flex: 1 1 auto; min-width: 0; }
   .app .bar.practice > .adv-line { padding: 12px 0 14px; border-bottom: 1px solid var(--line); flex-wrap: nowrap; }
   .app .bar.practice > .adv-line .adv-note { white-space: normal; font-size: 13px; }
-  html.is-phone #ladWrap { display: none; }
 
   /* Edit tab: the inspector, its tabs as a full-width row; edges stacked; the step arrows all shown */
   .panel.inspector .panel-head { padding: 4px 6px; }
@@ -1186,6 +1224,7 @@ html:not(.is-phone) #optBtn { display: none; }
 <symbol id="i-accent" viewBox="0 0 16 16"><path d="M3.5 4.5L12.5 8l-9 3.5"/></symbol>
 <symbol id="i-cumul" viewBox="0 0 16 16"><path d="M2.5 4h3M2.5 8h6.5M2.5 12h11"/></symbol>
 <symbol id="i-ladder" viewBox="0 0 16 16"><path d="M2 13.5h3v-3h3v-3h3v-3h3"/></symbol>
+<symbol id="i-dropout" viewBox="0 0 16 16"><path d="M1.5 6.5v3M3.5 4.5v7M5.5 6v4"/><path d="M7.3 8h1.4" stroke-dasharray="0.1 1.3"/><path d="M10.5 6v4M12.5 4.5v7M14.5 6.5v3"/></symbol>
 <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M4 1.6v3h3"/></symbol>
 <symbol id="i-flagA" viewBox="0 0 16 16"><path d="M4 2v12.5"/><path d="M4 2.5h7.5L9.8 5l1.7 2.5H4"/></symbol>
 <symbol id="i-flagB" viewBox="0 0 16 16"><path d="M12 2v12.5"/><path d="M12 2.5H4.5L6.2 5 4.5 7.5H12"/></symbol>
@@ -1385,6 +1424,19 @@ html:not(.is-phone) #optBtn { display: none; }
     </span>
     </div>
     <div class="cp">
+    <span class="split" id="dropWrap">
+      <button type="button" id="dropBtn" aria-pressed="false" title="Dropout (O): now and then part of a phrase drops out, band and all; keep playing and land with the music when it comes back"><svg class="ic" aria-hidden="true"><use href="#i-dropout"/></svg>Dropout</button><button type="button" id="dropCaret" aria-haspopup="dialog" aria-expanded="false" aria-controls="dropMenu" aria-label="Dropout settings" title="Dropout settings: how much, how often"><svg class="glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5h7L5 7.5z"/></svg></button>
+      <div class="menu drop-menu" id="dropMenu" role="dialog" aria-label="Dropout settings" hidden>
+        <div class="lm-h">Dropout</div>
+        <div class="dm-grid">
+          <span class="lbl" id="dropAmountL">How much</span>
+          <span class="seg" id="dropAmount" role="radiogroup" aria-labelledby="dropAmountL"><button type="button" role="radio" aria-checked="false" data-v="vary" title="Varies at random: the ending, the middle or the whole phrase, never the same twice in a row">Varies</button><button type="button" role="radio" aria-checked="false" data-v="0.25" title="The last quarter of the phrase">A little</button><button type="button" role="radio" aria-checked="false" data-v="0.5" title="The last half of the phrase">Half</button><button type="button" role="radio" aria-checked="false" data-v="0.75" title="The last three quarters of the phrase">Most</button><button type="button" role="radio" aria-checked="false" data-v="1" title="The whole phrase">All</button></span>
+          <span class="lbl" id="dropOftenL">How often</span>
+          <span class="seg" id="dropOften" role="radiogroup" aria-labelledby="dropOftenL"><button type="button" role="radio" aria-checked="false" data-v="vary" title="At random, about every other time a phrase comes round; never more than two in a row, never more than two whole ones in a row">Varies</button><button type="button" role="radio" aria-checked="false" data-v="2" title="Every 2nd time a phrase comes round (the first time is whole)">Every 2nd</button><button type="button" role="radio" aria-checked="false" data-v="1" title="Every time a phrase comes round">Every time</button></span>
+        </div>
+        <div class="lm-note" id="dropNote"></div>
+      </div>
+    </span>
     <span class="click-opts" id="clickTurnOpts" hidden>
       <span class="grp"><label class="lbl when-l" for="clickWhen">When</label>
       <select id="clickWhen" title="On my turn: only while the recording is silent (Click only, Silent turn, bar gaps). Always: also with the recording">
@@ -1412,7 +1464,6 @@ html:not(.is-phone) #optBtn { display: none; }
     <span class="cp-off" id="clickOff">Volume and Accent: with the click on</span>
     </div>
     </div>
-    <div class="og phone-only" role="group" aria-label="Speed ladder" id="phLadder"><span class="og-h"><span class="og-t">Speed ladder</span></span></div>
   </section>
 
   <section class="cols">
@@ -3166,13 +3217,90 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
     { name: 'Blank 32', chords: blankChords(32) },
   ];
 
+  // Dropout holes (2026-11-28, rev 3 "smart, varied": the owner wanted it to adapt to any loop, not bar settings, and to vary
+  // at random but sensibly). The unit is the PHRASE (the loop's phrases, or the selected ones); a hole drops the whole
+  // recording, band included, and the music comes back on a beat (he hears at once whether he kept the time).
+  // d = { amount: 'vary' | 0.25 | 0.5 | 0.75 | 1, often: 'vary' | 2 | 1 }.
+  //   often 'vary': the first phrase turn after a fresh start is whole; then a hole about every other turn at random, never
+  //     more than 2 holes in a row and never more than 2 whole turns in a row. 2: every 2nd turn. 1: every turn.
+  //   amount 'vary': the shape of each hole at random — the ending (last ¼ 20 %, ½ 25 %, ¾ 15 %), the middle (from 30 % to
+  //     75 % of the phrase, 25 %; the band comes back inside it) or the whole phrase (15 %); never the same shape twice in a
+  //     row; a phrase shorter than 1.2 s gets no middle hole. A number: the ending, that fraction of the phrase.
+  //   Edges snap to the nearest beat when there is a grid (a start stays > 0.15 s after the phrase start, an end > 0.2 s
+  //   before it); a hole shorter than 0.3 s is dropped.
+  // o = { phrases: [{a, b}], grid | null, d, s0, pe, P, seed }. Units = the phrases lying at least half inside [s0, pe]; none →
+  // 2-bar chunks of the grid (no grid: 4 s chunks). P = 0 at a fresh start, else the `next` returned for the pass before:
+  // {n (phrase turns so far), run (holes in a row), full (whole turns in a row), last (last shape)}. The random draws depend
+  // only on (seed, n): the same pass asked again gets the same holes. → { holes: [{t0, t1, shape}], next }.
+  const DROP_SHAPES = [['end25', 0.2], ['end50', 0.25], ['end75', 0.15], ['mid', 0.25], ['whole', 0.15]];
+  function dropRand(seed, k) {
+    let x = ((seed >>> 0) ^ Math.imul(k + 1, 0x9E3779B1)) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  function dropoutUnits(o) {
+    const { s0, pe, grid } = o, inside = (a, b) => Math.max(0, Math.min(b, pe) - Math.max(a, s0));
+    const ph = (o.phrases || []).filter((p) => p.b > p.a && inside(p.a, p.b) >= 0.5 * (p.b - p.a) - 1e-9).map((p) => ({ a: p.a, b: p.b })).sort((x, y) => x.a - y.a);
+    if (ph.length) return ph;
+    const out = [];
+    if (grid) {
+      const U = 2 * grid.beatsPerBar;
+      for (let k = Math.floor(beatPos(grid, s0) / U + 1e-9); out.length < 64; k++) {
+        const a = timeOfBeat(grid, k * U), b = timeOfBeat(grid, (k + 1) * U);
+        if (a >= pe - 1e-6) break;
+        if (inside(a, b) >= 0.5 * (b - a) - 1e-9) out.push({ a, b });
+      }
+    } else for (let a = s0; a < pe - 1e-6 && out.length < 64; a += 4) if (inside(a, a + 4) >= 2 - 1e-9) out.push({ a, b: a + 4 });
+    if (!out.length && pe - s0 > 0.4) out.push({ a: s0, b: pe }); // a short span: the span itself
+    return out;
+  }
+  function dropoutHoles(o) {
+    const d = o.d, g = o.grid, seed = o.seed || 1, P = o.P && typeof o.P === 'object' ? o.P : { n: 0, run: 0, full: 0, last: '' };
+    let n = P.n | 0, run = P.run | 0, full = P.full | 0, last = P.last || '';
+    const holes = [];
+    const snap = (t, lo, hi) => { if (!g) return t; const c = timeOfBeat(g, Math.round(beatPos(g, t))); return c > lo && c < hi ? c : t; };
+    for (const u of dropoutUnits(o)) {
+      const turn = n++, r1 = dropRand(seed, turn * 7 + 1), r2 = dropRand(seed, turn * 7 + 2);
+      let hole;
+      if (d.often === 1) hole = true;
+      else if (d.often === 2) hole = turn % 2 === 1;
+      else hole = turn === 0 ? false : run >= 2 ? false : full >= 2 ? true : r1 < 0.5;
+      let h = null;
+      if (hole) {
+        const L = u.b - u.a;
+        let shape;
+        if (d.amount === 'vary') {
+          const list = DROP_SHAPES.filter(([k]) => !(k === 'mid' && L < 1.2));
+          let tot = 0; for (const [, w] of list) tot += w;
+          let x = r2 * tot, i = 0;
+          while (i < list.length - 1 && x >= list[i][1]) { x -= list[i][1]; i++; }
+          if (list[i][0] === last && list.length > 1) i = (i + 1) % list.length;
+          shape = list[i][0];
+        } else shape = d.amount >= 1 ? 'whole' : 'end' + Math.round(d.amount * 100);
+        if (shape === 'whole') h = { t0: u.a, t1: u.b };
+        else if (shape === 'mid') {
+          const t0 = snap(u.a + 0.3 * L, u.a + 0.15, u.b - 0.2), t1 = snap(u.a + 0.75 * L, t0 + 0.3, u.b - 0.2);
+          h = { t0, t1 };
+        } else {
+          const f = Number(shape.slice(3)) / 100;
+          h = { t0: Math.min(snap(u.a + (1 - f) * L, u.a + 0.15, u.b - 0.2), u.b - 0.2), t1: u.b };
+        }
+        if (h.t1 - h.t0 < 0.3 || h.t0 < u.a - 1e-9) h = null;
+        else { h.shape = shape; last = shape; }
+      }
+      if (h) { holes.push(h); run++; full = 0; } else { full++; run = 0; }
+    }
+    return { holes, next: { n, run, full, last } };
+  }
+
   SLP.beats = {
     track,
     onsetEnvelope,
     gridHelpers: {
       barAt, beatAt, beatLength, nearestBeat, nearestBar, nearestIndex, lineAt, barLabel, barsInRange,
       beatPos, timeOfBeat, fitRange, fitLoopToBars, clickPattern, clickBeats, FIT_TOL, FIT_SNAP_BEATS,
-      lengthBeats, windowRange, padRegion,
+      lengthBeats, windowRange, padRegion, dropoutHoles, dropoutUnits,
       shift, setDownbeat, moveBar, setTempo, fromBeats, uniform,
       parseChords, formatChords, chordPresets, chordParts, chordAt,
       formRange, setForm, carryForm, defaultFormStart,
@@ -4596,13 +4724,90 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     { name: 'Blank 32', chords: blankChords(32) },
   ];
 
+  // Dropout holes (2026-11-28, rev 3 "smart, varied": the owner wanted it to adapt to any loop, not bar settings, and to vary
+  // at random but sensibly). The unit is the PHRASE (the loop's phrases, or the selected ones); a hole drops the whole
+  // recording, band included, and the music comes back on a beat (he hears at once whether he kept the time).
+  // d = { amount: 'vary' | 0.25 | 0.5 | 0.75 | 1, often: 'vary' | 2 | 1 }.
+  //   often 'vary': the first phrase turn after a fresh start is whole; then a hole about every other turn at random, never
+  //     more than 2 holes in a row and never more than 2 whole turns in a row. 2: every 2nd turn. 1: every turn.
+  //   amount 'vary': the shape of each hole at random — the ending (last ¼ 20 %, ½ 25 %, ¾ 15 %), the middle (from 30 % to
+  //     75 % of the phrase, 25 %; the band comes back inside it) or the whole phrase (15 %); never the same shape twice in a
+  //     row; a phrase shorter than 1.2 s gets no middle hole. A number: the ending, that fraction of the phrase.
+  //   Edges snap to the nearest beat when there is a grid (a start stays > 0.15 s after the phrase start, an end > 0.2 s
+  //   before it); a hole shorter than 0.3 s is dropped.
+  // o = { phrases: [{a, b}], grid | null, d, s0, pe, P, seed }. Units = the phrases lying at least half inside [s0, pe]; none →
+  // 2-bar chunks of the grid (no grid: 4 s chunks). P = 0 at a fresh start, else the `next` returned for the pass before:
+  // {n (phrase turns so far), run (holes in a row), full (whole turns in a row), last (last shape)}. The random draws depend
+  // only on (seed, n): the same pass asked again gets the same holes. → { holes: [{t0, t1, shape}], next }.
+  const DROP_SHAPES = [['end25', 0.2], ['end50', 0.25], ['end75', 0.15], ['mid', 0.25], ['whole', 0.15]];
+  function dropRand(seed, k) {
+    let x = ((seed >>> 0) ^ Math.imul(k + 1, 0x9E3779B1)) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  function dropoutUnits(o) {
+    const { s0, pe, grid } = o, inside = (a, b) => Math.max(0, Math.min(b, pe) - Math.max(a, s0));
+    const ph = (o.phrases || []).filter((p) => p.b > p.a && inside(p.a, p.b) >= 0.5 * (p.b - p.a) - 1e-9).map((p) => ({ a: p.a, b: p.b })).sort((x, y) => x.a - y.a);
+    if (ph.length) return ph;
+    const out = [];
+    if (grid) {
+      const U = 2 * grid.beatsPerBar;
+      for (let k = Math.floor(beatPos(grid, s0) / U + 1e-9); out.length < 64; k++) {
+        const a = timeOfBeat(grid, k * U), b = timeOfBeat(grid, (k + 1) * U);
+        if (a >= pe - 1e-6) break;
+        if (inside(a, b) >= 0.5 * (b - a) - 1e-9) out.push({ a, b });
+      }
+    } else for (let a = s0; a < pe - 1e-6 && out.length < 64; a += 4) if (inside(a, a + 4) >= 2 - 1e-9) out.push({ a, b: a + 4 });
+    if (!out.length && pe - s0 > 0.4) out.push({ a: s0, b: pe }); // a short span: the span itself
+    return out;
+  }
+  function dropoutHoles(o) {
+    const d = o.d, g = o.grid, seed = o.seed || 1, P = o.P && typeof o.P === 'object' ? o.P : { n: 0, run: 0, full: 0, last: '' };
+    let n = P.n | 0, run = P.run | 0, full = P.full | 0, last = P.last || '';
+    const holes = [];
+    const snap = (t, lo, hi) => { if (!g) return t; const c = timeOfBeat(g, Math.round(beatPos(g, t))); return c > lo && c < hi ? c : t; };
+    for (const u of dropoutUnits(o)) {
+      const turn = n++, r1 = dropRand(seed, turn * 7 + 1), r2 = dropRand(seed, turn * 7 + 2);
+      let hole;
+      if (d.often === 1) hole = true;
+      else if (d.often === 2) hole = turn % 2 === 1;
+      else hole = turn === 0 ? false : run >= 2 ? false : full >= 2 ? true : r1 < 0.5;
+      let h = null;
+      if (hole) {
+        const L = u.b - u.a;
+        let shape;
+        if (d.amount === 'vary') {
+          const list = DROP_SHAPES.filter(([k]) => !(k === 'mid' && L < 1.2));
+          let tot = 0; for (const [, w] of list) tot += w;
+          let x = r2 * tot, i = 0;
+          while (i < list.length - 1 && x >= list[i][1]) { x -= list[i][1]; i++; }
+          if (list[i][0] === last && list.length > 1) i = (i + 1) % list.length;
+          shape = list[i][0];
+        } else shape = d.amount >= 1 ? 'whole' : 'end' + Math.round(d.amount * 100);
+        if (shape === 'whole') h = { t0: u.a, t1: u.b };
+        else if (shape === 'mid') {
+          const t0 = snap(u.a + 0.3 * L, u.a + 0.15, u.b - 0.2), t1 = snap(u.a + 0.75 * L, t0 + 0.3, u.b - 0.2);
+          h = { t0, t1 };
+        } else {
+          const f = Number(shape.slice(3)) / 100;
+          h = { t0: Math.min(snap(u.a + (1 - f) * L, u.a + 0.15, u.b - 0.2), u.b - 0.2), t1: u.b };
+        }
+        if (h.t1 - h.t0 < 0.3 || h.t0 < u.a - 1e-9) h = null;
+        else { h.shape = shape; last = shape; }
+      }
+      if (h) { holes.push(h); run++; full = 0; } else { full++; run = 0; }
+    }
+    return { holes, next: { n, run, full, last } };
+  }
+
   SLP.beats = {
     track,
     onsetEnvelope,
     gridHelpers: {
       barAt, beatAt, beatLength, nearestBeat, nearestBar, nearestIndex, lineAt, barLabel, barsInRange,
       beatPos, timeOfBeat, fitRange, fitLoopToBars, clickPattern, clickBeats, FIT_TOL, FIT_SNAP_BEATS,
-      lengthBeats, windowRange, padRegion,
+      lengthBeats, windowRange, padRegion, dropoutHoles, dropoutUnits,
       shift, setDownbeat, moveBar, setTempo, fromBeats, uniform,
       parseChords, formatChords, chordPresets, chordParts, chordAt,
       formRange, setForm, carryForm, defaultFormStart,
@@ -5718,6 +5923,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  * Trade          TRADE_PRESETS [{id, label, set}] · tradeOn(practice?) (derived: Gap / Click / When / Count-in match the
  *                default preset) · toggleTrade() → on? · applyTrade(id) (applies it, makes it the default) · one undo
  *                step each. practice.tradeDefault (preset id, 'backbeat'), practice.tradeRestore (values for OFF, or null).
+ * Dropout        practice.dropout {on, amount 'vary'|0.25|0.5|0.75|1, often 'vary'|2|1} (normDropout); setPractice({dropout: {…}})
+ *                merges like ladder. The holes themselves: SLP.beats dropoutHoles (phrase endings).
  * Anytune        importAtcfg(text) (into the active song) · exportAtcfg() → {filename, text} · resetLoopsToTemplate()
  * Audio          putAudio(songId, file) · getAudio(songId) → File | null · deleteAudio(songId)   (Promises)
  * Backup         exportAll() → JSON text (no audio) · importAll(text, {mode: 'merge'|'replace'}) → {added, replaced, v1?}
@@ -5805,7 +6012,18 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       click: 'off', clickVolume: 0.5, clickAccent: true, clickWhen: 'turn', countIn: 0,
       advanceEvery: 0, cumulative: false, starredOnly: false,
       ladder: { on: false, from: 0.7, to: 1, step: 0.05, every: 4 },
+      dropout: { on: false, amount: 'vary', often: 'vary' },
       tradeDefault: 'backbeat', tradeRestore: null };
+  }
+  // Dropout (2026-11-28, "smart, varied"): parts of the phrases drop out now and then, band included, and the music comes
+  // back on a beat. amount: 'vary' (ending / middle / whole phrase at random) or the ending as a fraction 0.25 | 0.5 | 0.75 |
+  // 1 (whole); often: 'vary' (about every other phrase turn, at random) | 2 (every 2nd turn) | 1 (every turn).
+  // The holes themselves: SLP.beats dropoutHoles.
+  const DROP_AMOUNTS = ['vary', 0.25, 0.5, 0.75, 1], DROP_OFTEN = ['vary', 2, 1];
+  function normDropout(v) {
+    const d = { on: false, amount: 'vary', often: 'vary' };
+    if (!v || typeof v !== 'object') return d;
+    return { on: !!v.on, amount: DROP_AMOUNTS.includes(v.amount) ? v.amount : 'vary', often: DROP_OFTEN.includes(v.often) ? v.often : 'vary' };
   }
   // Trade mode (rev 2 · trade): a shortcut over Gap / Click / When / Count-in. ON = the default preset applied in one
   // step; it is ON exactly while those four options match the default preset (derived, no flag). tradeRestore holds the
@@ -5854,6 +6072,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       cumulative: !!p.cumulative, starredOnly: !!p.starredOnly,
       ladder: { on: !!lad.on, from: speed(lad.from, 0.7), to: speed(lad.to, 1),
         step: Math.min(0.7, Math.max(0.01, num(lad.step, 0.05))), every: Math.min(64, Math.max(1, num(lad.every, 4) | 0)) },
+      dropout: normDropout(p.dropout),
       // trade (states from before it load with the initial default and nothing to restore)
       tradeDefault: TRADE_PRESETS.some((t) => t.id === p.tradeDefault) ? p.tradeDefault : 'backbeat',
       tradeRestore: normTradeRestore(p.tradeRestore) };
@@ -6994,11 +7213,12 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // ---------- practice / grid ----------
   const PRACTICE_LABEL = { gap: 'gap', leadIn: 'lead-in', leadOut: 'lead-out', length: 'length', windowStart: 'window start', click: 'click',
     clickVolume: 'click volume', clickAccent: 'click accent', clickWhen: 'click: when', countIn: 'count-in', advanceEvery: 'advance',
-    cumulative: 'cumulative', starredOnly: 'starred only', ladder: 'speed ladder' };
+    cumulative: 'cumulative', starredOnly: 'starred only', ladder: 'speed ladder', dropout: 'dropout' };
   function setPractice(patch, opts) {
     const s = song();
     const p = Object.assign({}, s.practice, patch || {});
     if (patch && patch.ladder) p.ladder = Object.assign({}, s.practice.ladder, patch.ladder);
+    if (patch && patch.dropout) p.dropout = Object.assign({}, s.practice.dropout, patch.dropout);
     const next = normPractice(p);
     if (JSON.stringify(next) !== JSON.stringify(s.practice)) {
       const keys = Object.keys(patch || {});
@@ -7227,7 +7447,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     setPhrases, addPhrase, updatePhrase, splitPhrase, mergePhrase, removePhrase, starPhrase, renamePhrase, setActivePhrases, setPhraseShift, setLanding, normLanding,
     addSaved, renameSaved, starSaved, updateSaved, removeSaved, setActiveSaved, normSaved, setMarked, marked,
     setPractice, setGrid, setDrills, defaultDrills, normDrills, setTuning, autoTuning, defaultTuning, normTuning,
-    TRADE_PRESETS, tradePreset, tradeMatches, tradeOn, applyTrade, toggleTrade,
+    TRADE_PRESETS, tradePreset, tradeMatches, tradeOn, applyTrade, toggleTrade, normDropout,
     history, transact, endGesture, sync,
     importAtcfg, exportAtcfg, resetLoopsToTemplate,
     putAudio, getAudio, deleteAudio,
@@ -7744,6 +7964,16 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *                   numbers; a window may lie anywhere around the range, so start may be after the range start)
  *             setClick({beats: fn(t0, t1) → [{t, accent}] | null, volume 0…1, when: 'always'|'turn',
  *                       countIn: fn(s0, pe) → [{t, accent}] | null})   metronome (see "Clicks")
+ *             setDropout(null | {holes: fn(s0, pe, P) → {holes: [{t0, t1}], next}, fadeOut, fadeIn})   (2026-11-28)
+ *                 the music fades out for a while and back in, inside recording passes (buffer mode only; a hole is
+ *                 "your turn": with click when 'turn' its beats tick). For each recording pass the engine asks for the holes
+ *                 of its song span [s0, pe), passing P, the UI's own counter value (opaque: a number or an object) that it
+ *                 returned as `next` for the pass before, so its cycle runs on across passes; the engine keeps P per pass (rolled back when future passes are dropped, 0 at a
+ *                 fresh start — play, restart, seek, setRange {now} — carried over a continuous restart and over a range
+ *                 change at the boundary, so auto-advance keeps the cycle going). A hole may start exactly at pe (it fades out
+ *                 the end of this pass, the next pass starts silent). Gain: a ramp of fadeOut s (0.12) ENDING at the hole
+ *                 start, a ramp of fadeIn s (0.04) ending at the hole end (the next downbeat sounds whole). Changing it mid-pass
+ *                 rebuilds the scheduled passes' holes from now (a 30 ms ramp to the new value).
  *             prerender({a, b, ra, rb}, rate)      background render for the cache (e.g. the next ladder speed)
  *             prerenderSet({a, b, ra, rb}, rates)  queue background renders of the loop's region at these speeds, nearest
  *                                                  to the current speed first, only as many as fit in the cache cap next to
@@ -7755,11 +7985,12 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  * Reading     time  song seconds of the playhead in every mode (during lead-in too; rests at the played end in a gap,
  *                   moves through the range again during a play-along pass)
  *             span  {start, end}: the song span each pass plays (range + lead-in / lead-out, clamped)
- *             state {playing, inGap, gapKind: null|'silent'|'click', mode: 'media'|'buffer',
+ *             state {playing, inGap, gapKind: null|'silent'|'click', hole (a dropout hole is heard now), mode: 'media'|'buffer',
  *                    smooth: 'original'|'ready'|'rendering'|'rough', progress, pass,
  *                    held: null | the speed still heard while the render for a new speed is prepared (see "Speed change")}
  *             stats {rendersStarted, rendersDone, cache: {keys, bytes}, passes: [recent passes], ghosts: [recent gap passes],
- *                    clicks: [recent ticks {at, t, beat, accent, pass, ghost, cancelled?}]} (diagnostics/tests)
+ *                    clicks: [recent ticks {at, t, beat, accent, pass, ghost, cancelled?}],
+ *                    holes: [recent dropout plans {pass, s0, pe, rate, P, holes: [{t0, t1, c0, c1}]}]} (diagnostics/tests)
  * Clicks      In buffer mode, when a pass (or a ghost pass, see below) is scheduled, a tick is scheduled for every beat
  *             t in its song span [s0, pe) at when + (t − s0) / rate, through a separate GainNode (volume independent of
  *             the music). Cancelling a pass (pause, seek, range change {now}, dropped future pass) cancels its ticks
@@ -7842,6 +8073,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const practice = { gap: 0, leadIn: 0, leadOut: 0, gapGrid: false };
   const cfg = { pvWorkerSource: null, pvWorkerUrl: null, cacheBytes: CACHE_BYTES, decode: true, musicGain: 1, presetRates: [], freshCtx: false, stallMs: 0 };
   const click = { beats: null, volume: 0.5, when: 'always', countIn: null };
+  const drop = { holes: null, fadeOut: 0.12, fadeIn: 0.04 };
   const isOne = (r) => Math.abs(r - 1) < RATE_ONE;
   const keyOf = (a, b, r) => a.toFixed(4) + '|' + b.toFixed(4) + '|' + r.toFixed(3);
   // The render region of loop l ({a, b, ra?, rb?}), clamped to the track (duration unknown: no upper clamp).
@@ -7995,7 +8227,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   let passes = [];            // scheduled passes, oldest first
   let pendingWhen = null;     // boundary kept when every scheduled pass was dropped
   let epoch = 0, count = 0, heard = 0;
-  const passLog = [], ghostLog = [], clickLog = [];
+  const passLog = [], ghostLog = [], clickLog = [], holeLog = [];
+  let holeP = 0;              // the dropout counter for the next recording pass (see setDropout)
 
   function sourceFor(r) {
     if (!decoded) return null;
@@ -8017,6 +8250,12 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     try {
       if (p.ghost || click.when !== 'turn') list = click.beats(p.s0, p.pe) || [];
       else list = click.countIn && turnFollows() ? click.countIn(p.s0, p.pe) || [] : [];
+      // a dropout hole is the user's turn too: with 'turn' its beats tick (with 'always' they already do)
+      if (!p.ghost && click.when === 'turn' && p.holes && p.holes.length) {
+        for (const hl of p.holes) if (hl.t1 > hl.t0) list = list.concat(click.beats(hl.t0, hl.t1) || []);
+        const seen = new Set(); // a count-in beat inside a hole must not tick twice
+        list = list.filter((c) => { const k = Math.round(c.t * 1e5); if (seen.has(k)) return false; seen.add(k); return true; });
+      }
     } catch (e) { list = []; }
     for (const c of list) {
       if (!(c.t >= p.s0 - 1e-6 && c.t < p.pe - 1e-6)) continue;
@@ -8059,8 +8298,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const node = ctx.createBufferSource();
     node.buffer = src.buf;
     const g = ctx.createGain();
+    const hg = ctx.createGain(); // dropout holes (its own node, so a settings change can rebuild it mid-pass)
     node.connect(g);
-    g.connect(musicBus);
+    g.connect(hg);
+    hg.connect(musicBus);
     const f = Math.min(FADE, dur / 4);
     // The intrinsic value counts before the first event: without this, the frame holding a
     // sub-sample `when` would pass at full gain (a click at the seam).
@@ -8070,16 +8311,114 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     g.gain.setValueAtTime(1, when + dur - f);
     g.gain.linearRampToValueAtTime(0, when + dur);
     node.start(when, off, dur);
-    node.onended = () => { node.disconnect(); g.disconnect(); };
+    node.onended = () => { node.disconnect(); g.disconnect(); hg.disconnect(); };
     const s1 = s0 + dur * src.rate;
     // start: where a whole pass of this span begins (s0 is later when playback started or resumed mid-range)
     const p = { when, end: when + dur, s0, s1, pe: dur === full ? end : s1, start, pa, pb, rate: src.rate, kind: src.kind, epoch, node, gain: g,
-      clicks: [], announced: false, heard: false };
+      clicks: [], announced: false, heard: false, hole: hg, hp0: holeP, holes: [], plan: null };
     passes.push(p);
     passLog.push({ when, end: p.end, s0, s1, pe: p.pe, pa, pb, rate: p.rate, kind: p.kind, offset: off });
     if (passLog.length > 50) passLog.shift();
+    const hr = holesFor(p, holeP);
+    p.holes = hr.holes;
+    holeP = hr.next;
+    applyHoles(p, holePlan(p), null);
     scheduleClicks(p, -Infinity);
     return p;
+  }
+  // ---------- dropout holes (setDropout) ----------
+  // The UI's holes for pass p's span from counter P, clipped to [s0, pe]; a zero-length hole is kept only at pe (fade-out).
+  function holesFor(p, P) {
+    if (!drop.holes) return { holes: [], next: P };
+    try {
+      const r = drop.holes(p.s0, p.pe, P);
+      if (!r || !Array.isArray(r.holes)) return { holes: [], next: P };
+      const holes = [];
+      for (const hl of r.holes) {
+        const t0 = Math.max(p.s0, Number(hl.t0)), t1 = Math.min(p.pe, Number(hl.t1));
+        if (!isFinite(t0) || !isFinite(t1) || t0 > p.pe + 1e-6) continue;
+        if (t1 - t0 > 1e-6 || t0 >= p.pe - 1e-6) holes.push({ t0, t1: Math.max(t0, t1) });
+      }
+      holes.sort((a, b) => a.t0 - b.t0);
+      // holes closer than the two fades (adjacent phrases) become one: overlapping ramps would glitch the gain
+      const merged = [], near = (drop.fadeOut + drop.fadeIn) * p.rate;
+      for (const hl of holes) {
+        const last = merged[merged.length - 1];
+        if (last && hl.t0 - last.t1 < near) last.t1 = Math.max(last.t1, hl.t1); else merged.push(hl);
+      }
+      return { holes: merged, next: r.next !== undefined ? r.next : P };
+    } catch (e) { return { holes: [], next: P }; }
+  }
+  // Gain plan on the context clock: v0 at the pass start, then ramps {t0, v0, t1, v1} in time order.
+  function holePlan(p) {
+    const segs = [];
+    let v0 = 1;
+    for (const hl of p.holes) {
+      const c0 = p.when + (hl.t0 - p.s0) / p.rate, c1 = p.when + (hl.t1 - p.s0) / p.rate;
+      if (c0 <= p.when + 1e-4) v0 = 0; // silent from the pass start (the hole began in the pass before)
+      else segs.push({ t0: Math.max(p.when, c0 - drop.fadeOut), v0: 1, t1: c0, v1: 0 });
+      if (c1 < p.end - 1e-4) segs.push({ t0: Math.max(c0, c1 - drop.fadeIn), v0: 0, t1: c1, v1: 1 });
+    }
+    return { v0, segs };
+  }
+  function planValue(plan, t) {
+    if (!plan) return 1;
+    let v = plan.v0;
+    for (const s of plan.segs) {
+      if (t < s.t0) return v;
+      if (t < s.t1) return s.v0 + (s.v1 - s.v0) * (t - s.t0) / (s.t1 - s.t0);
+      v = s.v1;
+    }
+    return v;
+  }
+  // after: null = a new pass (whole plan); a context time = rebuild from then (a pass that already sounds ramps to the new
+  // value in 30 ms instead of jumping)
+  function applyHoles(p, plan, after) {
+    const a = p.hole.gain;
+    if (after == null || after <= p.when) {
+      a.cancelScheduledValues(0);
+      a.value = plan.v0;
+      a.setValueAtTime(plan.v0, p.when);
+      for (const s of plan.segs) { a.setValueAtTime(s.v0, s.t0); a.linearRampToValueAtTime(s.v1, s.t1); }
+    } else {
+      const x = after + 0.03;
+      a.cancelScheduledValues(after);
+      a.setValueAtTime(planValue(p.plan, after), after);
+      a.linearRampToValueAtTime(planValue(plan, x), x);
+      for (const s of plan.segs) {
+        if (s.t1 <= x) continue;
+        if (s.t0 >= x) a.setValueAtTime(s.v0, s.t0);
+        a.linearRampToValueAtTime(s.v1, s.t1);
+      }
+    }
+    p.plan = plan;
+    if (p.holes.length) {
+      holeLog.push({ pass: p.when, s0: p.s0, pe: p.pe, rate: p.rate, P: p.hp0,
+        holes: p.holes.map((hl) => ({ t0: hl.t0, t1: hl.t1, c0: p.when + (hl.t0 - p.s0) / p.rate, c1: p.when + (hl.t1 - p.s0) / p.rate })) });
+      if (holeLog.length > 50) holeLog.shift();
+    }
+  }
+  // Dropout settings changed: every scheduled recording pass gets its holes again (counter chained from the first one).
+  function rebuildHoles() {
+    if (!ctx) return;
+    const after = ctx.currentTime + 0.005;
+    let P = null;
+    for (const p of passes) {
+      if (p.ghost || !p.hole) continue;
+      if (P === null) P = p.hp0;
+      p.hp0 = P;
+      const r = holesFor(p, P);
+      p.holes = r.holes;
+      P = r.next;
+      applyHoles(p, holePlan(p), after);
+    }
+    if (P !== null) holeP = P;
+    rescheduleClicks();
+  }
+  function holeNow() {
+    if (mode !== 'buffer' || !bufPlaying || !ctx) return false;
+    const now = audibleNow(), cur = currentPass(now);
+    return !!(cur && !cur.ghost && cur.plan && now < cur.end && planValue(cur.plan, now) < 0.5);
   }
   // The gap after pass `last` as a ghost pass (see above).
   function ghostKind(last) {
@@ -8136,14 +8475,17 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const now = ctx.currentTime;
     const keepIt = (p) => p.when <= now + SAFE / 2 || (p.continuous && !p.ghost);
     const keep = passes.filter(keepIt);
-    const drop = passes.filter((p) => !keepIt(p));
-    for (const p of drop) stopPass(p, now);
+    const gone = passes.filter((p) => !keepIt(p));
+    for (const p of gone) stopPass(p, now);
+    // the dropout counter goes back to where the first dropped recording pass would have started
+    const firstRec = gone.find((p) => !p.ghost);
+    if (firstRec) holeP = firstRec.hp0;
     passes = keep;
-    if (drop.length && keep.length && drop[0].ghost) {
+    if (gone.length && keep.length && gone[0].ghost) {
       const k = keep[keep.length - 1];
       if (k.paired) { k.paired = false; k.announced = false; }
     }
-    if (drop.length && !keep.length) pendingWhen = drop[0].when;
+    if (gone.length && !keep.length) pendingWhen = gone[0].when;
   }
   // continuous: playback is already audible at song time s0 (handover from media, speed change),
   // so the first pass starts where that playback will be when the pass becomes audible.
@@ -8151,6 +8493,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (staleCtx()) freshCtx();
     const c = getCtx();
     if (c.state !== 'running') c.resume().catch(() => {});
+    const was = continuous && passes.length ? currentPass(audibleNow()) : null; // for the dropout counter
     stopAllPasses();
     if (!bufPlaying || !watch) armWatch(); // a fresh start (not a seek / handover while the clock already runs)
     bufPlaying = true;
@@ -8158,6 +8501,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const when = c.currentTime + SAFE;
     if (continuous) s0 += Math.max(0, when - audibleNow()) * curSrc().rate;
     if (s0 >= end - END_TOL) s0 = start;
+    // dropout counter: a fresh start begins a new cycle; a continuous one carries on from the pass that was sounding
+    holeP = 0;
+    if (was && !was.ghost && was.hole) holeP = holesFor({ s0: was.s0, pe: s0 >= was.s0 ? s0 : was.pe }, was.hp0).next;
     schedulePass(when, s0).continuous = !!continuous;
     ticker.start();
   }
@@ -8166,6 +8512,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const last = passes[passes.length - 1];
     return last.end + (last.ghost ? 0 : gapSeconds(wholeLen(last)));
   }
+  // (the dropout counter is NOT reset here: auto-advance changes the range at a pass boundary and the cycle runs on; a
+  // fresh start — Play, restart, seek, a range change {now} — resets it in startPasses)
   function resetCount() { epoch++; count = 0; heard = 0; }
 
   function bufferTick() {
@@ -8500,6 +8848,16 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     emitState();
   }
 
+  // Dropout holes (see the header). null or {holes: null} = off.
+  function setDropout(o) {
+    drop.holes = o && typeof o.holes === 'function' ? o.holes : null;
+    const f = (v, d) => Math.min(0.5, Math.max(0.005, Number(v) || d));
+    if (o && 'fadeOut' in o) drop.fadeOut = f(o.fadeOut, 0.12);
+    if (o && 'fadeIn' in o) drop.fadeIn = f(o.fadeIn, 0.04);
+    rebuildHoles();
+    emitState();
+  }
+
   // ---------- render cache (LRU, ~250 MB of Float32) ----------
   const cache = new Map(); // key → {key, a, b, rate, buffer, bytes}
   let cacheBytes = 0;
@@ -8664,7 +9022,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     else { smooth = 'rendering'; progress = job && job.key === key ? job.progress : 0; }
     const gapKind = mode === 'buffer' ? bufferGap() : (mediaGapUntil ? (practice.gap === 'click' ? 'click' : 'silent') : null);
     const inGap = !!gapKind;
-    return { playing: isPlaying(), inGap, gapKind, mode, smooth, progress: Math.round(progress * 100) / 100, pass: mode === 'buffer' ? heard : count,
+    return { playing: isPlaying(), inGap, gapKind, hole: holeNow(), mode, smooth, progress: Math.round(progress * 100) / 100, pass: mode === 'buffer' ? heard : count,
       held: held != null && mode === 'buffer' && bufPlaying ? held : null };
   }
   function emitState() {
@@ -8830,7 +9188,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       return null;
     },
     get pcm() { return decoded ? { sr: decoded.sampleRate, length: decoded.length, channels: Math.min(2, decoded.numberOfChannels), slice } : null; },
-    setLoop, setRange, setRate, setLoopOn, setPractice, setClick, prerender, prerenderSet, scrubSnippet, scrubStop,
+    setLoop, setRange, setRate, setLoopOn, setPractice, setClick, setDropout, prerender, prerenderSet, scrubSnippet, scrubStop,
     play, pause, toggle, seek, restart,
     get time() { return time(); },
     get state() { return computeState(); },
@@ -8838,7 +9196,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     get span() { const b = bounds(); return { start: b.start, end: b.end }; },
     get region() { return region(); },
     get stats() { return { rendersStarted: stats.rendersStarted, rendersDone: stats.rendersDone, cache: { keys: [...cache.keys()], bytes: cacheBytes }, passes: passLog.slice(),
-      ghosts: ghostLog.slice(), clicks: clickLog.slice(), scrubSnippets: scrubCount, scrubLive: scrubNodes.size,
+      ghosts: ghostLog.slice(), clicks: clickLog.slice(), holes: holeLog.slice(), holeP, scrubSnippets: scrubCount, scrubLive: scrubNodes.size,
       queue: queue.map((j) => j.key), job: job ? { key: job.key, needed: !!job.needed } : null, presets: lastPresets, presetPending: !!presetTimer, seekFixes,
       cacheCap: cfg.cacheBytes }; },
     get ctx() { return ctx; },
@@ -10373,6 +10731,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     ['Z', 'zoom: loop / phrase'], ['G', 'cycle gap'],
     ['T', 'length: phrase / fit bars / fit beats'], ['C', 'click: off / 2 and 4 / all / beat 1'],
     ['Y', 'trade on / off (preset: Trade ▾)'],
+    ['O', 'dropout on / off: the music drops out now and then (settings: Dropout ▾)'],
     ['−  =', 'length: shorter / longer fixed'], [',  .', 'slide window 1 beat (Shift: ½)'],
     ['⌘Z', 'undo'], ['⇧⌘Z', 'redo'],
     ['Click bar', 'loop that bar and play it (Bars strip; Shift: several bars)'], ['Shift+drag', 'new phrase on the beats (waveform)'], ['Drag', 'mark a sub-loop on the beats (waveform; Alt: free)'],
@@ -11128,7 +11487,6 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       : (p.cumulative ? 'grows phrase by phrase' : 'one phrase at a time') + ' every ' + p.advanceEvery + ' passes' + (p.starredOnly ? ', starred only' : '');
     if ($('#advNote').textContent !== an) { $('#advNote').textContent = an; $('#advNote').title = an; }
     $('#ladBtn').setAttribute('aria-pressed', String(p.ladder.on));
-    $('#ladNums').hidden = isPhone() && !p.ladder.on; // desktop: the numbers live in the Ladder menu, always shown there
     const L = p.ladder, pc = (x) => Math.round(x * 100) + '%';
     $('#ladNote').textContent = 'From ' + pc(L.from) + ' up to ' + pc(L.to) + ', +' + Math.round(L.step * 100) + '% every ' + L.every + (L.every === 1 ? ' pass' : ' passes')
       + (L.on ? '. On.' : '. The Ladder button turns it on.');
@@ -11136,7 +11494,30 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     setIfIdle($('#ladTo'), String(Math.round(p.ladder.to * 100)));
     setIfIdle($('#ladStep'), String(Math.round(p.ladder.step * 100)));
     setIfIdle($('#ladEvery'), String(p.ladder.every));
+    dropout(song);
     groupLines();
+  }
+  // Dropout split button + its settings (2026-11-28, "smart, varied"; works without a grid, snaps to beats with one).
+  const DROP_WORDS = { 0.25: 'the last quarter of the phrase', 0.5: 'the last half of the phrase', 0.75: 'the last three quarters of the phrase', 1: 'the whole phrase' };
+  const dropAmountWords = (a) => DROP_WORDS[a] || '';
+  function dropShort(d) {
+    const what = d.amount === 'vary' ? 'varied' : { 0.25: 'last quarter', 0.5: 'last half', 0.75: 'last three quarters', 1: 'whole phrase' }[d.amount];
+    const when = d.often === 'vary' ? (d.amount === 'vary' ? '' : ', now and then') : d.often === 2 ? ', every 2nd time' : ', every time';
+    return what + when;
+  }
+  function dropout(song) {
+    const d = song.practice.dropout, on = !!d.on;
+    const btn = $('#dropBtn');
+    btn.setAttribute('aria-pressed', String(on));
+    btn.title = 'Dropout (O): now and then part of a phrase drops out, band and all; keep playing and land with the music when it comes back'
+      + (on ? '. O or a click turns it off' : '');
+    setChecked($('#dropAmount'), (b) => b.dataset.v === String(d.amount));
+    setChecked($('#dropOften'), (b) => b.dataset.v === String(d.often));
+    const what = d.amount === 'vary' ? 'part of a phrase (its ending, its middle or all of it)' : dropAmountWords(d.amount);
+    const when = d.often === 'vary' ? 'Now and then' : d.often === 2 ? 'Every 2nd time a phrase comes round' : 'Every time a phrase comes round';
+    const note = when + ' ' + what + ' drops out, band and all. Keep playing and land with the music when it comes back on the beat.'
+      + ' With the click On my turn it ticks in the hole.' + (on ? '' : ' The Dropout button turns it on.');
+    if ($('#dropNote').textContent !== note) $('#dropNote').textContent = note;
   }
   // The card headings' words: what Turn and Click do now (the Sub-loop card shows its description, #shapeDesc).
   function cardWords(song) {
@@ -11146,7 +11527,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const when = !g || p.click === 'off' ? '' : p.clickWhen === 'turn' ? ', on your turn' : ', all the time';
     const gap = p.gap === 0 || p.gap === '0' ? 'passes run back to back' : p.gap === 'phrase' ? 'you answer every 2nd pass, in silence'
       : p.gap === 'click' ? 'you play every 2nd pass, over the click' : gapName(p.gap) + ' pause between passes';
-    const turn = (S.tradeOn(p) ? 'trade: ' : '') + gap + (p.countIn && p.countIn !== '0' && g && p.click !== 'off' && p.clickWhen === 'turn' ? ', count-in' : '');
+    const dt = p.dropout.on ? dropShort(p.dropout) : null;
+    const turn = (S.tradeOn(p) ? 'trade: ' : '') + gap + (p.countIn && p.countIn !== '0' && g && p.click !== 'off' && p.clickWhen === 'turn' ? ', count-in' : '')
+      + (dt ? '; dropout: ' + dt : '');
     for (const [id, t] of [['#turnNow', turn], ['#clickNow', click + when]]) { const el = $(id); if (el.textContent !== t) { el.textContent = t; el.title = t; } }
   }
   // Undo / Redo buttons: disabled when empty; the title says what will be undone.
@@ -11176,7 +11559,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
 
   SLP.panels = { init, KEYS, songs, loops, phrases, scrollPhraseIntoView, saveBox, saveOpen, detectProgress, inspector, transport, time, pos, practice, shape, optionsOpen, practiceText, clickHint, history,
-    GAP_NAMES, gapName, isPause, PAUSES, groupLines, musPos,
+    GAP_NAMES, gapName, isPause, PAUSES, groupLines, musPos, dropAmountWords,
     get editingPhrase() { return editingId; } };
 })();
 // ---- app/ui-sync.js ----
@@ -12536,10 +12919,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *   menu(open)         the top bar's Menu (proxies for Rename / Add / Delete song, Undo / Redo, Load audio, Sync and the
  *                      More items: every entry clicks the real desktop control, so there is one code path)
  *
- * Phone mode moves nodes: the Trade split button (with its menu) and the practice text into the transport's third row
- * (#phoneTrade), the position text and the engine status into one readout line under the time (#phReadout), the Ladder
- * button + its numbers and the Next phrase line into the Practice tab; leaving phone mode puts them back exactly where
- * they were.
+ * Phone mode moves nodes: the Ladder and Trade split buttons (with their menus) and the practice text into the transport's
+ * third row (#phoneTrade; Ladder first, right under the speed, 2026-11-28; Dropout stays in the Turn block), the position text and the engine status into one readout line under the time (#phReadout), the
+ * Next phrase line into the Practice tab; leaving phone mode puts them back exactly where they were.
  *   select(on)         Select mode of the Phrases tab (a tap on a phrase extends the selection like Shift-click; long press on
  *                      a row turns it on); selUpdate(v) refreshes the selection bar from the page's model
  *   measure()          full-screen sizing (--app-h, --panel-h, html.fullh) on resize / orientationchange / pageshow /
@@ -12553,7 +12935,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const U = SLP.ui, $ = U.$, h = U.h;
   const MQ = '(max-width: 699px), (pointer: coarse) and (max-height: 520px)';
   const TABS = ['loops', 'phrases', 'practice', 'edit', 'ear'];
-  const MOVE = ['#tradeWrap', '#practiceText'];
+  const MOVE = ['#ladWrap', '#tradeWrap', '#practiceText'];
   let api = null, mq = null, on = false;
   const moved = [];
 
@@ -12568,11 +12950,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       // the Sub-loop card is the first block of the Practice tab
       const sl = $('#subloop'), pr = $('section.practice');
       moved.push([sl, sl.parentNode, sl.nextSibling]); pr.prepend(sl);
-      // (cards, 2026-11-21) the desktop's Ladder split button and the Phrases panel's "Next phrase" line live in the
-      // Practice tab on a phone: the ladder button and its numbers fill the Speed ladder block, Next phrase goes before it
-      const lad = $('#phLadder'), adv = $('#advLine');
-      moved.push([adv, adv.parentNode, adv.nextSibling]); pr.insertBefore(adv, lad);
-      for (const n of [$('#ladBtn'), $('#ladNums')]) { moved.push([n, n.parentNode, n.nextSibling]); lad.append(n); }
+      // (cards, 2026-11-21) the Phrases panel's "Next phrase" line is the last block of the Practice tab on a phone
+      const adv = $('#advLine');
+      moved.push([adv, adv.parentNode, adv.nextSibling]); pr.append(adv);
     } else if (!phone) {
       while (moved.length) { const [n, parent, next] = moved.pop(); if (parent) parent.insertBefore(n, next); else n.remove(); }
     }
@@ -13403,6 +13783,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function applyPractice() {
     const pi = playInfo(), gap = song().practice.gap;
     E.setPractice({ gap: gapValue(), gapGrid: gap === '1bar' || gap === '2bar', leadIn: pi ? pi.lead : 0, leadOut: pi ? pi.tail : 0 });
+    applyDropout();
     // fit cannot give whole bars (the range reaches both edges of the playable region): said once per range
     const key = pi && pi.fit !== 'off' && pi.fit !== 'saved' && !pi.whole ? [song().id, loop().id, pi.start, pi.end].join('|') : '';
     if (key && key !== app.fitWarned) {
@@ -13443,6 +13824,25 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         const s = song();
         return s.grid ? GH.clickBeats(s.grid, t0 - 0.001, t1, s.practice.click, s.practice.clickAccent) : [];
       } : null });
+    applyDropout();
+  }
+  // Dropout (2026-11-28): the engine asks for the holes of each recording pass (SLP.beats dropoutHoles: the units are the
+  // selected phrases, or the loop's phrases, lying mostly inside the pass). The random draws are seeded once per run (a fresh
+  // counter, P = 0), so a pass asked again gets the same holes.
+  function dropHoles(s0, pe, P) {
+    const s = song(), d = s.practice.dropout, L = loop();
+    if (!d.on) return { holes: [], next: P };
+    if (P === 0 || !app.dropSeed) app.dropSeed = ((Math.random() * 4294967296) >>> 0) || 1;
+    const ix = selectedIndices();
+    const phrases = ix ? L.phrases.slice(ix[0], ix[1] + 1) : L.phrases;
+    return GH.dropoutHoles({ phrases, grid: s.grid || null, d, s0, pe, P, seed: app.dropSeed });
+  }
+  function applyDropout() {
+    const s = song(), d = s.practice.dropout, on = !!d.on;
+    const key = on ? JSON.stringify(d) : '';
+    if (key === app.dropKey) return;
+    app.dropKey = key;
+    E.setDropout(on ? { holes: dropHoles } : null);
   }
   function applySongToEngine() {
     const s = song(), L = loop();
@@ -13645,6 +14045,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       parts.push('pass ' + Math.max(1, n) + (p.advanceEvery && ix ? ' of ' + p.advanceEvery : ''));
     } else if (p.advanceEvery && ix) parts.push('advance every ' + p.advanceEvery);
     if (st.inGap) parts.push(st.gapKind === 'click' ? 'your turn' : 'answer gap');
+    else if (st.hole) parts.push('dropout: keep going');
+    else if (p.dropout.on && st.playing && st.mode === 'media') parts.push('dropout: smooth playback only');
     return [parts.join(' · '), p.ladder.on ? 'speed ' + Math.round(s.rate * 100) + '% → ' + Math.round(p.ladder.to * 100) + '%' : ''];
   }
   function practiceText() { return practiceParts().filter(Boolean).join(' · '); }
@@ -14465,7 +14867,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // More menu
   const menu = $('#moreMenu'), keysPanel = $('#keysPanel'), moreBtn = $('#moreBtn');
   function setMenu(open) { menu.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); if (open) { keysPanel.hidden = true; SLP.syncUI.open(false); } }
-  function setKeys(open) { keysPanel.hidden = !open; if (open) { setMenu(false); SLP.syncUI.open(false); $('#tradeMenu').hidden = true; $('#tradeCaret').setAttribute('aria-expanded', 'false'); } }
+  function setKeys(open) { keysPanel.hidden = !open; if (open) { setMenu(false); SLP.syncUI.open(false); for (const [m, c] of [['#tradeMenu', '#tradeCaret'], ['#dropMenu', '#dropCaret'], ['#ladMenu', '#ladCaret']]) { $(m).hidden = true; $(c).setAttribute('aria-expanded', 'false'); } } }
   moreBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.hidden); });
   document.addEventListener('pointerdown', (e) => {
     if (!menu.hidden && !menu.contains(e.target) && e.target !== moreBtn) setMenu(false);
@@ -14815,7 +15217,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
   const tradeItems = () => [...tradeMenu.querySelectorAll('button[data-trade]:not(:disabled)')];
   function setTradeMenu(open, refocus) {
-    if (open) { setMenu(false); setKeys(false); if (!gapMenu.hidden) setGapMenu(false); }
+    if (open) { setMenu(false); setKeys(false); if (!gapMenu.hidden) setGapMenu(false); if (!$('#dropMenu').hidden) { $('#dropMenu').hidden = true; $('#dropCaret').setAttribute('aria-expanded', 'false'); } if (!$('#ladMenu').hidden) { $('#ladMenu').hidden = true; $('#ladCaret').setAttribute('aria-expanded', 'false'); } }
     tradeMenu.hidden = !open;
     tradeCaret.setAttribute('aria-expanded', String(open));
     if (open) { const items = tradeItems(); const cur = items.find((b) => b.getAttribute('aria-checked') === 'true') || items[0]; if (cur) cur.focus(); }
@@ -14958,10 +15360,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // outside closes it.
   const ladWrap = $('#ladWrap'), ladMenu = $('#ladMenu'), ladCaret = $('#ladCaret');
   function setLadMenu(open, refocus) {
-    if (open) { setMenu(false); setKeys(false); setTradeMenu(false); if (!gapMenu.hidden) setGapMenu(false); }
+    if (open) { setMenu(false); setKeys(false); setTradeMenu(false); if (!dropMenu.hidden) setDropMenu(false); if (!gapMenu.hidden) setGapMenu(false); }
     ladMenu.hidden = !open;
     ladCaret.setAttribute('aria-expanded', String(open));
-    if (open) { const f = $('#ladFrom'); f.focus({ preventScroll: true }); f.select(); }
+    // (2026-11-28) not on a phone: focusing a number field there pops the keyboard up over the menu
+    if (open && !SLP.phone.on) { const f = $('#ladFrom'); f.focus({ preventScroll: true }); f.select(); }
     else if (refocus) ladCaret.focus();
   }
   ladCaret.addEventListener('click', () => setLadMenu(ladMenu.hidden));
@@ -14972,6 +15375,52 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setLadMenu(false, true); }
   });
   document.addEventListener('click', (e) => { if (!ladMenu.hidden && !ladWrap.contains(e.target)) setLadMenu(false); });
+
+  // ---------- Dropout (split button, key O; 2026-11-28) ----------
+  // Now and then part of a phrase drops out, band and all, and the music comes back on a beat (engine setDropout, holes from
+  // SLP.beats dropoutHoles). The button turns it on / off; the caret opens its settings (How much, How often; both Varies by
+  // default), each an undo step that applies at once, also mid-pass.
+  const dropWrap = $('#dropWrap'), dropMenu = $('#dropMenu'), dropCaret = $('#dropCaret');
+  function dropSay() {
+    const d = song().practice.dropout;
+    const what = d.amount === 'vary' ? 'part of a phrase (its ending, its middle or all of it)' : P.dropAmountWords(d.amount);
+    const when = d.often === 'vary' ? 'now and then' : d.often === 2 ? 'every 2nd time it comes round' : 'every time it comes round';
+    return what + ' drops out ' + when;
+  }
+  function toggleDropout() {
+    const on = !song().practice.dropout.on;
+    S.setPractice({ dropout: { on } }, { label: on ? 'dropout on' : 'dropout off' });
+    applyDropout();
+    U.status(on ? 'Dropout on: ' + dropSay() + ', band and all. Keep playing through and land with the music when it comes back.' : 'Dropout off.');
+  }
+  function setDropout(patch, label) {
+    S.setPractice({ dropout: patch }, { label: 'dropout: ' + label });
+    applyDropout();
+  }
+  function setDropMenu(open, refocus) {
+    if (open) { setMenu(false); setKeys(false); setTradeMenu(false); setLadMenu(false); if (!gapMenu.hidden) setGapMenu(false); }
+    dropMenu.hidden = !open;
+    dropCaret.setAttribute('aria-expanded', String(open));
+    if (open && !SLP.phone.on) { const f = dropMenu.querySelector('#dropAmount [aria-checked="true"]') || dropMenu.querySelector('#dropAmount button'); f.focus({ preventScroll: true }); }
+    else if (open) dropMenu.scrollIntoView({ block: 'nearest' }); // the phone: it opens in the Practice tab's flow
+    else if (!open && refocus) dropCaret.focus();
+  }
+  $('#dropBtn').addEventListener('click', () => { setDropMenu(false); toggleDropout(); });
+  dropCaret.addEventListener('click', () => setDropMenu(dropMenu.hidden));
+  dropCaret.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setDropMenu(true); }
+  });
+  const dropVal = (v) => (v === 'vary' ? 'vary' : Number(v));
+  const dropSegs = [['#dropAmount', 'amount', dropVal, 'how much'], ['#dropOften', 'often', dropVal, 'how often']];
+  for (const [id, key, conv, label] of dropSegs) {
+    const seg = $(id), choose = (b) => setDropout({ [key]: conv(b.dataset.v) }, label);
+    seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) choose(b); });
+    segKeys(seg, choose);
+  }
+  dropMenu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDropMenu(false, true); }
+  });
+  document.addEventListener('click', (e) => { if (!dropMenu.hidden && !dropWrap.contains(e.target)) setDropMenu(false); });
 
   // ---------- undo / redo (rev 2) ----------
   // The store restores the song's data; the engine follows here: the loop region, the practice settings, and the range
@@ -15322,6 +15771,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       if (!menu.hidden) { setMenu(false); return; }
       if (!tradeMenu.hidden) { setTradeMenu(false); return; }
       if (!ladMenu.hidden) { setLadMenu(false, true); return; }
+      if (!dropMenu.hidden) { setDropMenu(false, true); return; }
       if (!gapMenu.hidden) { setGapMenu(false, true); return; }
       if (!keysPanel.hidden) { setKeys(false); return; }
       if (SLP.syncUI.isOpen) { SLP.syncUI.open(false); $('#syncChip').focus(); return; }
@@ -15371,6 +15821,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     else if ((code === 'Minus' || code === 'Equal') && !sh) stepLength(code === 'Minus' ? -1 : 1);
     else if (code === 'KeyC') cycleClick();
     else if (code === 'KeyY' && !sh) toggleTrade();
+    else if (code === 'KeyO' && !sh) toggleDropout();
     else if (code === 'KeyN') toggleSnap();
     else if (code === 'KeyA' || code === 'KeyB') {
       if (needAudio()) {
