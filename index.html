@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TuC+K2e7zdozzlYVSlwAECfCl3p+elEMRy5gFkjRlgg='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NV5c47Kcg6G9BAHPG151gar2d4xvikMUDtP57QBoAp8='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -8827,7 +8827,29 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     // into a turn that no longer comes; one for a turn that now does)
     if (turnFollows() !== turnWas && click.when === 'turn' && click.countIn) rescheduleClicks();
     if (mode === 'buffer' && bufPlaying) dropFuture();
+    endGapIfGone();
     emitState();
+  }
+  // (2026-11-29, his report "Trade on the phone while playing… issues") The gap went away (Trade off, Gap None) while it is
+  // being heard: the music comes back NOW, not after the rest of the turn (a whole chorus of silence, the click off too).
+  // In a play-along / silent turn (a ghost pass running through the range) it comes back in time, where the turn is; in a
+  // gap after the range (timed or bar gap) the range starts again; a turn scheduled but not heard yet is dropped.
+  function endGapIfGone() {
+    if (practice.gap === 'click' || gapSeconds(1) > 0) return; // a gap still follows
+    if (mode === 'media') { if (mediaGapUntil) { mediaGapUntil = 0; wrapMedia(); } return; }
+    if (!bufPlaying || !ctx || !passes.length) return;
+    const now = audibleNow(), cur = currentPass(now);
+    if (!cur) return;
+    if (!cur.ghost && now < cur.end) {
+      const later = passes.filter((p) => p.ghost && p.when > now);
+      if (!later.length) return;
+      for (const g of later) stopPass(g, ctx.currentTime);
+      passes = passes.filter((p) => !later.includes(p));
+      cur.paired = false; cur.announced = false; // bufferTick schedules the next recording pass at cur.end
+      return;
+    }
+    if (cur.ghost && now < cur.end && cur.ghost !== 'continue') startPasses(cur.s0 + (now - cur.when) * cur.rate, true);
+    else startPasses(bounds().start, false);
   }
   // Metronome. beats: fn(t0, t1) → [{t, accent}] (song seconds, t0 <= t < t1), or null for off.
   // Ticks sound in buffer mode only, at the context time each pass reaches t, through their own gain.
