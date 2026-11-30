@@ -3643,6 +3643,7 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
   // last reader. pack: {chunks: [{off, len, ins, outs}], last: {name: index of the last piece reading it}}; without a pack
   // the bytes are one whole model (an older build).
   // → {ep, run(feeds) → {spec, wave} as CPU arrays, release()}
+  let WAIT_GPU = true; // (measurements: the 'noWait' run option turns it off)
   async function model(ort, bytes, pack, extra, gpuOnly) {
     const tries = (self.navigator && navigator.gpu) ? (gpuOnly ? ['webgpu'] : ['webgpu', 'wasm']) : (gpuOnly ? [] : ['wasm']);
     if (!tries.length) throw new Error('no WebGPU in the worker on this device, and the CPU way needs ~2.4 GB');
@@ -3669,11 +3670,21 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
       }
       const run = async (feeds) => {
         const live = new Map(Object.entries(feeds));
+        let prevDone = null;
         try {
           for (let k = 0; k < sessions.length; k++) {
             const c = chunks[k], f = {};
             for (const x of c.ins) f[x] = live.get(x);
             const r = await sessions[k].run(f);
+            // A run whose outputs stay on the graphics chip returns before the chip has done the work: without this wait the
+            // loop queues every piece at once, and buffers can only really be freed once the chip has used them — on his iPhone
+            // the page's memory rose ~1.5 GB in half a second (2026-11-30); Chrome's GPU process: 2.1 GB → 0.65 GB with the wait.
+            // At most two pieces in flight: wait for the one before this one (the chip stays busy).
+            if (WAIT_GPU && gpuMem.dev && ep === 'webgpu') {
+              const done = gpuMem.dev.queue.onSubmittedWorkDone();
+              if (prevDone) await prevDone;
+              prevDone = done;
+            }
             for (const o of c.outs) live.set(o, r[o]);
             for (const x of c.ins) {
               if (last[x] === k && !FINAL[x]) { const t = live.get(x); live.delete(x); if (t && t.location === 'gpu-buffer' && t.dispose) t.dispose(); }
@@ -3751,13 +3762,14 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
   // but before the commands that use it are submitted (a WebGPU error). So a freed buffer waits for the next queue submit and
   // is destroyed right after it (WebGPU keeps it until the submitted work is done). The same wrapper counts live / peak bytes
   // (shown in the crash trail). The bigger cause, reuse planned across the whole model, is what the pieces are for (model()).
-  const gpuMem = { live: 0, peak: 0, n: 0 };
+  const gpuMem = { live: 0, peak: 0, n: 0, dev: null };
   if (typeof GPUDevice === 'function' && typeof GPUBuffer === 'function' && !GPUDevice.prototype.__slpWrapped) {
     const sizes = new WeakMap(), pend = [];
     const create = GPUDevice.prototype.createBuffer, destroy = GPUBuffer.prototype.destroy, submit = GPUQueue.prototype.submit;
     const kill = (b) => { const sz = sizes.get(b); if (sz !== undefined) { sizes.delete(b); gpuMem.live -= sz; } destroy.call(b); };
     GPUDevice.prototype.createBuffer = function (d) {
       const buf = create.call(this, d), sz = (d && d.size) || 0;
+      gpuMem.dev = this;
       sizes.set(buf, sz); gpuMem.live += sz; gpuMem.n++;
       if (gpuMem.live > gpuMem.peak) gpuMem.peak = gpuMem.live;
       return buf;
@@ -3794,6 +3806,8 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
         } catch (e) { caps.adapter = false; }
       }
       postMessage({ t: 'phase', id, phase: 'model', caps });
+      WAIT_GPU = !(m.session && m.session.noWait);
+      if (m.session) delete m.session.noWait;
       const net = await model(ort, m.model instanceof Uint8Array ? m.model : new Uint8Array(m.model), m.pack, m.session, !!m.gpuOnly);
       const ep = net.ep;
       m.model = null; m.wasm = null; ort.env.wasm.wasmBinary = undefined; // the pieces are loaded: no copies of the files (113 MB)
