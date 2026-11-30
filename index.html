@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MWvvi1zgyyT0Cd85ItHvutxE6D6Kbl3Q7efUiE+VQ9c=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wnWaRkZec9y5L9jpiWvS+GffAE0uPxIdKpc6TqAUnrA=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -765,6 +765,21 @@ html:not(.is-phone) #optBtn { display: none; }
    tab. Tap targets ≥ 44 px, text fields 16 px (no zoom on focus), the page itself never scrolls or rubber-bands.
    =================================================================================================================== */
 .phone-only { display: none; }
+/* Bass & drums preparing screen (2026-11-30): on a phone the song is set aside while the model works, so the whole app waits
+   behind this (Play there started the song from the top); Cancel stops the separation and brings the song back. */
+.band-gate { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(14, 17, 23, 0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); touch-action: none; }
+.band-gate[hidden] { display: none; }
+.band-gate .bg-card { width: min(360px, 100%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px 18px 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28); }
+.band-gate h2 { margin: 0 0 4px; font-size: 17px; }
+.band-gate .bg-loop { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.band-gate .bg-bar { height: 10px; border-radius: 5px; background: var(--field); border: 1px solid var(--line); overflow: hidden; }
+.band-gate .bg-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+.band-gate .bg-line { margin: 8px 0 14px; font-size: 14px; color: var(--muted); min-height: 2.6em; }
+.band-gate .bg-cancel { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--field);
+  color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.band-gate .bg-cancel:disabled { opacity: 0.5; cursor: default; }
 .update-chip {
   position: fixed; right: 12px; bottom: 12px; z-index: 40; height: 32px; padding: 0 14px; border-radius: 16px;
   background: var(--panel); border: 1px solid var(--accent); color: var(--ink); font-weight: 600;
@@ -1717,6 +1732,15 @@ html:not(.is-phone) #optBtn { display: none; }
     <button type="button" role="tab" data-ptab="edit" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-rename"/></svg><span>Edit</span></button>
     <button type="button" role="tab" data-ptab="ear" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-ear"/></svg><span>Ear</span></button>
   </nav>
+</div>
+<div class="band-gate" id="bandGate" role="dialog" aria-modal="true" aria-labelledby="bandGateTitle" hidden>
+  <div class="bg-card">
+    <h2 id="bandGateTitle">Preparing bass &amp; drums</h2>
+    <p class="bg-loop" id="bandGateLoop"></p>
+    <div class="bg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bandGateBar"><div class="bg-fill" id="bandGateFill"></div></div>
+    <div class="bg-line" id="bandGateLine"></div>
+    <button type="button" class="bg-cancel" id="bandGateCancel">Cancel</button>
+  </div>
 </div>
 <button type="button" class="update-chip" id="updateChip" hidden title="A new version of Solo Loop Player is ready. Reload to use it (nothing is lost)">Update ready – reload</button>
 
@@ -9324,7 +9348,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function duration() { return (isFinite(audio.duration) && audio.duration) || (decoded && decoded.duration) || 0; }
 
   function play() {
-    if (!objectUrl || isPlaying()) return;
+    // the song is set aside while the phone prepares Bass & drums: the media element alone started from the top (2026-11-30)
+    if (!objectUrl || isPlaying() || released) return;
     let t = time();
     const { end, start } = bounds();
     if (loopOn && (t >= end - END_TOL || t < start - 15)) t = start;
@@ -10001,6 +10026,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *                        API) · 'load' (assets into memory) · 'model' (session) · 'run' {ep: 'webgpu' | 'wasm'}
  *   find(songKey, fp, a, b) → Promise<{a0, sr, chans} | null>   a stored band covering song time [a, b] of this audio
  *   keep(songKey, fp, {a0, sr, chans, ep})                       store a result (Int16, at most KEEP_BYTES in all, LRU)
+ *   plan(songKey, fp, t0, t1, dur) / stitch(plan, parts, sr, i0, i1)   a longer region from stored pieces + separated gaps
+ *   tidy()               cache entries this device does not use (older versions, the other runtime) deleted
+ *   separate(...).cancel() terminates the worker; the promise rejects with {cancelled: true}
  *   fingerprint(buffer)  a short id of the decoded audio (a band is only reused for the same audio)
  *   assetsCached() → Promise<bool>   the hosted build has the model files already (no download needed)
  *
@@ -10093,6 +10121,31 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return { wasm, model };
   }
 
+  // The files this device uses: a phone runs the processor-only runtime (m.site.cpuWasm), others the WebGPU one
+  function siteFiles(m) {
+    const abs = (f) => new URL(f, location.href).href, el = document.getElementById('ortCpuSrc');
+    const cpuWasm = phone && m.site.cpuWasm && el && el.textContent.trim() ? m.site.cpuWasm : null;
+    return { wasm: abs(cpuWasm || m.site.wasm), model: m.site.model.map(abs), cache: cacheName(m) };
+  }
+  // tidy() (2026-11-30, "delete any unneeded files from the phone"): older model versions' caches go, and in the current one
+  // whatever this device does not use (a phone keeps the 15 MB processor runtime, not the 25 MB WebGPU one it fetched before
+  // the trim). Run once a while after the page loads and before each separation. → bytes freed (sizes from the build).
+  async function tidy() {
+    const m = meta();
+    if (!m || !isSite() || typeof caches === 'undefined') return 0;
+    let freed = 0;
+    try {
+      const f = siteFiles(m), want = new Set([f.wasm, ...f.model]);
+      const size = (u) => { for (const [k, v] of Object.entries(m.sizes || {})) if (new URL(k, location.href).href === u) return v; return 0; };
+      for (const k of await caches.keys()) if (k.startsWith('slp-band-') && k !== f.cache) { await caches.delete(k); freed += 1; }
+      if ((await caches.keys()).includes(f.cache)) {
+        const c = await caches.open(f.cache);
+        for (const r of await c.keys()) if (!want.has(r.url)) { freed += size(r.url); await c.delete(r); }
+      }
+    } catch (e) { /* no Cache API */ }
+    return freed;
+  }
+
   // ---------- one separation ----------
   let jobSeq = 0;
   const stats = { jobs: 0, done: 0, found: 0, kept: 0, downloads: 0 }; // diagnostics / tests
@@ -10102,7 +10155,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return (ct || document.getElementById('ortSrc').textContent) + '\n' + document.getElementById('bandWorkerSrc').textContent;
   }
   function separate(job) {
-    let worker = null, cancelled = false;
+    let worker = null, cancelled = false, stop = null;
+    const cancelErr = () => { const e = new Error('cancelled'); e.cancelled = true; return e; };
     const id = ++jobSeq;
     stats.jobs++; stats.gpu = null;
     const promise = (async () => {
@@ -10114,18 +10168,18 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       if (isSite()) {
         const abs = (f) => new URL(f, location.href).href, sizes = {};
         for (const [k, v] of Object.entries(m.sizes || {})) sizes[abs(k)] = v;
-        const cpuWasm = phone && m.site.cpuWasm && document.getElementById('ortCpuSrc') && document.getElementById('ortCpuSrc').textContent.trim() ? m.site.cpuWasm : null;
-        files = { wasm: abs(cpuWasm || m.site.wasm), model: m.site.model.map(abs), sizes, cache: cacheName(m) };
-        try { for (const k of await caches.keys()) if (k.startsWith('slp-band-') && k !== files.cache) await caches.delete(k); } catch (e) { /* no Cache API */ }
+        files = Object.assign(siteFiles(m), { sizes });
+        await tidy();
       } else {
         if (job.onPhase) job.onPhase('load', {});
         assets = await distAssets(m);
       }
-      if (cancelled) throw new Error('cancelled');
+      if (cancelled) throw cancelErr();
       const url = URL.createObjectURL(new Blob([workerSource(phone)], { type: 'text/javascript' }));
       worker = new Worker(url);
       URL.revokeObjectURL(url);
       return await new Promise((res, rej) => {
+        stop = rej;
         worker.onmessage = (ev) => {
           const d = ev.data || {};
           if (d.id !== id) return;
@@ -10144,7 +10198,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         assets = null;
       });
     })().finally(() => { if (worker) worker.terminate(); worker = null; });
-    return { promise, cancel() { cancelled = true; if (worker) { worker.terminate(); worker = null; } } };
+    // cancel(): the worker is terminated (its memory goes with it) and the promise rejects with {cancelled: true}
+    return { promise, cancel() { cancelled = true; if (worker) { worker.terminate(); worker = null; } if (stop) stop(cancelErr()); } };
   }
 
   // ---------- kept results (IndexedDB) ----------
@@ -10215,6 +10270,71 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       return true;
     } catch (e) { return false; }
   }
+  // ---------- a longer loop from what is kept (2026-11-30) ----------
+  // "The whole solo" after chorus 1 and 3 were prepared: plan() lays the region [t0, t1] out as stored stretches and gaps, the
+  // page separates only the gaps (each with context around it) and stitch() joins everything into one band for the region
+  // (keep() then drops the stored pieces it covers). A stored band's outer USE_MARGIN is not used (less context there) except
+  // at the song's ends; stored stretches shorter than MIN_USE are separated again rather than adding two more joins.
+  const USE_MARGIN = 0.5, MIN_USE = 4, XF = 1024;
+  // → null when nothing stored helps, else {segs: [{t0, t1, key} | {t0, t1, gap: k}], gaps: [[g0, g1]], reused: seconds}
+  async function plan(songKey, fp, t0, t1, dur) {
+    let keys;
+    try { const d = await db(); keys = await req(d.transaction(STORE).objectStore(STORE).index('song').getAllKeys(songKey)); } catch (e) { return null; }
+    const eps = 1e-3, use = [];
+    for (const k of keys) {
+      const f = String(k).split('|'), n = Number(f[f.length - 1]), a0 = Number(f[f.length - 2]), kfp = f.slice(-6, -2).join('|'), sr = Number(f[f.length - 6]);
+      if (kfp !== fp || !(sr > 0)) continue;
+      const e0 = a0 + n / sr, u0 = a0 > eps ? a0 + USE_MARGIN : a0, u1 = dur > 0 && e0 < dur - eps ? e0 - USE_MARGIN : e0;
+      const o0 = Math.max(u0, t0), o1 = Math.min(u1, t1);
+      if (o1 - o0 >= MIN_USE) use.push({ key: k, u0, u1 });
+    }
+    if (!use.length) return null;
+    const segs = [], gaps = [];
+    let cur = t0, reused = 0;
+    while (cur < t1 - eps) {
+      const here = use.filter((u) => u.u0 <= cur + eps && u.u1 > cur + eps).sort((x, y) => y.u1 - x.u1)[0];
+      if (here) {
+        const e = Math.min(here.u1, t1);
+        segs.push({ t0: cur, t1: e, key: here.key }); reused += e - cur; cur = e;
+      } else {
+        const nx = Math.min(t1, ...use.filter((u) => u.u0 > cur + eps).map((u) => u.u0));
+        segs.push({ t0: cur, t1: nx, gap: gaps.length }); gaps.push([cur, nx]); cur = nx;
+      }
+    }
+    return { segs, gaps, reused };
+  }
+  // pl: plan(); parts[k] = {a0, chans} the separated gap k; sr; i0, i1: the region in song samples → {a0, sr, chans}.
+  // Neighbours overlap at each join (stored: USE_MARGIN, separated: their context), crossfaded over 2·XF samples.
+  async function stitch(pl, parts, sr, i0, i1) {
+    const n = i1 - i0, nch = parts.length ? parts[0].chans.length : 2;
+    const out = Array.from({ length: nch }, () => new Float32Array(n));
+    const at = (t) => Math.min(i1, Math.max(i0, Math.round(t * sr)));
+    let prev = null; // {src, j0, j1}: the last segment's source and the song samples it holds
+    const d = await db();
+    for (const sg of pl.segs) {
+      let src;
+      if (sg.key != null) {
+        const hit = await req(d.transaction(STORE).objectStore(STORE).get(sg.key));
+        if (!hit) throw new Error('a stored band went missing');
+        src = { a0: hit.a0, chans: hit.data.map((q) => { const f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = q[i] / 32767; return f; }) };
+      } else src = parts[sg.gap];
+      const s0 = Math.round(src.a0 * sr), s1 = s0 + src.chans[0].length, b0 = at(sg.t0), b1 = at(sg.t1);
+      for (let c = 0; c < nch; c++) {
+        const x = src.chans[Math.min(c, src.chans.length - 1)];
+        out[c].set(x.subarray(b0 - s0, b1 - s0), b0 - i0);
+      }
+      if (prev) { // crossfade around the join b0
+        const X = Math.min(XF, b0 - prev.s0, prev.s1 - b0, b0 - s0, s1 - b0);
+        for (let c = 0; c < nch; c++) {
+          const A = prev.src.chans[Math.min(c, prev.src.chans.length - 1)], B = src.chans[Math.min(c, src.chans.length - 1)], o = out[c];
+          for (let j = b0 - X; j < b0 + X; j++) { const w = (j - (b0 - X)) / (2 * X); o[j - i0] = (1 - w) * A[j - prev.s0] + w * B[j - s0]; }
+        }
+      }
+      prev = { src, s0, s1 };
+    }
+    return { a0: i0 / sr, sr, chans: out };
+  }
+
   async function forgetSong(songKey) {
     try {
       const d = await db();
@@ -10223,7 +10343,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     } catch (e) { /* nothing kept */ }
   }
 
-  SLP.band = Object.assign({ supported, get onDevice() { return onDevice(); }, phone, separate, find, keep, forgetSong, fingerprint, assetsCached, stats,
+  SLP.band = Object.assign({ supported, get onDevice() { return onDevice(); }, phone, separate, find, keep, plan, stitch, tidy, forgetSong, fingerprint, assetsCached, stats,
     get meta() { return meta(); }, get site() { return isSite(); } }, guard);
 })();
 // ---- app/ui-util.js ----
@@ -14888,6 +15008,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   app.band = { status: 'idle', p: 0, ep: '', msg: '', job: null, key: '', timer: null, looking: false, fp: '', fpFor: null, ms: 0, firstDownload: false };
   // crash guard (2026-11-30): a separation still marked running at load took the page down — say so, start nothing by itself
   if (SLP.band && SLP.band.takeCrash()) { app.band.status = 'crashed'; app.band.msg = 'the page was closed while preparing (out of memory)'; }
+  // model files this device no longer uses (older versions; a phone's WebGPU runtime) leave the cache a while after load
+  if (SLP.band && SLP.band.site) setTimeout(() => { SLP.band.tidy().then((n) => { app.band.tidied = n; }, () => {}); }, 8000);
   const trailText = (t) => (t && t.steps && t.steps.length ? ' It got as far as: ' + t.steps.join(' → ') + '.' : '');
   function bandWant() {
     const p = song().practice;
@@ -14911,7 +15033,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const cur = E.band;
     if (cur && cur.a0 <= need.a + 1e-6 && cur.b >= need.b - 1e-6) { if (B.status !== 'ready') setBandStatus('ready'); return; }
     const key = song().id + '|' + need.a.toFixed(3) + '|' + need.b.toFixed(3);
-    if (B.job || B.looking) { bandNote(); return; } // one at a time: bandSync runs again when it ends
+    if (B.job || B.looking || B.gate) { bandNote(); return; } // one at a time: bandSync runs again when it ends
+    if (B.cancelKey === key) { if (B.status !== 'cancelled') setBandStatus('cancelled'); return; } // cancelled: waits for Prepare
     if (B.key === key && B.timer) return;
     clearTimeout(B.timer);
     B.key = key;
@@ -14930,55 +15053,83 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     let buf = E.buffer;
     if (!buf || B.key !== key) return;
     if (B.fpFor !== buf) { B.fp = SLP.band.fingerprint(buf); B.fpFor = buf; }
+    const sr = buf.sampleRate, i0 = Math.max(0, Math.floor((need.a - BAND_CTX) * sr)), i1 = Math.min(buf.length, Math.ceil((need.b + BAND_CTX) * sr));
     B.looking = true;
-    let found = null;
-    try { found = await SLP.band.find(s.id, B.fp, need.a, need.b); } finally { B.looking = false; }
+    let found = null, plan = null;
+    try {
+      found = await SLP.band.find(s.id, B.fp, need.a, need.b);
+      // not one stored band for all of it: maybe stored pieces of it (chorus 1 and 3 when the whole solo is asked, 2026-11-30)
+      if (!found) plan = await SLP.band.plan(s.id, B.fp, i0 / sr, i1 / sr, buf.length / sr);
+    } finally { B.looking = false; }
     if (B.key !== key || E.buffer !== buf) { bandSync(); return; }
     if (found && setEngineBand(found, need)) { setBandStatus('ready'); return; }
-    const sr = buf.sampleRate, i0 = Math.max(0, Math.floor((need.a - BAND_CTX) * sr)), i1 = Math.min(buf.length, Math.ceil((need.b + BAND_CTX) * sr));
-    const chans = [];
-    // a phone copies the loop's audio and sets the decoded song aside while it separates: Safari's page limit (1.5 GB on his
-    // iPhone 15) counts the song (~200 MB), the renders, the model and its graphics memory (2026-11-30)
+    // what is separated: the whole region, or only the plan's gaps (each with BAND_CTX of context around it)
+    const gaps = plan ? plan.gaps : [[i0 / sr, i1 / sr]];
     const phone = SLP.band.phone;
-    for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chans.push(phone ? buf.getChannelData(c).slice(i0, i1) : buf.getChannelData(c).subarray(i0, i1));
+    const runs = gaps.map(([g0, g1]) => {
+      const j0 = plan ? Math.max(0, Math.floor((g0 - BAND_CTX) * sr)) : i0, j1 = plan ? Math.min(buf.length, Math.ceil((g1 + BAND_CTX) * sr)) : i1, chans = [];
+      // a phone copies the audio and sets the decoded song aside while it separates: Safari's page limit (1.5 GB on his
+      // iPhone 15) counts the song (~200 MB), the renders, the model and its graphics memory (2026-11-30)
+      for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chans.push(phone ? buf.getChannelData(c).slice(j0, j1) : buf.getChannelData(c).subarray(j0, j1));
+      return { j0, j1, len: g1 - g0, chans };
+    });
+    const total = runs.reduce((t, r) => t + r.len, 0) || 1;
     B.firstDownload = false;
+    B.secs = total;
+    B.plan = plan ? { reused: plan.reused, sep: total, parts: runs.length } : null;
+    B.loopName = (loop() && loop().name) || '';
+    B.cancelKey = '';
     let released = false;
-    if (phone) {
+    if (phone && runs.length) {
       released = E.releaseDecoded();
-      if (released) { B.fpFor = null; buf = null; B.released = true; U.status('Preparing bass & drums: smooth slowdown is paused until it is done (phone memory).'); }
+      if (released) { B.fpFor = null; buf = null; B.released = true; bandGate(true); }
     }
     const restore = async () => {
       if (!released) return;
       released = false;
+      setBandStatus('restoring');
       await E.restoreDecoded();
       B.released = false;
       buf = E.buffer;
       if (buf) B.fpFor = buf;
     };
     setBandStatus('start');
-    const job = SLP.band.separate({ sr, chans,
-      onPhase: (ph, info) => {
-        if (ph === 'model' && info.caps) {
-          const c = info.caps;
-          if (c.cpu) SLP.band.step('worker on the processor');
-          else SLP.band.step('worker WebGPU ' + (c.gpu ? (c.adapter ? 'yes' + (c.f16 ? ', f16' : '') + ', max buffer ' + c.maxBuf + ' MB' : 'no adapter') : 'no'));
-        } else if (ph === 'run') SLP.band.step('model loaded on ' + (info.ep === 'webgpu' ? 'the graphics chip' : 'the processor') + gpuText());
-        else if (ph === 'download' && (info.p === 0 || info.p >= 1)) SLP.band.step(info.p >= 1 ? 'downloaded' : 'downloading');
-        else if (ph === 'load') SLP.band.step('files read');
-        if (ph === 'download') { if (!B.firstDownload) { B.firstDownload = true; U.status('Bass & drums: first time on this device, downloading the separation model (' + Math.round(info.bytes / 1048576) + ' MB, once).'); } setBandStatus('download', info.p); }
-        else if (ph === 'run') { B.ep = info.ep || ''; setBandStatus('run', 0); }
-        else setBandStatus('start');
-      },
-      onProgress: (p) => { setBandStatus('run', p); SLP.band.step('separating ' + Math.round(p * 100) + '%' + gpuText()); } });
-    B.job = job;
     const t0 = performance.now();
     SLP.band.markRunning();
-    SLP.band.step('started (' + Math.round((i1 - i0) / sr) + ' s, ' + Math.round(chans.length * (i1 - i0) * 4 / 1048576) + ' MB of audio)');
+    if (runs.length) SLP.band.step('started (' + Math.round(total) + ' s' + (plan ? ' in ' + runs.length + ' part' + (runs.length > 1 ? 's' : '') + ', ' + Math.round(plan.reused) + ' s reused' : '') + ', ' + Math.round(runs.reduce((t, r) => t + r.chans.length * (r.j1 - r.j0) * 4, 0) / 1048576) + ' MB of audio)');
+    let done = 0, ep = '';
     try {
-      const r = await job.promise;
-      if (B.job !== job) return;
-      B.job = null;
-      const rec = { a0: i0 / sr, sr, chans: r.band, ep: r.ep };
+      const parts = [];
+      for (const run of runs) {
+        const job = SLP.band.separate({ sr, chans: run.chans,
+          onPhase: (ph, info) => {
+            if (ph === 'model' && info.caps) {
+              const c = info.caps;
+              if (c.cpu) SLP.band.step('worker on the processor');
+              else SLP.band.step('worker WebGPU ' + (c.gpu ? (c.adapter ? 'yes' + (c.f16 ? ', f16' : '') + ', max buffer ' + c.maxBuf + ' MB' : 'no adapter') : 'no'));
+            } else if (ph === 'run') SLP.band.step('model loaded on ' + (info.ep === 'webgpu' ? 'the graphics chip' : 'the processor') + gpuText());
+            else if (ph === 'download' && (info.p === 0 || info.p >= 1)) SLP.band.step(info.p >= 1 ? 'downloaded' : 'downloading');
+            else if (ph === 'load') SLP.band.step('files read');
+            if (ph === 'download') { if (!B.firstDownload) { B.firstDownload = true; B.dlMB = Math.round(info.bytes / 1048576); if (!released) U.status('Bass & drums: first time on this device, downloading the separation model (' + B.dlMB + ' MB, once).'); } setBandStatus('download', info.p); }
+            else if (ph === 'run') { B.ep = info.ep || ''; setBandStatus('run', done / total); }
+            else setBandStatus('start', done / total);
+          },
+          onProgress: (p) => { const q = (done + p * run.len) / total; setBandStatus('run', q); SLP.band.step('separating ' + Math.round(q * 100) + '%' + gpuText()); } });
+        B.job = job;
+        bandGate(); // Cancel is live from here
+        const r = await job.promise;
+        if (B.job !== job) return;
+        B.job = null;
+        parts.push({ a0: run.j0 / sr, chans: r.band });
+        run.chans = null;
+        done += run.len; ep = r.ep;
+      }
+      let rec;
+      if (!plan) rec = { a0: i0 / sr, sr, chans: parts[0].chans, ep };
+      else {
+        SLP.band.step('joining with the stored parts');
+        rec = Object.assign(await SLP.band.stitch(plan, parts, sr, i0, i1), { ep: ep || 'kept' });
+      }
       // stored before the song is decoded again (that decode is the next memory peak on a phone: a page killed there
       // lost the result, 2026-11-30), and the finished worker's memory gets a moment to go
       await SLP.band.keep(s.id, B.fp, rec);
@@ -14990,20 +15141,74 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       }
       B.ms = performance.now() - t0;
       setBandStatus(E.band ? 'ready' : 'wait');
-      if (E.band) U.status('Bass & drums ready for this loop (prepared in ' + Math.round(B.ms / 1000) + ' s' + (r.ep === 'wasm' ? ', on the processor' : '') + '; kept on this device).');
+      if (E.band) U.status('Bass & drums ready for this loop (' + (runs.length ? 'prepared in ' + Math.round(B.ms / 1000) + ' s' + (ep === 'wasm' ? ', on the processor' : '') : 'joined from stored parts') + (plan && runs.length ? '; ' + Math.round(plan.reused) + ' s reused from stored parts' : '') + '; kept on this device).');
     } catch (e) {
-      if (B.job !== job) return;
       B.job = null;
-      setBandStatus('failed', 0, String((e && e.message) || e));
-      U.status('Bass & drums could not be prepared on this device (' + B.msg + '). Holes and turns stay silent.', true);
-    } finally { SLP.band.clearRunning(); await restore(); }
+      if (e && e.cancelled) {
+        B.cancelKey = key;
+        setBandStatus('cancelled');
+        U.status('Bass & drums: preparing cancelled. Holes and turns stay silent; Prepare in the menu starts it again.');
+      } else {
+        setBandStatus('failed', 0, String((e && e.message) || e));
+        U.status('Bass & drums could not be prepared on this device (' + B.msg + '). Holes and turns stay silent.', true);
+      }
+    } finally {
+      SLP.band.clearRunning();
+      const st = B.status; // 'cancelled' / 'failed' outlive the song coming back
+      await restore();
+      bandGate(false);
+      if (B.status === 'restoring') setBandStatus(st === 'cancelled' || st === 'failed' ? st : E.band ? 'ready' : 'wait');
+    }
     bandSync();
   }
+  function bandCancel() {
+    const j = app.band.job;
+    if (j) j.cancel();
+  }
+  // The preparing screen (phone): the song is set aside, so the app waits behind it — Play there started the song from the
+  // top (2026-11-30). A progress bar, what is happening, and Cancel. The screen is kept awake meanwhile where Safari can.
+  let gateLock = null;
+  function bandGate(show) {
+    const B = app.band, el = $('#bandGate');
+    if (!el) return;
+    if (show !== undefined) {
+      B.gate = show;
+      el.hidden = !show;
+      try {
+        if (show && navigator.wakeLock && !gateLock) navigator.wakeLock.request('screen').then((l) => { if (B.gate) gateLock = l; else l.release(); }, () => {});
+        if (!show && gateLock) { gateLock.release(); gateLock = null; }
+      } catch (e) { /* no wake lock */ }
+      if (show) $('#bandGateCancel').focus({ preventScroll: true });
+    }
+    if (!B.gate) return;
+    const pc = (x) => Math.round(Math.max(0, Math.min(1, x)) * 100) + '%';
+    const pl = B.plan;
+    $('#bandGateLoop').textContent = (B.loopName ? B.loopName + ' · ' : '') + (pl ? Math.round(pl.reused) + ' s already stored, ' + Math.round(pl.sep) + ' s to prepare' : Math.round(B.secs || 0) + ' s of audio');
+    let line = '', bar = 0;
+    switch (B.status) {
+      case 'download': line = 'Downloading the separation model' + (B.dlMB ? ' (' + B.dlMB + ' MB, first time on this device)' : '') + ', ' + pc(B.p) + '.'; bar = B.p; break;
+      case 'run': line = 'Separating bass & drums, ' + pc(B.p) + (B.ep === 'wasm' ? ' (on the processor; a few minutes for a long loop)' : '') + '.'; bar = B.p; break;
+      case 'restoring': line = 'Done. Loading the song again…'; bar = 1; break;
+      default: line = 'Starting…'; bar = B.p || 0;
+    }
+    $('#bandGateLine').textContent = line;
+    $('#bandGateFill').style.width = pc(bar);
+    $('#bandGateBar').setAttribute('aria-valuenow', String(Math.round(bar * 100)));
+    $('#bandGateCancel').disabled = !B.job;
+  }
+  $('#bandGateCancel').addEventListener('click', (e) => { e.stopPropagation(); bandCancel(); });
+  // nothing else reacts while the screen is up (keys included; Escape = Cancel)
+  document.addEventListener('keydown', (e) => {
+    if (!app.band.gate) return;
+    if (e.key === 'Escape' && app.band.job) bandCancel();
+    if (e.target !== $('#bandGateCancel') || (e.key !== 'Enter' && e.key !== ' ')) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   function setBandStatus(status, p, msg) {
     const B = app.band;
     B.status = status; B.p = p || 0;
     if (msg !== undefined) B.msg = msg;
     bandNote();
+    bandGate();
   }
   // The words under Fill (Dropout menu) and under "With bass & drums" (Trade menu): what the track is doing now.
   function bandNoteText() {
@@ -15023,6 +15228,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       case 'download': return 'Bass & drums: downloading the separation model, ' + pc(B.p) + ' (first time on this device).' + silentTill;
       case 'run': return 'Bass & drums: separating this loop, ' + pc(B.p) + (B.ep === 'wasm' ? ' (on the processor, slower)' : '') + '.' + silentTill;
       case 'failed': return 'Bass & drums could not be prepared here (' + B.msg + ').';
+      case 'cancelled': return 'Bass & drums: preparing was cancelled for this loop. Holes and turns stay silent.';
+      case 'restoring': return 'Bass & drums: done, loading the song again…';
       case 'ready': {
         const st = app.st && app.st.band;
         if (!w.holes && !w.turn) return 'Bass & drums ready for this loop.';
@@ -15036,12 +15243,13 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (!SLP.band || !SLP.band.supported || !E.buffer) return '';
     if (SLP.band.blocked()) return 'Try again';
     if (!SLP.band.onDevice) return 'Try on this phone';
+    if (app.band.status === 'cancelled') return 'Prepare';
     return '';
   }
   function bandTry() {
     SLP.band.unblock();
     if (!SLP.band.onDevice) SLP.band.allowPhone();
-    app.band.status = 'idle';
+    app.band.status = 'idle'; app.band.cancelKey = '';
     U.status('Bass & drums: trying on this device. If the page closes, open it again: the menu will say how far it got.');
     bandSync();
   }
