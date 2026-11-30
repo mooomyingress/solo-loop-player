@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qjeev35utIGmi7mafyUgDgB/Ia7pMDgBozypfvRoVos=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qFMnptwDHx92I88yWdpeAdAqKR7iFfPRwjTHad/zn3c=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -435,6 +435,8 @@ html:not(.is-phone) #optBtn { display: none; }
 .drop-menu .seg > button { white-space: nowrap; }
 .drop-menu .lm-note { color: var(--faint); font-size: 11px; line-height: 15px; max-width: 320px; white-space: normal; }
 .drop-menu .band-note, .trade-menu .band-note { color: var(--muted); }
+.band-note .band-try { display: inline-flex; margin-top: 4px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--field); color: var(--ink); font: inherit; cursor: pointer; }
+.phone-trade .band-note .band-try { min-height: 44px; padding: 0 14px; font-size: 15px; }
 .trade-menu .tm-sep { height: 1px; background: var(--line); margin: 4px 0; }
 .trade-menu .tm-note.band-note { white-space: normal; max-width: 300px; }
 /* the menu's own button style is borderless (menu items): the choices here are real segmented controls and a toggle */
@@ -3635,12 +3637,15 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
   // ---------- worker ----------
   const inWorker = typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope;
   if (!inWorker) return;
-  async function session(ort, model, extra) {
-    const tries = (self.navigator && navigator.gpu) ? ['webgpu', 'wasm'] : ['wasm'];
+  async function session(ort, model, extra, gpuOnly) {
+    const tries = (self.navigator && navigator.gpu) ? (gpuOnly ? ['webgpu'] : ['webgpu', 'wasm']) : (gpuOnly ? [] : ['wasm']);
+    if (!tries.length) throw new Error('no WebGPU in the worker on this device, and the CPU way needs ~2.4 GB');
     let err = null;
     for (const ep of tries) {
       try {
-        const s = await ort.InferenceSession.create(model, Object.assign({ executionProviders: [ep], graphOptimizationLevel: 'all' }, extra || {}));
+        // 'disabled': no graph optimisation — ONNX Runtime would fold the float16 weights to float32 copies (2026-11-30, measured
+        // in Chrome: −410 MB at the same speed)
+        const s = await ort.InferenceSession.create(model, Object.assign({ executionProviders: [ep], graphOptimizationLevel: 'disabled' }, extra || {}));
         return { s, ep };
       } catch (e) { err = e; }
     }
@@ -3715,8 +3720,17 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.proxy = false;
       ort.env.logLevel = 'error';
-      postMessage({ t: 'phase', id, phase: 'model' });
-      const { s, ep } = await session(ort, m.model instanceof Uint8Array ? m.model : new Uint8Array(m.model), m.session);
+      // what this device offers the worker (the trail shown after a crash; 2026-11-30, his iPhone)
+      const caps = { gpu: !!(self.navigator && navigator.gpu) };
+      if (caps.gpu) {
+        try {
+          const ad = await navigator.gpu.requestAdapter();
+          caps.adapter = !!ad;
+          if (ad) { caps.f16 = ad.features.has('shader-f16'); caps.maxBuf = Math.round(ad.limits.maxBufferSize / 1048576); caps.maxStorage = Math.round(ad.limits.maxStorageBufferBindingSize / 1048576); }
+        } catch (e) { caps.adapter = false; }
+      }
+      postMessage({ t: 'phase', id, phase: 'model', caps });
+      const { s, ep } = await session(ort, m.model instanceof Uint8Array ? m.model : new Uint8Array(m.model), m.session, !!m.gpuOnly);
       m.model = null; m.wasm = null;
       postMessage({ t: 'phase', id, phase: 'run', ep, wasmMB: memMB() });
       const model = async (m0, m1, mag) => {
@@ -3725,6 +3739,7 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
         const sp = await r.spec.getData(), w = await r.wave.getData();
         if (r.spec.dispose) r.spec.dispose();
         if (r.wave.dispose) r.wave.dispose();
+        if (typeof gc === 'function') gc(); // only with --js-flags=--expose-gc (memory measurements)
         return { spec: sp, wave: [w.subarray(0, L), w.subarray(L, 2 * L)] };
       };
       const shifts = Array.isArray(m.shifts) ? m.shifts : (ep === 'webgpu' ? [0, 11025] : [0]);
@@ -9781,9 +9796,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  * During a piano solo that leaves bass and drums. The engine plays it in Dropout holes and Trade turns (E.setBand).
  *
  *   supported            Worker + WebAssembly exist (WebGPU is used when the worker has it, else the CPU, slower)
- *   onDevice             separation may run here: not on a phone (2026-11-30: the first try crashed his iPhone, "A problem
- *                        repeatedly occurred" — it needs ~1.5 GB, more than iOS gives a web page). localStorage
- *                        'solo-loop-player.band.phone' = '1' allows it on a phone (for trying a lighter version).
+ *   onDevice             separation may run here: not on a phone unless allowed (2026-11-30: the first try crashed his
+ *                        iPhone, "A problem repeatedly occurred" — it needed ~1.5 GB in Chrome). allowPhone() (the note's
+ *                        "Try on this phone" button) sets localStorage 'solo-loop-player.band.phone'. A phone never takes
+ *                        the CPU way (2.4 GB): without WebGPU in the worker it stops and says so.
+ *   step(s) / lastCrash() the trail written to localStorage while a separation runs, shown after a crash
  *   markRunning() / clearRunning() / takeCrash() / blocked() / unblock()   crash guard: a separation that is still marked
  *                        running when the page loads again took the page down; then nothing starts by itself until the user
  *                        turns a fill on again (no crash loop).
@@ -9816,14 +9833,30 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const LS = { run: 'solo-loop-player.band.running', block: 'solo-loop-player.band.blocked', phone: 'solo-loop-player.band.phone' };
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
-  const onDevice = !phone || lsGet(LS.phone) === '1';
+  const onDevice = () => !phone || lsGet(LS.phone) === '1';
+  // The trail: each step of a running separation is written to localStorage (it survives the page being killed), so after a
+  // crash the menu can say how far it got and what the device offered ("can't you see a log somewhere?", 2026-11-30).
+  let trail = null;
   const guard = {
-    markRunning() { lsSet(LS.run, String(Date.now())); },
-    clearRunning() { lsSet(LS.run, null); },
-    // → true once, on the first load after a separation took the page down (then blocked until unblock())
-    takeCrash() { if (!lsGet(LS.run)) return false; lsSet(LS.run, null); lsSet(LS.block, String(Date.now())); return true; },
+    markRunning() { trail = { at: Date.now(), steps: [] }; lsSet(LS.run, JSON.stringify(trail)); },
+    step(s) {
+      if (!trail) return;
+      const last = trail.steps[trail.steps.length - 1];
+      if (last && last.split(' ')[0] === s.split(' ')[0] && /^separating/.test(s)) trail.steps[trail.steps.length - 1] = s; else trail.steps.push(s);
+      lsSet(LS.run, JSON.stringify(trail));
+    },
+    clearRunning() { trail = null; lsSet(LS.run, null); },
+    // → the trail ({at, steps}) once, on the first load after a separation took the page down (then blocked until unblock())
+    takeCrash() {
+      const t = lsGet(LS.run);
+      if (!t) return null;
+      lsSet(LS.run, null); lsSet(LS.block, t);
+      try { return JSON.parse(t); } catch (e) { return { at: 0, steps: [] }; }
+    },
+    lastCrash() { try { return JSON.parse(lsGet(LS.block)); } catch (e) { return null; } },
     blocked() { return !!lsGet(LS.block); },
     unblock() { lsSet(LS.block, null); },
+    allowPhone() { lsSet(LS.phone, '1'); },
   };
 
   // ---------- assets ----------
@@ -9902,14 +9935,14 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
           const d = ev.data || {};
           if (d.id !== id) return;
           if (d.wasmMB !== undefined) stats.wasmMB = Math.max(stats.wasmMB || 0, d.wasmMB);
-          if (d.t === 'phase' && job.onPhase) job.onPhase(d.phase, { ep: d.ep, p: d.p, bytes: d.bytes });
+          if (d.t === 'phase' && job.onPhase) job.onPhase(d.phase, { ep: d.ep, p: d.p, bytes: d.bytes, caps: d.caps });
           else if (d.t === 'progress' && job.onProgress) job.onProgress(d.p);
           else if (d.t === 'done') { stats.done++; stats.downloads += d.downloads || 0; res({ band: d.band, ep: d.ep, ms: d.ms }); }
           else if (d.t === 'error') rej(new Error(d.message));
         };
         worker.onerror = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); rej(new Error('the separation stopped (' + ((ev && ev.message) || 'worker error') + ')')); };
         const chans = job.chans.map((c) => c.slice());
-        const msg = { t: 'run', id, sr: job.sr, chans, shifts: job.shifts, session: job.session };
+        const msg = { t: 'run', id, sr: job.sr, chans, shifts: job.shifts, session: job.session, gpuOnly: phone };
         if (assets) { msg.wasm = assets.wasm; msg.model = assets.model; } else msg.files = files;
         worker.postMessage(msg, [...(assets ? [assets.wasm, assets.model] : []), ...chans.map((c) => c.buffer)]);
         assets = null;
@@ -9985,7 +10018,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     } catch (e) { /* nothing kept */ }
   }
 
-  SLP.band = Object.assign({ supported, onDevice, phone, separate, find, keep, forgetSong, fingerprint, assetsCached, stats,
+  SLP.band = Object.assign({ supported, get onDevice() { return onDevice(); }, phone, separate, find, keep, forgetSong, fingerprint, assetsCached, stats,
     get meta() { return meta(); }, get site() { return isSite(); } }, guard);
 })();
 // ---- app/ui-util.js ----
@@ -14647,6 +14680,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   app.band = { status: 'idle', p: 0, ep: '', msg: '', job: null, key: '', timer: null, looking: false, fp: '', fpFor: null, ms: 0, firstDownload: false };
   // crash guard (2026-11-30): a separation still marked running at load took the page down — say so, start nothing by itself
   if (SLP.band && SLP.band.takeCrash()) { app.band.status = 'crashed'; app.band.msg = 'the page was closed while preparing (out of memory)'; }
+  const trailText = (t) => (t && t.steps && t.steps.length ? ' It got as far as: ' + t.steps.join(' → ') + '.' : '');
   function bandWant() {
     const p = song().practice;
     return { holes: !!(p.band.dropout && p.dropout.on), turn: !!(p.band.trade && S.tradeOn(p)) };
@@ -14697,14 +14731,21 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     setBandStatus('start');
     const job = SLP.band.separate({ sr, chans,
       onPhase: (ph, info) => {
+        if (ph === 'model' && info.caps) {
+          const c = info.caps;
+          SLP.band.step('worker WebGPU ' + (c.gpu ? (c.adapter ? 'yes' + (c.f16 ? ', f16' : '') + ', max buffer ' + c.maxBuf + ' MB' : 'no adapter') : 'no'));
+        } else if (ph === 'run') SLP.band.step('model loaded on ' + (info.ep === 'webgpu' ? 'the graphics chip' : 'the processor'));
+        else if (ph === 'download' && (info.p === 0 || info.p >= 1)) SLP.band.step(info.p >= 1 ? 'downloaded' : 'downloading');
+        else if (ph === 'load') SLP.band.step('files read');
         if (ph === 'download') { if (!B.firstDownload) { B.firstDownload = true; U.status('Bass & drums: first time on this device, downloading the separation model (' + Math.round(info.bytes / 1048576) + ' MB, once).'); } setBandStatus('download', info.p); }
         else if (ph === 'run') { B.ep = info.ep || ''; setBandStatus('run', 0); }
         else setBandStatus('start');
       },
-      onProgress: (p) => setBandStatus('run', p) });
+      onProgress: (p) => { setBandStatus('run', p); SLP.band.step('separating ' + Math.round(p * 100) + '%'); } });
     B.job = job;
     const t0 = performance.now();
     SLP.band.markRunning();
+    SLP.band.step('started (' + Math.round((i1 - i0) / sr) + ' s, ' + Math.round(chans.length * (i1 - i0) * 4 / 1048576) + ' MB of audio)');
     try {
       const r = await job.promise;
       if (B.job !== job) return;
@@ -14737,8 +14778,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const B = app.band, p = song().practice, w = bandWant();
     if (!p.band.dropout && !p.band.trade) return '';
     if (!SLP.band || !SLP.band.supported) return 'Bass & drums need a browser with WebAssembly.';
-    if (!SLP.band.onDevice) return 'Bass & drums work on the Mac for now: preparing them needs more memory than the phone gives a web page. Here holes and turns stay silent.';
-    if (SLP.band.blocked()) return 'Preparing bass & drums closed the page last time (out of memory). Turn the fill off and on to try again.';
+    if (SLP.band.blocked()) return 'Preparing bass & drums closed the page last time (out of memory).' + trailText(SLP.band.lastCrash()) + ' Holes and turns stay silent.';
+    if (!SLP.band.onDevice) return 'Bass & drums are prepared on the Mac; on a phone it may need more memory than iOS gives a web page. Here holes and turns stay silent.';
     if (!E.hasAudio) return 'Bass & drums: load the audio first.';
     if (!E.buffer) return 'Bass & drums need the decoded audio (smooth playback).';
     if (!song().loopOn) return 'Bass & drums work with the loop on.';
@@ -14758,13 +14799,31 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       default: return '';
     }
   }
+  // "Try on this phone" / "Try again": the note's button when separation is held (a phone) or blocked (it crashed last time).
+  function bandTryLabel() {
+    if (!SLP.band || !SLP.band.supported || !E.buffer) return '';
+    if (SLP.band.blocked()) return 'Try again';
+    if (!SLP.band.onDevice) return 'Try on this phone';
+    return '';
+  }
+  function bandTry() {
+    SLP.band.unblock();
+    if (!SLP.band.onDevice) SLP.band.allowPhone();
+    app.band.status = 'idle';
+    U.status('Bass & drums: trying on this device. If the page closes, open it again: the menu will say how far it got.');
+    bandSync();
+  }
   function bandNote() {
-    const txt = bandNoteText(), p = song().practice;
+    const txt = bandNoteText(), p = song().practice, lbl = bandTryLabel();
     for (const [id, on] of [['#dropBandNote', p.band.dropout], ['#tradeBandNote', p.band.trade]]) {
       const el = $(id);
       if (!el) continue;
-      const s = on ? txt : '';
-      if (el.textContent !== s) el.textContent = s;
+      const s = on ? txt : '', b = on ? lbl : '', sig = s + '|' + b;
+      if (el.dataset.sig !== sig) {
+        el.dataset.sig = sig;
+        el.textContent = s;
+        if (b) el.append(' ', U.h('button', { type: 'button', class: 'band-try', text: b, onclick: (e) => { e.stopPropagation(); bandTry(); } }));
+      }
       el.hidden = !s;
     }
   }
