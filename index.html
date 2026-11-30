@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wnWaRkZec9y5L9jpiWvS+GffAE0uPxIdKpc6TqAUnrA=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-04qwUBWW5rkHeycNWbEULUVBWpsORa0Wyw1Xy7U7SPI=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -425,6 +425,15 @@ html:not(.is-phone) #optBtn { display: none; }
 .lad-menu .lm-note { color: var(--faint); font-size: 11px; line-height: 15px; max-width: 250px; white-space: normal; }
 /* Dropout split button (2026-11-28): like Trade; its menu is a small dialog of segmented choices */
 #dropBtn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#bandOnlyBtn[aria-pressed="true"], #peekBtn.held { font-weight: 600; background: var(--accent-soft); border-color: var(--accent); }
+#bandOnlyBtn .bo-p { margin-left: 4px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+#bandOnlyBtn .bo-p:empty { display: none; }
+#peekBtn { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#dropWrap.overridden > #dropBtn { opacity: 0.55; }
+/* the Turn card's settings line is full on a laptop: Hold to peek is the P key there (the button is for phones), and Band only
+   reads "Band" (no icon) below 1600 px; the tooltip keeps the whole name */
+html:not(.is-phone) #peekBtn { display: none; }
+@media (max-width: 1599px) { #bandOnlyBtn .bo-w, #bandOnlyBtn .ic { display: none; } }
 #dropBtn[aria-pressed="true"] { position: relative; z-index: 1; font-weight: 600; }
 #dropCaret { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding: 0 5px; color: var(--muted); }
 #dropCaret[aria-expanded="true"] { background: var(--field); color: var(--ink); }
@@ -923,9 +932,13 @@ html:not(.is-phone) #optBtn { display: none; }
      sharing the row; no practice text on a phone. The menus open under the row from its left edge (the splits are not their
      anchor here). Carets 44 px (tap targets); the icons go when the row is too narrow for them */
   .phone-trade { grid-row: 3; grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; min-width: 0; position: relative; }
+  /* (2026-11-30, his pick) Band only joins the row as a fourth button, "Band" here (its tooltip says Band only); four fit
+     without icons, each as wide as its word (no shrinking below it), "on" shown by the tint rather than bold (wider) */
   .phone-trade .split { position: static; flex: 1 1 auto; min-width: 0; display: flex; }
-  .phone-trade #tradeBtn, .phone-trade #ladBtn, .phone-trade #dropBtn { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 6px; gap: 4px; justify-content: center; font-size: 14px; font-weight: 400; overflow: hidden; }
-  .phone-trade #tradeBtn[aria-pressed="true"], .phone-trade #ladBtn[aria-pressed="true"], .phone-trade #dropBtn[aria-pressed="true"] { font-weight: 600; }
+  .phone-trade #tradeBtn, .phone-trade #ladBtn, .phone-trade #dropBtn, .phone-trade #bandOnlyBtn { flex: 1 0 auto; min-width: 44px; height: 44px; padding: 0 5px; gap: 4px; justify-content: center; font-size: 14px; font-weight: 400; overflow: hidden; white-space: nowrap; }
+  .phone-trade #bandOnlyBtn { flex: 0.6 0 auto; }
+  .phone-trade #tradeBtn[aria-pressed="true"], .phone-trade #ladBtn[aria-pressed="true"], .phone-trade #dropBtn[aria-pressed="true"], .phone-trade #bandOnlyBtn[aria-pressed="true"] { font-weight: 400; background: var(--accent-soft); border-color: var(--accent); }
+  .phone-trade .split .ic, .phone-trade #bandOnlyBtn .ic, .phone-trade #bandOnlyBtn .bo-w { display: none; }
   .phone-trade #tradeCaret, .phone-trade #ladCaret, .phone-trade #dropCaret { flex: none; height: 44px; width: 44px; justify-content: center; padding: 0; }
   .phone-trade .split svg.glyph { width: 10px; height: 10px; }
   .phone-trade .split .ic { width: 13px; height: 13px; flex: none; }
@@ -944,7 +957,7 @@ html:not(.is-phone) #optBtn { display: none; }
   .phone-trade .drop-menu .seg > button { flex: 1 1 0; height: 44px; padding: 0 2px; justify-content: center; font-size: 14px; min-width: 0; }
   .app .practice-text { display: none; }
   /* narrow phones (iPhone SE / mini): no icons, so the three words stay whole */
-  @media (max-width: 389px) { .phone-trade .split .ic { display: none; } }
+  @media (max-width: 389px) { .phone-trade #tradeBtn, .phone-trade #ladBtn, .phone-trade #dropBtn, .phone-trade #bandOnlyBtn { font-size: 13px; padding: 0 3px; } }
   /* landscape: the row sits high on the right, so the Dropout menu opens wide to its left (labels beside their choices) to
      stay above the bottom edge */
   @media (orientation: landscape) {
@@ -1448,6 +1461,10 @@ html:not(.is-phone) #optBtn { display: none; }
       <div class="menu drop-menu" id="dropMenu" role="dialog" aria-label="Dropout settings" hidden>
         <div class="lm-h">Dropout</div>
         <div class="dm-grid">
+          <span class="lbl" id="dropModeL">Mode</span>
+          <span class="seg" id="dropMode" role="radiogroup" aria-labelledby="dropModeL"><button type="button" role="radio" aria-checked="false" data-v="holes" title="Holes: now and then part of a phrase drops out">Holes</button><button type="button" role="radio" aria-checked="false" data-v="peek" title="Peeks: the other way round — mostly the fill (bass &amp; drums or silence), with a short peek of the whole recording here and there to check you are with it">Peeks</button></span>
+          <span class="lbl" id="dropPeekL" hidden>Peek</span>
+          <span class="seg" id="dropPeek" role="radiogroup" aria-labelledby="dropPeekL" hidden><button type="button" role="radio" aria-checked="false" data-v="vary" title="Each peek 1 beat, 2 beats or a bar, at random">Varies</button><button type="button" role="radio" aria-checked="false" data-v="1" title="Each peek one beat">1 beat</button><button type="button" role="radio" aria-checked="false" data-v="2" title="Each peek two beats">2 beats</button><button type="button" role="radio" aria-checked="false" data-v="bar" title="Each peek one bar">1 bar</button></span>
           <span class="lbl" id="dropAmountL">How much</span>
           <span class="seg" id="dropAmount" role="radiogroup" aria-labelledby="dropAmountL"><button type="button" role="radio" aria-checked="false" data-v="vary" title="Varies at random: the ending, the middle or the whole phrase, never the same twice in a row">Varies</button><button type="button" role="radio" aria-checked="false" data-v="0.25" title="The last quarter of the phrase">A little</button><button type="button" role="radio" aria-checked="false" data-v="0.5" title="The last half of the phrase">Half</button><button type="button" role="radio" aria-checked="false" data-v="0.75" title="The last three quarters of the phrase">Most</button><button type="button" role="radio" aria-checked="false" data-v="1" title="The whole phrase">All</button></span>
           <span class="lbl" id="dropOftenL">How often</span>
@@ -1459,6 +1476,8 @@ html:not(.is-phone) #optBtn { display: none; }
         <div class="lm-note" id="dropNote"></div>
       </div>
     </span>
+    <button type="button" id="bandOnlyBtn" aria-pressed="false" title="Band only (U): the recording plays just its bass and drums for as long as it is on — no variation, no fades"><svg class="ic" aria-hidden="true"><use href="#i-dropout"/></svg>Band<span class="bo-w"> only</span><span class="bo-p" id="bandOnlyP"></span></button>
+    <button type="button" id="peekBtn" hidden title="Hold to peek (hold P): the whole recording comes back while you hold it">Hold to peek</button>
     <span class="click-opts" id="clickTurnOpts" hidden>
       <span class="grp"><label class="lbl when-l" for="clickWhen">When</label>
       <select id="clickWhen" title="On my turn: only while the recording is silent (Click only, Silent turn, bar gaps). Always: also with the recording">
@@ -3325,13 +3344,51 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
     return { holes, next: { n, run, full, last } };
   }
 
+  // Peeks (2026-11-30, his "mostly the rhythm section, with a peek here and there to check we are right"): Dropout reversed —
+  // the whole pass is a hole except short windows where the original comes back. o as dropoutHoles, with d.peek = 'vary' | 1 |
+  // 2 (beats) | 'bar' and d.often as there (which phrase turns get a peek: 'vary' — the first turn after a fresh start does,
+  // then about every other one at random, never more than 2 without or 2 with in a row; 2 every 2nd from the first; 1 every
+  // one). Each peek lands at a random beat inside its phrase (whole beats, the peek inside the phrase); without a grid a beat
+  // counts 0.5 s. 'vary' picks 1, 2 beats or a bar at random. → { holes (the rest of [s0, pe]), peeks: [{t0, t1}], next }.
+  function peekHoles(o) {
+    const d = o.d, g = o.grid, seed = o.seed || 1, P = o.P && typeof o.P === 'object' ? o.P : { n: 0, run: 0, full: 0, last: '' };
+    let n = P.n | 0, run = P.run | 0, full = P.full | 0;
+    const bpb = g ? g.beatsPerBar : 4, peeks = [];
+    for (const u of dropoutUnits(o)) {
+      const turn = n++, r1 = dropRand(seed, turn * 7 + 3), r2 = dropRand(seed, turn * 7 + 4), r3 = dropRand(seed, turn * 7 + 5);
+      let want;
+      if (d.often === 1) want = true;
+      else if (d.often === 2) want = turn % 2 === 0;
+      else want = turn === 0 ? true : run >= 2 ? false : full >= 2 ? true : r1 < 0.5;
+      let pk = null;
+      if (want) {
+        const beats = d.peek === 'bar' ? bpb : d.peek === 2 ? 2 : d.peek === 1 ? 1 : [1, 2, bpb][Math.min(2, Math.floor(r2 * 3))];
+        if (g) {
+          const k0 = Math.ceil(beatPos(g, u.a) - 1e-6), k1 = Math.floor(beatPos(g, u.b) + 1e-6) - beats;
+          if (k1 >= k0) { const k = k0 + Math.min(k1 - k0, Math.floor(r3 * (k1 - k0 + 1))); pk = { t0: timeOfBeat(g, k), t1: timeOfBeat(g, k + beats) }; }
+        } else {
+          const len = 0.5 * beats, room = u.b - u.a - len;
+          if (room >= 0) { const t0 = u.a + Math.floor(r3 * (Math.floor(room / 0.5) + 1)) * 0.5; pk = { t0, t1: Math.min(u.b, t0 + len) }; }
+        }
+        if (pk && (pk.t1 <= o.s0 || pk.t0 >= o.pe)) pk = null;
+      }
+      if (pk) { peeks.push(pk); run++; full = 0; } else { full++; run = 0; }
+    }
+    peeks.sort((x, y) => x.t0 - y.t0);
+    const holes = [];
+    let t = o.s0;
+    for (const pk of peeks) { if (pk.t0 > t + 1e-6) holes.push({ t0: t, t1: pk.t0 }); t = Math.max(t, pk.t1); }
+    if (t < o.pe - 1e-6) holes.push({ t0: t, t1: o.pe });
+    return { holes, peeks, next: { n, run, full, last: '' } };
+  }
+
   SLP.beats = {
     track,
     onsetEnvelope,
     gridHelpers: {
       barAt, beatAt, beatLength, nearestBeat, nearestBar, nearestIndex, lineAt, barLabel, barsInRange,
       beatPos, timeOfBeat, fitRange, fitLoopToBars, clickPattern, clickBeats, FIT_TOL, FIT_SNAP_BEATS,
-      lengthBeats, windowRange, padRegion, dropoutHoles, dropoutUnits,
+      lengthBeats, windowRange, padRegion, dropoutHoles, dropoutUnits, peekHoles,
       shift, setDownbeat, moveBar, setTempo, fromBeats, uniform,
       parseChords, formatChords, chordPresets, chordParts, chordAt,
       formRange, setForm, carryForm, defaultFormStart,
@@ -5362,13 +5419,51 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return { holes, next: { n, run, full, last } };
   }
 
+  // Peeks (2026-11-30, his "mostly the rhythm section, with a peek here and there to check we are right"): Dropout reversed —
+  // the whole pass is a hole except short windows where the original comes back. o as dropoutHoles, with d.peek = 'vary' | 1 |
+  // 2 (beats) | 'bar' and d.often as there (which phrase turns get a peek: 'vary' — the first turn after a fresh start does,
+  // then about every other one at random, never more than 2 without or 2 with in a row; 2 every 2nd from the first; 1 every
+  // one). Each peek lands at a random beat inside its phrase (whole beats, the peek inside the phrase); without a grid a beat
+  // counts 0.5 s. 'vary' picks 1, 2 beats or a bar at random. → { holes (the rest of [s0, pe]), peeks: [{t0, t1}], next }.
+  function peekHoles(o) {
+    const d = o.d, g = o.grid, seed = o.seed || 1, P = o.P && typeof o.P === 'object' ? o.P : { n: 0, run: 0, full: 0, last: '' };
+    let n = P.n | 0, run = P.run | 0, full = P.full | 0;
+    const bpb = g ? g.beatsPerBar : 4, peeks = [];
+    for (const u of dropoutUnits(o)) {
+      const turn = n++, r1 = dropRand(seed, turn * 7 + 3), r2 = dropRand(seed, turn * 7 + 4), r3 = dropRand(seed, turn * 7 + 5);
+      let want;
+      if (d.often === 1) want = true;
+      else if (d.often === 2) want = turn % 2 === 0;
+      else want = turn === 0 ? true : run >= 2 ? false : full >= 2 ? true : r1 < 0.5;
+      let pk = null;
+      if (want) {
+        const beats = d.peek === 'bar' ? bpb : d.peek === 2 ? 2 : d.peek === 1 ? 1 : [1, 2, bpb][Math.min(2, Math.floor(r2 * 3))];
+        if (g) {
+          const k0 = Math.ceil(beatPos(g, u.a) - 1e-6), k1 = Math.floor(beatPos(g, u.b) + 1e-6) - beats;
+          if (k1 >= k0) { const k = k0 + Math.min(k1 - k0, Math.floor(r3 * (k1 - k0 + 1))); pk = { t0: timeOfBeat(g, k), t1: timeOfBeat(g, k + beats) }; }
+        } else {
+          const len = 0.5 * beats, room = u.b - u.a - len;
+          if (room >= 0) { const t0 = u.a + Math.floor(r3 * (Math.floor(room / 0.5) + 1)) * 0.5; pk = { t0, t1: Math.min(u.b, t0 + len) }; }
+        }
+        if (pk && (pk.t1 <= o.s0 || pk.t0 >= o.pe)) pk = null;
+      }
+      if (pk) { peeks.push(pk); run++; full = 0; } else { full++; run = 0; }
+    }
+    peeks.sort((x, y) => x.t0 - y.t0);
+    const holes = [];
+    let t = o.s0;
+    for (const pk of peeks) { if (pk.t0 > t + 1e-6) holes.push({ t0: t, t1: pk.t0 }); t = Math.max(t, pk.t1); }
+    if (t < o.pe - 1e-6) holes.push({ t0: t, t1: o.pe });
+    return { holes, peeks, next: { n, run, full, last: '' } };
+  }
+
   SLP.beats = {
     track,
     onsetEnvelope,
     gridHelpers: {
       barAt, beatAt, beatLength, nearestBeat, nearestBar, nearestIndex, lineAt, barLabel, barsInRange,
       beatPos, timeOfBeat, fitRange, fitLoopToBars, clickPattern, clickBeats, FIT_TOL, FIT_SNAP_BEATS,
-      lengthBeats, windowRange, padRegion, dropoutHoles, dropoutUnits,
+      lengthBeats, windowRange, padRegion, dropoutHoles, dropoutUnits, peekHoles,
       shift, setDownbeat, moveBar, setTempo, fromBeats, uniform,
       parseChords, formatChords, chordPresets, chordParts, chordAt,
       formRange, setForm, carryForm, defaultFormStart,
@@ -6484,9 +6579,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  * Trade          TRADE_PRESETS [{id, label, set}] · tradeOn(practice?) (derived: Gap / Click / When / Count-in match the
  *                default preset) · toggleTrade() → on? · applyTrade(id) (applies it, makes it the default) · one undo
  *                step each. practice.tradeDefault (preset id, 'backbeat'), practice.tradeRestore (values for OFF, or null).
- * Dropout        practice.dropout {on, amount 'vary'|0.25|0.5|0.75|1, often 'vary'|2|1} (normDropout); setPractice({dropout: {…}})
+ * Dropout        practice.dropout {on, amount 'vary'|0.25|0.5|0.75|1, often 'vary'|2|1, mode 'holes'|'peek', peek 'vary'|1|2|'bar'} (normDropout); setPractice({dropout: {…}})
  *                merges like ladder. The holes themselves: SLP.beats dropoutHoles (phrase endings).
- * Bass & drums   practice.band {dropout, trade} (2026-11-30, normBand): fill Dropout holes / Trade turns with the separated
+ * Bass & drums   practice.band {dropout, trade, only} (2026-11-30, normBand; only = Band only): fill Dropout holes / Trade turns with the separated
  *                bass & drums instead of silence. setPractice({band: {…}}) merges like ladder. (SLP.band makes the track.)
  * Anytune        importAtcfg(text) (into the active song) · exportAtcfg() → {filename, text} · resetLoopsToTemplate()
  * Audio          putAudio(songId, file) · getAudio(songId) → File | null · deleteAudio(songId)   (Promises)
@@ -6575,23 +6670,28 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       click: 'off', clickVolume: 0.5, clickAccent: true, clickWhen: 'turn', countIn: 0,
       advanceEvery: 0, cumulative: false, starredOnly: false,
       ladder: { on: false, from: 0.7, to: 1, step: 0.05, every: 4 },
-      dropout: { on: false, amount: 'vary', often: 'vary' },
-      band: { dropout: false, trade: false },
+      dropout: { on: false, amount: 'vary', often: 'vary', mode: 'holes', peek: 'vary' },
+      band: { dropout: false, trade: false, only: false },
       tradeDefault: 'backbeat', tradeRestore: null };
   }
   // Dropout (2026-11-28, "smart, varied"): parts of the phrases drop out now and then, band included, and the music comes
   // back on a beat. amount: 'vary' (ending / middle / whole phrase at random) or the ending as a fraction 0.25 | 0.5 | 0.75 |
   // 1 (whole); often: 'vary' (about every other phrase turn, at random) | 2 (every 2nd turn) | 1 (every turn).
   // The holes themselves: SLP.beats dropoutHoles.
-  const DROP_AMOUNTS = ['vary', 0.25, 0.5, 0.75, 1], DROP_OFTEN = ['vary', 2, 1];
+  // mode (2026-11-30): 'holes' (as above) | 'peek' (reversed: mostly the fill, short peeks of the original at random beats;
+  // peek: 'vary' | 1 | 2 beats | 'bar'; SLP.beats peekHoles).
+  const DROP_AMOUNTS = ['vary', 0.25, 0.5, 0.75, 1], DROP_OFTEN = ['vary', 2, 1], DROP_PEEK = ['vary', 1, 2, 'bar'];
   function normDropout(v) {
-    const d = { on: false, amount: 'vary', often: 'vary' };
+    const d = { on: false, amount: 'vary', often: 'vary', mode: 'holes', peek: 'vary' };
     if (!v || typeof v !== 'object') return d;
-    return { on: !!v.on, amount: DROP_AMOUNTS.includes(v.amount) ? v.amount : 'vary', often: DROP_OFTEN.includes(v.often) ? v.often : 'vary' };
+    return { on: !!v.on, amount: DROP_AMOUNTS.includes(v.amount) ? v.amount : 'vary', often: DROP_OFTEN.includes(v.often) ? v.often : 'vary',
+      mode: v.mode === 'peek' ? 'peek' : 'holes', peek: DROP_PEEK.includes(v.peek) ? v.peek : 'vary' };
   }
   // Bass & drums fill (2026-11-30): what a Dropout hole / a Trade turn plays — silence (false) or the separated bass & drums.
+  // only (2026-11-30): Band only — every recording pass plays just the bass & drums while it is on.
   function normBand(v) {
-    return { dropout: !!(v && typeof v === 'object' && v.dropout), trade: !!(v && typeof v === 'object' && v.trade) };
+    const o = v && typeof v === 'object' ? v : {};
+    return { dropout: !!o.dropout, trade: !!o.trade, only: !!o.only };
   }
   // Trade mode (rev 2 · trade): a shortcut over Gap / Click / When / Count-in. ON = the default preset applied in one
   // step; it is ON exactly while those four options match the default preset (derived, no flag). tradeRestore holds the
@@ -8548,6 +8648,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *                 minus the separated "other" + "vocals") for song time [a0, a0 + length / sr], same rate as the decoded audio.
  *                 Used while it covers the loop's render region; at other speeds it is phase-vocoder rendered like the
  *                 original (cache keys 'B|' + key, queued right after the needed render; ladder speeds prerendered too).
+ *             setBandOnly(on) / setPeek(held)      (2026-11-30) Band only: each recording pass is one hole filled with the band,
+ *                 no fades (Dropout waits; until the band for the speed is there the original plays). setPeek(true): the
+ *                 original back and the band out (≤ 30 ms) while held, over Band only / holes / peeks. gainsNow() for tests.
  *             setFill({holes, turn})               what fills a dropout hole / a Trade turn: false = silence (as before),
  *                 true = the Bass & drums track. Holes: every recording pass also plays the band from the same offset
  *                 through its own gain, ramped exactly opposite to the hole's (at 100 % original·h + band·(1 − h) = band +
@@ -8658,7 +8761,13 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const drop = { holes: null, fadeOut: 0.12, fadeIn: 0.04 };
   const fill = { holes: false, turn: false }; // Bass & drums (setFill)
   let band = null;                            // {a0, sr, buffer} (setBand)
-  const bandWanted = () => fill.holes || fill.turn;
+  // Band only (2026-11-30, his "play now with no variation and no fade, rhythm section only as long as it's on"): every
+  // recording pass is one hole filled with the band, no fades; Dropout's holes wait meanwhile. peekHeld: hold-to-peek — the
+  // original back (and the band out) for as long as it is held, over Band only, Dropout holes and peeks alike.
+  let bandOnly = false, peekHeld = false;
+  const PEEK = { v0: 1, segs: [] };
+  const fillH = () => fill.holes || bandOnly;
+  const bandWanted = () => fill.holes || fill.turn || bandOnly;
   const isOne = (r) => Math.abs(r - 1) < RATE_ONE;
   const keyOf = (a, b, r) => a.toFixed(4) + '|' + b.toFixed(4) + '|' + r.toFixed(3);
   // The render region of loop l ({a, b, ra?, rb?}), clamped to the track (duration unknown: no upper clamp).
@@ -8849,7 +8958,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       if (p.ghost || click.when !== 'turn') list = click.beats(p.s0, p.pe) || [];
       else list = click.countIn && turnFollows() ? click.countIn(p.s0, p.pe) || [] : [];
       // a dropout hole is the user's turn too: with 'turn' its beats tick (with 'always' they already do)
-      if (!p.ghost && click.when === 'turn' && p.holes && p.holes.length) {
+      // (not Band only: the drums keep the time there)
+      if (!p.ghost && click.when === 'turn' && p.holes && p.holes.length && !p.holes[0].only) {
         for (const hl of p.holes) if (hl.t1 > hl.t0) list = list.concat(click.beats(hl.t0, hl.t1) || []);
         const seen = new Set(); // a count-in beat inside a hole must not tick twice
         list = list.filter((c) => { const k = Math.round(c.t * 1e5); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -8915,7 +9025,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const p = { when, end: when + dur, s0, s1, pe: dur === full ? end : s1, start, pa, pb, rate: src.rate, kind: src.kind, epoch, node, gain: g,
       clicks: [], announced: false, heard: false, hole: hg, hp0: holeP, holes: [], plan: null, bnode: null, bgain: null, bhole: null, bfill: false };
     // Bass & drums in the holes: the band from the same song offset, gain opposite to the hole's (applyHoles)
-    const bs = fill.holes && drop.holes ? bandFor(src.rate) : null;
+    const bs = fillH() && (drop.holes || bandOnly) ? bandFor(src.rate) : null;
     if (bs && Math.abs(bs.rate - src.rate) < 1e-9) {
       const boff = Math.max(0, (s0 - bs.base) / bs.rate), bdur = Math.min(dur, bs.buf.duration - boff);
       if (bdur > 0.01) {
@@ -8946,6 +9056,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // ---------- dropout holes (setDropout) ----------
   // The UI's holes for pass p's span from counter P, clipped to [s0, pe]; a zero-length hole is kept only at pe (fade-out).
   function holesFor(p, P) {
+    // Band only, once the band for this speed is there: the whole pass, edge to edge (no fade: the next pass goes on in it)
+    if (bandOnly && p.bnode) return { holes: [{ t0: p.s0, t1: p.pe, only: true }], next: P }; // (a pass without the band keeps the original)
     if (!drop.holes) return { holes: [], next: P };
     try {
       const r = drop.holes(p.s0, p.pe, P);
@@ -9011,10 +9123,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
   const asIs = (v) => v, inv = (v) => 1 - v, zero = () => 0;
   function applyHoles(p, plan, after) {
-    writePlan(p.hole.gain, plan, p.plan, p, after, asIs, asIs);
+    const eff = peekHeld ? PEEK : plan, was = peekHeld ? PEEK : p.plan; // held peek: the original as it is
+    writePlan(p.hole.gain, eff, was, p, after, asIs, asIs);
     if (p.bhole) {
-      writePlan(p.bhole.gain, plan, p.plan, p, after, fill.holes ? inv : zero, p.bfill ? inv : zero);
-      p.bfill = fill.holes;
+      writePlan(p.bhole.gain, eff, was, p, after, fillH() ? inv : zero, p.bfill ? inv : zero);
+      p.bfill = fillH();
     }
     p.plan = plan;
     if (p.holes.length) {
@@ -9043,7 +9156,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function holeNow() {
     if (mode !== 'buffer' || !bufPlaying || !ctx) return false;
     const now = audibleNow(), cur = currentPass(now);
-    return !!(cur && !cur.ghost && cur.plan && now < cur.end && planValue(cur.plan, now) < 0.5);
+    return !!(cur && !cur.ghost && cur.plan && !peekHeld && now < cur.end && planValue(cur.plan, now) < 0.5);
   }
   // The gap after pass `last` as a ghost pass (see above).
   function ghostKind(last) {
@@ -9546,6 +9659,37 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     emitState();
     return true;
   }
+  // Band only on / off: the sounding pass switches within 30 ms (restarted in place when it has no band node yet).
+  function setBandOnly(on) {
+    on = !!on;
+    if (on === bandOnly) return;
+    bandOnly = on;
+    sync();
+    refreshBand();
+    rebuildHoles();
+    emitState();
+  }
+  // Hold-to-peek: the original for as long as it is held (20–30 ms in and out), the scheduled holes / peeks after.
+  function setPeek(on) {
+    on = !!on;
+    if (on === peekHeld) return;
+    peekHeld = on;
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.005;
+    for (const p of passes) {
+      if (p.ghost || !p.hole || !p.plan || p.end <= t) continue;
+      const plan = on ? PEEK : p.plan, prev = on ? p.plan : PEEK;
+      writePlan(p.hole.gain, plan, prev, p, t, asIs, asIs);
+      if (p.bhole) writePlan(p.bhole.gain, plan, prev, p, t, p.bfill ? inv : zero, p.bfill ? inv : zero);
+    }
+    emitState();
+  }
+  // tests: the sounding pass's hole gains now (original, band)
+  function gainsNow() {
+    if (!ctx || mode !== 'buffer') return null;
+    const cur = currentPass(audibleNow());
+    return cur && !cur.ghost && cur.hole ? { orig: cur.hole.gain.value, band: cur.bhole ? cur.bhole.gain.value : null, holes: cur.holes.slice(), s0: cur.s0, pe: cur.pe } : null;
+  }
   function setFill(o) {
     const h = !!(o && o.holes), tn = !!(o && o.turn);
     if (h === fill.holes && tn === fill.turn) return;
@@ -9570,6 +9714,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     }
     if (cur.bnode) { applyHoles(cur, cur.plan || holePlan(cur), ctx.currentTime + 0.005); return; }
     const pos = cur.s0 + (now - cur.when) * cur.rate;
+    if (bandOnly && bandFor(cur.rate)) { startPasses(bufferTime(), true); return; } // Band only: restart in place with the band
     if (fill.holes && drop.holes && bandFor(cur.rate) && cur.holes.some((hl) => hl.t1 > pos + 0.05)) startPasses(bufferTime(), true);
   }
   function bandState() {
@@ -9982,10 +10127,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       return null;
     },
     get pcm() { return decoded ? { sr: decoded.sampleRate, length: decoded.length, channels: Math.min(2, decoded.numberOfChannels), slice } : null; },
-    setLoop, setRange, setRate, setLoopOn, setPractice, setClick, setDropout, setBand, setFill, prerender, prerenderSet, scrubSnippet, scrubStop, trimRenders, releaseDecoded, restoreDecoded,
+    setLoop, setRange, setRate, setLoopOn, setPractice, setClick, setDropout, setBand, setFill, setBandOnly, setPeek, gainsNow, prerender, prerenderSet, scrubSnippet, scrubStop, trimRenders, releaseDecoded, restoreDecoded,
     // the Bass & drums track set now: {a0, b (song s), sr} | null (read only)
     get band() { return band ? { a0: band.a0, b: band.a0 + band.buffer.duration, sr: band.sr } : null; },
     get fill() { return { holes: fill.holes, turn: fill.turn }; },
+    get bandOnly() { return bandOnly; }, get peekHeld() { return peekHeld; },
     play, pause, toggle, seek, restart,
     get time() { return time(); },
     get state() { return computeState(); },
@@ -11868,7 +12014,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     ['Z', 'zoom: loop / phrase'], ['G', 'cycle gap'],
     ['T', 'length: phrase / fit bars / fit beats'], ['C', 'click: off / 2 and 4 / all / beat 1'],
     ['Y', 'trade on / off (preset: Trade ▾)'],
-    ['O', 'dropout on / off: the music drops out now and then (settings: Dropout ▾)'],
+    ['O', 'dropout on / off: the music drops out now and then, or (Mode: Peeks) mostly the fill with short peeks (settings: Dropout ▾)'],
+    ['U', 'band only on / off: the recording plays just its bass and drums while it is on'],
+    ['P (hold)', 'peek: the whole recording comes back while you hold it (with Band only or Dropout on)'],
     ['−  =', 'length: shorter / longer fixed'], [',  .', 'slide window 1 beat (Shift: ½)'],
     ['⌘Z', 'undo'], ['⇧⌘Z', 'redo'],
     ['Click bar', 'loop that bar and play it (Bars strip; Shift: several bars)'], ['Shift+drag', 'new phrase on the beats (waveform)'], ['Drag', 'mark a sub-loop on the beats (waveform; Alt: free)'],
@@ -12646,7 +12794,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // Dropout split button + its settings (2026-11-28, "smart, varied"; works without a grid, snaps to beats with one).
   const DROP_WORDS = { 0.25: 'the last quarter of the phrase', 0.5: 'the last half of the phrase', 0.75: 'the last three quarters of the phrase', 1: 'the whole phrase' };
   const dropAmountWords = (a) => DROP_WORDS[a] || '';
+  const PEEK_WORDS = { vary: 'a beat, two or a bar', 1: 'one beat', 2: 'two beats', bar: 'a bar' };
   function dropShort(d) {
+    if (d.mode === 'peek') return 'peeks' + (d.often === 'vary' ? '' : d.often === 2 ? ', every 2nd phrase' : ', every phrase');
     const what = d.amount === 'vary' ? 'varied' : { 0.25: 'last quarter', 0.5: 'last half', 0.75: 'last three quarters', 1: 'whole phrase' }[d.amount];
     const when = d.often === 'vary' ? (d.amount === 'vary' ? '' : ', now and then') : d.often === 2 ? ', every 2nd time' : ', every time';
     return what + when;
@@ -12657,6 +12807,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     btn.setAttribute('aria-pressed', String(on));
     btn.title = 'Dropout (O): now and then part of a phrase drops out, band and all; keep playing and land with the music when it comes back'
       + (on ? '. O or a click turns it off' : '');
+    const peek = d.mode === 'peek';
+    setChecked($('#dropMode'), (b) => b.dataset.v === (peek ? 'peek' : 'holes'));
+    setChecked($('#dropPeek'), (b) => b.dataset.v === String(d.peek));
+    for (const id of ['#dropPeek', '#dropPeekL']) $(id).hidden = !peek;
+    for (const id of ['#dropAmount', '#dropAmountL']) $(id).hidden = peek;
     setChecked($('#dropAmount'), (b) => b.dataset.v === String(d.amount));
     setChecked($('#dropOften'), (b) => b.dataset.v === String(d.often));
     const band = !!song.practice.band.dropout, can = !!(SLP.band && SLP.band.supported);
@@ -12664,8 +12819,18 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     $('#dropFill').querySelector('[data-v="band"]').disabled = !can;
     const what = d.amount === 'vary' ? 'part of a phrase (its ending, its middle or all of it)' : dropAmountWords(d.amount);
     const when = d.often === 'vary' ? 'Now and then' : d.often === 2 ? 'Every 2nd time a phrase comes round' : 'Every time a phrase comes round';
-    const note = when + ' ' + what + ' drops out, ' + (band ? 'all but the bass and drums' : 'band and all') + '. Keep playing and land with the music when it comes back on the beat.'
-      + ' With the click On my turn it ticks in the hole.' + (on ? '' : ' The Dropout button turns it on.');
+    const only = !!song.practice.band.only;
+    const note = (peek
+      ? (band ? 'Mostly just the bass and drums' : 'Mostly silence') + '; ' + (d.often === 'vary' ? 'now and then' : d.often === 2 ? 'in every 2nd phrase' : 'in every phrase')
+        + ' the whole recording peeks in for ' + PEEK_WORDS[d.peek] + ' at a random spot, to check you are with it. Hold P (or Hold to peek) for one whenever you want.'
+      : when + ' ' + what + ' drops out, ' + (band ? 'all but the bass and drums' : 'band and all') + '. Keep playing and land with the music when it comes back on the beat.'
+        + ' With the click On my turn it ticks in the hole.')
+      + (only ? ' Band only is on: Dropout waits until it is off.' : on ? '' : ' The Dropout button turns it on.');
+    $('#dropWrap').classList.toggle('overridden', only);
+    const bo = $('#bandOnlyBtn');
+    bo.setAttribute('aria-pressed', String(only));
+    bo.title = 'Band only (U): the recording plays just its bass and drums for as long as it is on — no variation, no fades' + (only ? '. U or a click turns it off' : '');
+    $('#peekBtn').hidden = !(only || on);
     if ($('#dropNote').textContent !== note) $('#dropNote').textContent = note;
   }
   // The card headings' words: what Turn and Click do now (the Sub-loop card shows its description, #shapeDesc).
@@ -14088,7 +14253,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const U = SLP.ui, $ = U.$, h = U.h;
   const MQ = '(max-width: 699px), (pointer: coarse) and (max-height: 520px)';
   const TABS = ['loops', 'phrases', 'practice', 'edit', 'ear'];
-  const MOVE = ['#ladWrap', '#tradeWrap', '#dropWrap'];
+  const MOVE = ['#ladWrap', '#tradeWrap', '#dropWrap', '#bandOnlyBtn']; // Band only: a fourth button in the row (2026-11-30)
   let api = null, mq = null, on = false;
   const moved = [];
 
@@ -14988,7 +15153,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (P === 0 || !app.dropSeed) app.dropSeed = ((Math.random() * 4294967296) >>> 0) || 1;
     const ix = selectedIndices();
     const phrases = ix ? L.phrases.slice(ix[0], ix[1] + 1) : L.phrases;
-    return GH.dropoutHoles({ phrases, grid: s.grid || null, d, s0, pe, P, seed: app.dropSeed });
+    return (d.mode === 'peek' ? GH.peekHoles : GH.dropoutHoles)({ phrases, grid: s.grid || null, d, s0, pe, P, seed: app.dropSeed });
   }
   function applyDropout() {
     applyBand();
@@ -15013,10 +15178,12 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const trailText = (t) => (t && t.steps && t.steps.length ? ' It got as far as: ' + t.steps.join(' → ') + '.' : '');
   function bandWant() {
     const p = song().practice;
-    return { holes: !!(p.band.dropout && p.dropout.on), turn: !!(p.band.trade && S.tradeOn(p)) };
+    return { holes: !!(p.band.dropout && p.dropout.on), turn: !!(p.band.trade && S.tradeOn(p)), only: !!p.band.only };
   }
   function applyBand() {
-    E.setFill(bandWant());
+    const w = bandWant();
+    E.setFill({ holes: w.holes, turn: w.turn });
+    E.setBandOnly(w.only); // the engine waits for the band before it takes the original away
     bandSync();
   }
   function bandNeed() {
@@ -15026,7 +15193,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
   function bandSync() {
     const B = app.band, w = bandWant();
-    if (!(w.holes || w.turn) || !SLP.band || !SLP.band.supported || !E.buffer || !song().loopOn) { bandNote(); return; }
+    if (!(w.holes || w.turn || w.only) || !SLP.band || !SLP.band.supported || !E.buffer || !song().loopOn) { bandNote(); return; }
     if (!SLP.band.onDevice || SLP.band.blocked()) { bandNote(); return; } // a phone / the last try took the page down
     const need = bandNeed();
     if (!need) { bandNote(); return; }
@@ -15221,7 +15388,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (!E.buffer && !B.released) return 'Bass & drums need the decoded audio (smooth playback).';
     if (!song().loopOn) return 'Bass & drums work with the loop on.';
     const pc = (x) => Math.round(x * 100) + '%';
-    const silentTill = ' Until then ' + (w.holes && w.turn ? 'holes and turns are' : w.turn ? 'turns are' : 'holes are') + ' silent.';
+    const silentTill = w.only && !w.holes && !w.turn ? ' Until then the whole recording plays.' : ' Until then ' + (w.holes && w.turn ? 'holes and turns are' : w.turn ? 'turns are' : 'holes are') + ' silent.';
     switch (B.status) {
       case 'wait': return 'Bass & drums: preparing this loop…';
       case 'start': return 'Bass & drums: starting the separation…' + silentTill;
@@ -15253,7 +15420,21 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     U.status('Bass & drums: trying on this device. If the page closes, open it again: the menu will say how far it got.');
     bandSync();
   }
+  // Band only's button shows the preparation (" 40%", " …") while the band is not ready for this loop
+  function bandOnlyProgress() {
+    const B = app.band, p = song().practice, el = $('#bandOnlyP');
+    if (!el) return;
+    let t = '';
+    if (p.band.only && !(E.band && B.status === 'ready')) {
+      if (B.status === 'run' || B.status === 'download') t = Math.round(B.p * 100) + '%';
+      else if (B.status === 'failed' || SLP.band.blocked()) t = '!';
+      else if (B.status === 'cancelled') t = '·';
+      else if (B.status !== 'idle') t = '…';
+    }
+    if (el.textContent !== t) el.textContent = t;
+  }
   function bandNote() {
+    bandOnlyProgress();
     const txt = bandNoteText(), p = song().practice, lbl = bandTryLabel();
     for (const [id, on] of [['#dropBandNote', p.band.dropout], ['#tradeBandNote', p.band.trade]]) {
       const el = $(id);
@@ -15470,7 +15651,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     } else if (p.advanceEvery && ix) parts.push('advance every ' + p.advanceEvery);
     const withBand = st.band === 'ready';
     if (st.inGap) parts.push(st.gapKind === 'click' ? (withBand && E.fill.turn ? 'your turn, with bass & drums' : 'your turn') : 'answer gap');
-    else if (st.hole) parts.push(withBand && E.fill.holes ? 'dropout: bass & drums, keep going' : 'dropout: keep going');
+    else if (st.hole && E.bandOnly) parts.push('band only');
+    else if (st.hole) parts.push(withBand && E.fill.holes ? (p.dropout.mode === 'peek' ? 'bass & drums, peeks now and then' : 'dropout: bass & drums, keep going') : 'dropout: keep going');
+    else if (E.peekHeld) parts.push('peeking');
     else if (p.dropout.on && st.playing && st.mode === 'media') parts.push('dropout: smooth playback only');
     return [parts.join(' · '), p.ladder.on ? 'speed ' + Math.round(s.rate * 100) + '% → ' + Math.round(p.ladder.to * 100) + '%' : ''];
   }
@@ -16832,6 +17015,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const dropWrap = $('#dropWrap'), dropMenu = $('#dropMenu'), dropCaret = $('#dropCaret');
   function dropSay() {
     const d = song().practice.dropout;
+    if (d.mode === 'peek') return 'mostly ' + (song().practice.band.dropout ? 'just the bass and drums' : 'silence') + ', with a short peek of the whole recording ' + (d.often === 'vary' ? 'now and then' : d.often === 2 ? 'in every 2nd phrase' : 'in every phrase');
     const what = d.amount === 'vary' ? 'part of a phrase (its ending, its middle or all of it)' : P.dropAmountWords(d.amount);
     const when = d.often === 'vary' ? 'now and then' : d.often === 2 ? 'every 2nd time it comes round' : 'every time it comes round';
     return what + ' drops out ' + when;
@@ -16840,7 +17024,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const on = !song().practice.dropout.on;
     S.setPractice({ dropout: { on } }, { label: on ? 'dropout on' : 'dropout off' });
     applyDropout();
-    U.status(on ? 'Dropout on: ' + dropSay() + ', band and all. Keep playing through and land with the music when it comes back.' : 'Dropout off.');
+    const pk = song().practice.dropout.mode === 'peek';
+    U.status(on ? 'Dropout on: ' + dropSay() + (pk ? '. Hold P for a peek any time.' : ', band and all. Keep playing through and land with the music when it comes back.') : 'Dropout off.');
   }
   function setDropout(patch, label) {
     S.setPractice({ dropout: patch }, { label: 'dropout: ' + label });
@@ -16860,7 +17045,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setDropMenu(true); }
   });
   const dropVal = (v) => (v === 'vary' ? 'vary' : Number(v));
-  const dropSegs = [['#dropAmount', 'amount', dropVal, 'how much'], ['#dropOften', 'often', dropVal, 'how often']];
+  const peekVal = (v) => (v === 'vary' || v === 'bar' ? v : Number(v));
+  const dropSegs = [['#dropAmount', 'amount', dropVal, 'how much'], ['#dropOften', 'often', dropVal, 'how often'],
+    ['#dropMode', 'mode', (v) => v, 'mode'], ['#dropPeek', 'peek', peekVal, 'peek length']];
   for (const [id, key, conv, label] of dropSegs) {
     const seg = $(id), choose = (b) => setDropout({ [key]: conv(b.dataset.v) }, label);
     seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) choose(b); });
@@ -16882,6 +17069,41 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDropMenu(false, true); }
   });
   document.addEventListener('click', (e) => { if (!dropMenu.hidden && !dropWrap.contains(e.target)) setDropMenu(false); });
+
+  // ---------- Band only (key U) + hold to peek (P), 2026-11-30 ----------
+  // Band only: every recording pass plays just the bass & drums, no variation and no fades, while it is on (Dropout waits;
+  // Trade's turns go on as set). Pressing it is consent to prepare the band here (a phone included). Hold to peek: the whole
+  // recording comes back while P / the button is held (engine setPeek), over Band only, Dropout holes and peeks.
+  function toggleBandOnly() {
+    const on = !song().practice.band.only;
+    if (on) {
+      if (!SLP.band || !SLP.band.supported) { U.status('Band only needs Bass & drums, which this browser cannot prepare (no WebAssembly).', true); return; }
+      SLP.band.unblock();
+      if (!SLP.band.onDevice) SLP.band.allowPhone();
+      app.band.cancelKey = '';
+      if (app.band.status === 'cancelled' || app.band.status === 'failed') app.band.status = 'idle';
+    }
+    S.setPractice({ band: { only: on } }, { label: on ? 'band only on' : 'band only off' });
+    applyBand();
+    const ready = !!(E.band && app.band.status === 'ready');
+    U.status(on ? 'Band only: just the bass and drums' + (ready ? '' : ' as soon as they are prepared for this loop (the button shows how far)') + '. Hold P for a peek; U turns it off.' : 'Band only off: the whole recording again.');
+  }
+  $('#bandOnlyBtn').addEventListener('click', () => toggleBandOnly());
+  let peekBy = null; // 'key' | 'pointer'
+  function peek(on, by) {
+    if (on) { if (peekBy) return; peekBy = by; } else { if (peekBy !== by) return; peekBy = null; }
+    E.setPeek(on);
+    $('#peekBtn').classList.toggle('held', on);
+  }
+  { const pb = $('#peekBtn');
+    pb.addEventListener('pointerdown', (e) => { e.preventDefault(); try { pb.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } peek(true, 'pointer'); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pb.addEventListener(ev, () => peek(false, 'pointer'));
+    pb.addEventListener('contextmenu', (e) => e.preventDefault());
+    pb.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); peek(true, 'key'); } });
+    pb.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); peek(false, 'key'); } });
+  }
+  document.addEventListener('keyup', (e) => { if (e.code === 'KeyP') peek(false, 'key'); });
+  window.addEventListener('blur', () => { peek(false, 'key'); peek(false, 'pointer'); });
 
   // ---------- undo / redo (rev 2) ----------
   // The store restores the song's data; the engine follows here: the loop region, the practice settings, and the range
@@ -17283,6 +17505,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     else if (code === 'KeyC') cycleClick();
     else if (code === 'KeyY' && !sh) toggleTrade();
     else if (code === 'KeyO' && !sh) toggleDropout();
+    else if (code === 'KeyU' && !sh) toggleBandOnly();
+    else if (code === 'KeyP' && !sh) { if (!e.repeat) peek(true, 'key'); }
     else if (code === 'KeyN') toggleSnap();
     else if (code === 'KeyA' || code === 'KeyB') {
       if (needAudio()) {
