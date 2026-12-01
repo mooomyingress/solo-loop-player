@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-04qwUBWW5rkHeycNWbEULUVBWpsORa0Wyw1Xy7U7SPI=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iAkSVzngMLyAsLkibuJhk61zljmt4xNs3P/G3GMQbuY=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -498,6 +498,13 @@ html:not(.is-phone) #peekBtn { display: none; }
 .phrases .row.saved.sel .n { color: var(--star); }
 .chip.lead.amber { border-color: var(--star); background: var(--saved-soft); }
 #tabPhrase.is-saved .wl-pair, #tabPhrase.is-saved .land-box { display: none; }
+/* in beats (2026-12-01): a saved sub-loop with a grid gets the Move / Length row and the beat legend; drag its block to move it */
+#tabPhrase:not(.is-saved) .moverow, #tabPhrase:not(.is-beats) .steplegend.beats, #tabPhrase.is-beats .steplegend:not(.beats) { display: none; }
+#tabPhrase .moverow { flex-wrap: wrap; row-gap: 6px; }
+#tabPhrase .moverow .wl { margin-right: 2px; }
+#tabPhrase.is-saved .pic-box.ph { touch-action: pan-y; }
+#tabPhrase.is-saved .pic-box.ph.over-range { cursor: grab; }
+#tabPhrase.is-saved .pic-box.ph.dragging { cursor: grabbing; }
 #tabPhrase.is-saved .edgecol .eh .ic { color: var(--star); }
 .shapeseg.dim { opacity: 0.6; } /* a saved / marked sub-loop plays its exact range: the shape does not apply to it */
 .dot.amber { background: var(--star); }
@@ -1191,6 +1198,11 @@ html:not(.is-phone) #peekBtn { display: none; }
   .winrow { flex-wrap: wrap; row-gap: 8px; }
   .winrow .chips { flex: 1 1 auto; }
   .winrow .spacer { display: none; }
+  /* the Move / Length row of a saved sub-loop (2026-12-01): 44 px buttons, Move's four on one line, Length's two under it */
+  #tabPhrase .moverow .wl { flex: 0 0 52px; font-size: 14px; }
+  #tabPhrase .moverow button { min-height: 44px; flex: 1 1 0; min-width: 0; padding: 0 4px; justify-content: center; font-size: 14px; white-space: nowrap; }
+  #tabPhrase .moverow .wl + button[data-len] { margin-left: 0; }
+  #tabPhrase .moverow .spacer { display: block; flex: 0 0 100%; height: 0; }
   .f { grid-template-columns: 70px minmax(0, 1fr); gap: 10px; }
   #gridSome { gap: 12px; }
   #gridSome .f { grid-template-columns: 70px minmax(0, 1fr); }
@@ -1590,6 +1602,15 @@ html:not(.is-phone) #peekBtn { display: none; }
           <div class="edgecol end"><div class="eh"><b><svg class="ic teal" aria-hidden="true"><use href="#i-flagB"/></svg>End</b><span class="mus" id="phMusB"></span></div><div class="ctl" data-edge="ph-b"></div></div>
         </div>
         <div class="steplegend" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-chevL"/></svg><svg class="ic" aria-hidden="true"><use href="#i-chevR"/></svg> 0.01 s<span class="big"> &nbsp;·&nbsp; <svg class="ic" aria-hidden="true"><use href="#i-dchevL"/></svg><svg class="ic" aria-hidden="true"><use href="#i-dchevR"/></svg> 0.10 s</span><span class="nb"> &nbsp;·&nbsp; Shift: 0.10 s</span></div>
+        <div class="steplegend beats" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-chevL"/></svg><svg class="ic" aria-hidden="true"><use href="#i-chevR"/></svg> ½ beat &nbsp;·&nbsp; <svg class="ic" aria-hidden="true"><use href="#i-dchevL"/></svg><svg class="ic" aria-hidden="true"><use href="#i-dchevR"/></svg> 1 bar &nbsp;·&nbsp; Shift <svg class="ic" aria-hidden="true"><use href="#i-chevL"/></svg><svg class="ic" aria-hidden="true"><use href="#i-chevR"/></svg> 0.01 s</div>
+        <div class="winrow moverow" id="phMoveRow"><span class="wl">Move</span>
+          <button type="button" data-move="-bar" title="Move the whole sub-loop a bar earlier (its length stays)">« Bar</button>
+          <button type="button" data-move="-1" title="Move the whole sub-loop a beat earlier (,)">‹ Beat</button>
+          <button type="button" data-move="1" title="Move the whole sub-loop a beat later (.)">Beat ›</button>
+          <button type="button" data-move="bar" title="Move the whole sub-loop a bar later (its length stays)">Bar »</button>
+          <span class="spacer"></span><span class="wl">Length</span>
+          <button type="button" data-len="-1" title="One beat shorter (the end moves)">− Beat</button>
+          <button type="button" data-len="1" title="One beat longer (the end moves)">+ Beat</button></div>
         <div class="wl-pair">
         <div class="winrow"><span class="wl"><svg class="ic amber" aria-hidden="true"><use href="#i-window"/></svg>Window</span><span class="chips" id="phWin"></span><span class="spacer"></span>
           <button type="button" class="phone-only" id="phWinL" title="Slide the window one beat earlier (,)" aria-label="Slide the window one beat earlier">‹ Beat</button>
@@ -7855,12 +7876,13 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     changed('phrases', { loopId });
   }
   // Edges: inside the track, ≥ MIN_LEN; independent of A/B and of the phrases. A single edge coalesces like a phrase edge.
-  function updateSaved(loopId, id, patch) {
+  // opts.key (2026-12-01): a move (both edges) coalesces under its own key — repeated Move presses, one drag
+  function updateSaved(loopId, id, patch, opts) {
     const L = phraseCtx(loopId), v = savedOf(L, id);
     if (!v || !patch) return;
     const ha = typeof patch.a === 'number' && isFinite(patch.a), hb = typeof patch.b === 'number' && isFinite(patch.b);
     if (!ha && !hb) return;
-    record('edit saved sub-loop', ha && hb ? null : 'sv' + (ha ? 'a:' : 'b:') + id);
+    record(ha && hb ? 'move saved sub-loop' : 'edit saved sub-loop', opts && opts.key ? opts.key : ha && hb ? null : 'sv' + (ha ? 'a:' : 'b:') + id);
     const max = Math.min(songMax(song()), MAX_T);
     if (ha) v.a = Math.min(Math.max(0, patch.a), (hb ? Math.min(max, patch.b) : v.b) - MIN_LEN);
     if (hb) v.b = Math.max(Math.min(max, patch.b), v.a + MIN_LEN);
@@ -11762,9 +11784,37 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         if (x >= 0 && y >= 0 && Math.floor(x / st.cw) < st.perRow && k < st.n) api.cell(k);
         return;
       }
-      if (e.button !== 0 || !st.seekable || !(st.t1 > st.t0)) return;
-      const r = box.getBoundingClientRect();
-      api.seek(st.t0 + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (st.t1 - st.t0));
+      if (e.button !== 0 || !(st.t1 > st.t0)) return;
+      const r = box.getBoundingClientRect(), t = st.t0 + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (st.t1 - st.t0);
+      // (2026-12-01) a saved sub-loop's amber block: dragged sideways it moves the whole sub-loop (api.move: whole beats, Alt
+      // free); a press that does not move (< 5 px) is a click (the playhead goes there, as before)
+      if (kind === 'phrase' && st.move && api.move && t >= st.move.a && t <= st.move.b) {
+        const x0 = e.clientX, w = r.width, span = st.t1 - st.t0, id = e.pointerId;
+        let drag = false;
+        try { box.setPointerCapture(id); } catch (x) { /* fine */ }
+        const mv = (ev) => {
+          const dx = ev.clientX - x0;
+          if (!drag && Math.abs(dx) < 5) return;
+          if (!drag) { drag = true; box.classList.add('dragging'); api.move(0, 'start'); }
+          api.move(dx / w * span, 'move', ev.altKey);
+        };
+        const up = (ev) => {
+          box.removeEventListener('pointermove', mv); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up);
+          box.classList.remove('dragging');
+          if (drag) api.move(0, 'end', ev.altKey); else if (st.seekable) api.seek(t);
+        };
+        box.addEventListener('pointermove', mv); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+        e.preventDefault();
+        return;
+      }
+      if (!st.seekable) return;
+      api.seek(t);
+    });
+    if (kind === 'phrase') box.addEventListener('pointermove', (e) => { // the grab cursor over the movable block
+      const st = P.phrase;
+      if (!st.move || !(st.t1 > st.t0) || box.classList.contains('dragging')) return;
+      const r = box.getBoundingClientRect(), t = st.t0 + (e.clientX - r.left) / r.width * (st.t1 - st.t0);
+      box.classList.toggle('over-range', t >= st.move.a && t <= st.move.b);
     });
     if (!ro && typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver((entries) => {
@@ -11843,8 +11893,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     s += flag(fb, yL0, yF, 'End', close, col, on, close ? 32 : 34);
     s += '</svg>';
     place('phrase', box, sig, s, { t0, t1, W, seekable: !!v.hasAudio });
+    P.phrase.move = v.saved && ph ? { a: ph.a, b: ph.b } : null;
     box.classList.toggle('can-seek', !!v.hasAudio);
-    box.title = v.hasAudio ? 'Click to move the playhead there (edges: drag them on the waveform above)' : '';
+    box.title = v.saved ? 'Drag the block sideways to move the whole sub-loop (whole beats; Alt: free). Click to move the playhead there'
+      : v.hasAudio ? 'Click to move the playhead there (edges: drag them on the waveform above)' : '';
     if (visible === 'phrase') head(lastT);
   }
 
@@ -12017,7 +12069,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     ['O', 'dropout on / off: the music drops out now and then, or (Mode: Peeks) mostly the fill with short peeks (settings: Dropout ▾)'],
     ['U', 'band only on / off: the recording plays just its bass and drums while it is on'],
     ['P (hold)', 'peek: the whole recording comes back while you hold it (with Band only or Dropout on)'],
-    ['−  =', 'length: shorter / longer fixed'], [',  .', 'slide window 1 beat (Shift: ½)'],
+    ['−  =', 'length: shorter / longer fixed'], [',  .', 'slide window 1 beat (Shift: ½) · a saved sub-loop: move it'],
     ['⌘Z', 'undo'], ['⇧⌘Z', 'redo'],
     ['Click bar', 'loop that bar and play it (Bars strip; Shift: several bars)'], ['Shift+drag', 'new phrase on the beats (waveform)'], ['Drag', 'mark a sub-loop on the beats (waveform; Alt: free)'],
     ['Drag playhead', 'scrub (waveform; overview: drag anywhere)'],
@@ -12044,7 +12096,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const nudge = (by, label, icon) => {
       const big = Math.abs(by) > 0.05;
       const b = h('button', { type: 'button', class: 'nudge' + (big ? ' big' : ''), title: 'Move ' + edge + ' by ' + label + ' s' + after + (big ? '' : ' (Shift: 0.10 s)'),
-        'aria-label': 'Move ' + edge + ' by ' + label + ' seconds', onclick: (e) => api.nudgeEdge(target, which, !big && e.shiftKey ? by * 10 : by, e) });
+        'aria-label': 'Move ' + edge + ' by ' + label + ' seconds', onclick: (e) => api.nudgeEdge(target, which, !big && e.shiftKey ? by * 10 : by, e, big) });
+      b.dataset.tt = b.title; b.dataset.big = big ? '1' : ''; b.dataset.dir = by < 0 ? '-1' : '1';
       b.innerHTML = U.ic(icon);
       return b;
     };
@@ -12064,6 +12117,19 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return input;
   }
   const edgeInputs = {};
+  // A saved sub-loop / the marked range with a grid (2026-12-01): the Phrase tab's ‹ › step to the next half beat, « » a bar,
+  // Shift+‹ › 0.01 s; otherwise the seconds titles. The Move / Length buttons need the grid.
+  function beatTitles(g) {
+    for (const bx of ['ph-a', 'ph-b']) for (const nb of U.$$('[data-edge="' + bx + '"] .nudge')) {
+      const edge = bx === 'ph-a' ? 'the start' : 'the end', later = nb.dataset.dir === '1';
+      nb.title = g ? 'Move ' + edge + (nb.dataset.big === '1' ? ' a bar ' + (later ? 'later' : 'earlier') : ' to the ' + (later ? 'next' : 'previous') + ' half beat (Shift: 0.01 s)') : nb.dataset.tt;
+    }
+    for (const mb of U.$$('#phMoveRow button')) {
+      if (!mb.dataset.t) mb.dataset.t = mb.title;
+      mb.disabled = !g;
+      mb.title = g ? mb.dataset.t : 'Moving by beats needs a bar grid (Grid tab)';
+    }
+  }
 
   // Gap names (visual refresh): "Same length" is shown as "Silent turn"; the timed gaps live in the Pause menu.
   const GAP_NAMES = { 0: 'None', 1: '1 s', 2: '2 s', 4: '4 s', phrase: 'Silent turn', click: 'Click only', '1bar': '1 bar', '2bar': '2 bars' };
@@ -12084,7 +12150,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const gm = $('#gapMenu');
     for (const v of PAUSES) gm.append(h('button', { type: 'button', role: 'menuitemradio', 'aria-checked': 'false', 'data-gap': String(v), tabindex: '-1' },
       h('span', { class: 'chk' }), h('span', { text: gapName(v) })));
-    SLP.pics.init({ seek: (t) => api.seek(t), cell: (k) => api.gridCell(k) });
+    SLP.pics.init({ seek: (t) => api.seek(t), cell: (k) => api.gridCell(k), move: (dt, phase, alt) => api.subMove(dt, phase, alt) });
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => groupLines()).observe($('section.practice'));
     landInit();
   }
@@ -12288,7 +12354,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const bi = Math.floor(pos / bpb + 1e-9);
     const bar = GH.barAt(g, GH.timeOfBeat(g, bi * bpb) + 1e-6);
     const beat = pos - bi * bpb + 1;
-    return 'bar ' + bar.barInChorus + ' · beat ' + (Number.isInteger(beat) ? beat : (Math.floor(beat * 10 + 1e-6) / 10).toFixed(1));
+    const hb = Math.round(beat * 2) / 2, half = Math.abs(beat - hb) < 0.05 && !Number.isInteger(hb); // "beat 2½" (2026-12-01)
+    return 'bar ' + bar.barInChorus + ' · beat ' + (Number.isInteger(beat) ? beat : half ? Math.floor(hb) + '½' : (Math.floor(beat * 10 + 1e-6) / 10).toFixed(1));
   }
   // "on bar 12" / "0.4 beat before bar 12" / "1.5 beats after bar 1": an edge against its nearest bar line
   function edgeDesc(g, t) {
@@ -12371,6 +12438,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       // a saved sub-loop (or the marked range): chip "Saved" / "Marked" (amber), bar label, length; the Name field renames it,
       // Start / End edit its range; no Window row, no Landing row
       $('#tabPhrase').classList.toggle('is-saved', !!sv);
+      $('#tabPhrase').classList.toggle('is-beats', !!sv && !!g);
+      if (!sv) beatTitles(null);
       const nm = $('#phName');
       nm.placeholder = sv ? (sv.marked ? 'Save it (Shift+S) to name it' : 'Name') : 'Name (optional)';
       nm.setAttribute('aria-label', sv ? 'Saved sub-loop name' : 'Phrase name');
@@ -12385,6 +12454,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         $('#phMusA').textContent = musPos(g, sv.a);
         $('#phMusB').textContent = musPos(g, sv.b);
         setChips($('#phWin'), []);
+        beatTitles(g);
         landRow(null, null);
       } else if (p) {
         const lead = h('span', { class: 'chip lead' }, h('span', { class: 'dot teal' }), 'Phrase ' + (v.phraseIndex + 1) + ' / ' + L.phrases.length);
@@ -15027,7 +15097,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         if (n % bpb === 0) { const k = n / bpb; return k + (k === 1 ? ' bar' : ' bars'); }
         return n + (n === 1 ? ' beat' : ' beats');
       }
-      return U.fmtLen(pi.end - pi.start);
+      // in beats (2026-12-01): a half beat "3½ beats", otherwise "≈3.4 beats"
+      const hb = Math.round(pi.beats * 2) / 2;
+      if (hb >= 0.5 && Math.abs(pi.beats - hb) < 0.03) return (hb >= 1 ? Math.floor(hb) : '') + '½ beat' + (hb > 1 ? 's' : '');
+      return pi.beats > 0.2 ? '≈' + pi.beats.toFixed(1) + ' beats' : U.fmtLen(pi.end - pi.start);
     }
     if (pi.fit === 'fixed') {
       if (!pi.whole) return '≈' + pi.beats.toFixed(1) + ' beats';
@@ -15824,6 +15897,81 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     W.invalidate();
     queue('insp', 'practice');
   }
+  // ---- in beats (2026-12-01, his "nudge / roll this custom loop … all timing in beats"): the grid holds where each beat
+  // really falls (live jazz drifts), so a move goes to the same spot k beats on — the length stays in beats and an edge set
+  // just before a beat keeps that offset. Edges step to the next ½ beat; the fine 0.01 s stays on Shift.
+  const beatShift = (t, k) => { const g = song().grid; return GH.timeOfBeat(g, GH.beatPos(g, t) + k); };
+  function halfStep(t, dir) {
+    const p = GH.beatPos(song().grid, t);
+    return GH.timeOfBeat(song().grid, dir > 0 ? Math.floor(p * 2 + 1e-6) / 2 + 0.5 : Math.ceil(p * 2 - 1e-6) / 2 - 0.5);
+  }
+  function setSubRange(sv, a, b, key) {
+    if (sv.marked) S.setMarked({ a, b });
+    else S.updateSaved(loop().id, sv.id, { a, b }, { key });
+    applyPractice();
+    syncRange();
+    W.invalidate();
+    queue('insp', 'practice');
+  }
+  const subSay = () => { const nv = subNow(); if (nv) U.status((nv.marked ? 'Marked: ' : 'Saved sub-loop "' + savedName(nv) + '": ') + savedLabel(nv.a, nv.b) + ' (' + savedLen(nv) + ').'); };
+  const playSubFrom = (t) => { if (!E.hasAudio) return; E.seek(t); if (!E.state.playing) E.play(); };
+  // the whole sub-loop k beats later (negative: earlier); → false at the song's ends (nothing moves)
+  function moveSub(k, quiet) {
+    const sv = subNow();
+    if (!sv) { U.status('Select a saved sub-loop (or drag on the waveform to mark one) to move it.'); return false; }
+    if (!needGrid()) return false;
+    const a = beatShift(sv.a, k), b = beatShift(sv.b, k), dur = E.duration || song().duration || Infinity;
+    if (a < -1e-6 || b > dur + 1e-6) { U.status('It is at the ' + (k < 0 ? 'start' : 'end') + ' of the song.'); return false; }
+    setSubRange(sv, Math.max(0, a), Math.min(dur, b), 'svmove:' + sv.id);
+    if (!quiet) { subSay(); playSubFrom(subNow().a); }
+    return true;
+  }
+  // the end k beats later / earlier (at least half a beat long)
+  function lengthSub(k) {
+    const sv = subNow(), g = song().grid;
+    if (!sv) { U.status('Select a saved sub-loop first.'); return; }
+    if (!needGrid()) return;
+    const b = beatShift(sv.b, k);
+    if (GH.beatPos(g, b) - GH.beatPos(g, sv.a) < 0.5 - 1e-6) { U.status('It cannot get shorter than half a beat.'); return; }
+    setSubEdge(sv, 'b', b);
+    subSay();
+    const nv = subNow();
+    if (nv) playSubFrom(Math.max(nv.a, nv.b - 2));
+  }
+  // Drag of the amber block in the Phrase picture (ui-pics): the whole sub-loop by whole beats from where the drag began
+  // (Alt: free); one undo step.
+  let subDrag = null;
+  function subMoveDrag(dt, phase, alt) {
+    const sv = subNow();
+    if (!sv) return;
+    if (phase === 'start') { subDrag = { a: sv.a, b: sv.b, k: 0 }; return; }
+    if (!subDrag) return;
+    const g = song().grid, d0 = subDrag;
+    if (phase !== 'end') {
+      let a, b;
+      if (g && !alt) {
+        const k = Math.round(GH.beatPos(g, d0.a + dt) - GH.beatPos(g, d0.a));
+        if (k === d0.k) return;
+        d0.k = k; a = GH.timeOfBeat(g, GH.beatPos(g, d0.a) + k); b = GH.timeOfBeat(g, GH.beatPos(g, d0.b) + k);
+      } else { a = d0.a + dt; b = d0.b + dt; }
+      const dur = E.duration || song().duration || Infinity;
+      if (a < 0 || b > dur) return;
+      setSubRange(sv, a, b, 'svdrag:' + (sv.id || 'm'));
+      return;
+    }
+    subDrag = null;
+    S.endGesture();
+    subSay();
+    const nv = subNow();
+    if (nv) playSubFrom(nv.a);
+  }
+  $('#phMoveRow').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const bpb = song().grid ? song().grid.beatsPerBar : 4;
+    if (b.dataset.move) moveSub(b.dataset.move === 'bar' ? bpb : b.dataset.move === '-bar' ? -bpb : Number(b.dataset.move));
+    else if (b.dataset.len) lengthSub(Number(b.dataset.len));
+  });
   // Waveform drag of an edge of the drawn amber box: snaps to the nearest beat (Alt: free); 'end' commits.
   function savedEdgeDrag(sv, which, t, phase, ev) {
     const g = song().grid;
@@ -16367,6 +16515,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     openSave, saveSubloop: (name) => saveSubloop(name),
     refresh: () => queue('all'),
     seek: (t) => { if (!E.hasAudio) return; E.seek(t); W.requestPaint(); },
+    subMove: (dt, phase, alt) => subMoveDrag(dt, phase, alt), // the amber block dragged in the Phrase picture
     // Kelly's landing note of the inspected phrase: kind 'midi' (the real note), 'skip' (never asked), 'auto' (forget the correction)
     focusId: () => { const fp = focusPhrase(); return fp ? fp.id : null; },
     setLanding(kind, midi) {
@@ -16388,8 +16537,19 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       const b = GH.barAt(g, E.hasAudio ? E.time : loop().a);
       selectBar(b.index - (b.barInChorus - 1) + k, true);
     },
-    nudgeEdge(target, which, by) {
+    nudgeEdge(target, which, by, e, big) {
       if (target === 'bar') { nudgeBar(by); return; }
+      // a saved sub-loop / the marked range with a grid (2026-12-01): ‹ › = to the next ½ beat, « » = a bar, Shift+‹ › = 0.01 s
+      const svb = target === 'phrase' && subNow() && song().grid;
+      if (svb) {
+        const sv = subNow(), dir = Math.sign(by);
+        const t = e && e.shiftKey && !big ? sv[which] + dir * 0.01 : big ? beatShift(sv[which], dir * song().grid.beatsPerBar) : halfStep(sv[which], dir);
+        setSubEdge(sv, which, t);
+        subSay();
+        const nv = subNow() || sv;
+        playSubFrom(which === 'b' ? Math.max(nv.a, nv.b - 2) : nv.a);
+        return;
+      }
       if (target === 'loop') {
         const L = loop();
         setLoopEdge(which, L[which] + by, true);
@@ -16671,7 +16831,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
   // Keys , and . (Shift: half a beat): slide the window of the selected phrase; the slide is stored per phrase.
   function slideWindow(half) {
-    if (subNow()) { U.status(subNow().marked ? MARKED_SHAPE : SAVED_SHAPE); return; }
+    // a saved sub-loop / the marked range: , . move it a beat (Shift: ½ beat), like the window — 2026-12-01
+    if (subNow()) { if (song().grid) moveSub(half / 2); else U.status(subNow().marked ? MARKED_SHAPE : SAVED_SHAPE); return; }
     if (!needGrid()) return;
     if (!fixedBeats()) { U.status('Sliding needs a fixed Length (1 beat … 4 bars): press = or choose one.'); return; }
     const ph = shiftPhrase();
