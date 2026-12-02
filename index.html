@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iAkSVzngMLyAsLkibuJhk61zljmt4xNs3P/G3GMQbuY=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qRzN1Urh5Li34T7JIsL3X0Lua7VNbBDR5+C7/oFxnns=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1829,122 +1829,135 @@ function wrapPi(x) {
   return x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
 }
 
-// x: input samples; offset: input index (may be fractional) where output sample 0 lives;
-// outLen: output samples; rate: playback speed (<1 slows down); N: FFT size.
-function stretch(x, offset, outLen, rate, N, sr, onProgress) {
-  const Hs = N / 4, Ha = Hs * rate, half = N / 2, bins = half + 1;
+// xs: 1 or 2 channels of input samples; offset: input index (may be fractional) where output sample 0 lives;
+// outLen: output samples; rate: playback speed (<1 slows down); N: FFT size. → one Float32Array per channel.
+// 2026-12-02 (lighter, same result): two real channels share one complex FFT (left = real part, right = imaginary part),
+// and identity phase locking is done as it is defined: every bin of a peak's region is the input bin times one rotation
+// e^{i(synth[peak] − ph[peak])}, so angles are needed at the peaks only (no atan2 / cos / sin per bin). The channels keep
+// their own peaks, phases and transient detection, as when they were rendered one after the other.
+function stretchMulti(xs, offset, outLen, rate, N, sr, onProgress) {
+  const Hs = N / 4, Ha = Hs * rate, half = N / 2, bins = half + 1, nCh = xs.length;
   const fft = makeFFT(N);
   const win = new Float64Array(N);
   for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
   const olaNorm = 1.5; // sum of hann^2 at 75% overlap
-  const out = new Float32Array(outLen + N + Hs);
   const re = new Float64Array(N), im = new Float64Array(N);
-  const mag = new Float64Array(bins), ph = new Float64Array(bins);
-  const prevPh = new Float64Array(bins), synth = new Float64Array(bins), prevSynth = new Float64Array(bins);
-  const peakOf = new Int32Array(bins);
-  const peaks = new Int32Array(bins);
+  const peaks = new Int32Array(bins), power = new Float64Array(bins);
   const hfBin = Math.max(2, Math.round(1500 / sr * N));
-  let prevStart = 0, prevE = 0;
+  const C = xs.map((x) => ({ x, out: new Float32Array(outLen + N + Hs), xr: new Float64Array(bins), xi: new Float64Array(bins), // this frame's input spectrum
+    pr: new Float64Array(bins), pi: new Float64Array(bins),    // the previous frame's input spectrum
+    yr: new Float64Array(bins), yi: new Float64Array(bins),    // output spectrum (kept as the previous one of the next frame)
+    prevE: 0 }));
+  let prevStart = 0;
   const nFrames = Math.ceil(outLen / Hs) + 2;
   const progressEvery = Math.max(1, Math.floor(nFrames / 20));
 
+  function frame(c, k, start) {
+    const xr = c.xr, xi = c.xi, yr = c.yr, yi = c.yi;
+    let e = 0, maxP = 0;
+    for (let j = 0; j < bins; j++) {
+      const m2 = xr[j] * xr[j] + xi[j] * xi[j];
+      power[j] = m2;
+      if (j >= hfBin) e += m2;
+      if (m2 > maxP) maxP = m2;
+    }
+    const transient = k > 0 && e > 4 * c.prevE && e > 1e-6;
+    c.prevE = 0.5 * c.prevE + 0.5 * e;
+    if (k === 0 || transient) { yr.set(xr); yi.set(xi); return; }
+    const ha = start - prevStart;
+    // peaks: local maxima over +-2 bins, above a floor relative to the frame maximum (compared as powers)
+    const floor = maxP * 1e-8;
+    let np = 0;
+    for (let j = 2; j < bins - 2; j++) {
+      const m = power[j];
+      if (m > floor && m > power[j - 1] && m >= power[j + 1] && m > power[j - 2] && m >= power[j + 2]) peaks[np++] = j;
+    }
+    const turn = (j) => { // the rotation of bin j: synth − ph
+      const w = 2 * Math.PI * j / N, ph = Math.atan2(xi[j], xr[j]);
+      const d = wrapPi(ph - Math.atan2(c.pi[j], c.pr[j]) - w * ha);
+      return Math.atan2(yi[j], yr[j]) + (w + d / ha) * Hs - ph;
+    };
+    if (np === 0) {
+      for (let j = 0; j < bins; j++) { const a = turn(j), ca = Math.cos(a), sa = Math.sin(a); yr[j] = xr[j] * ca - xi[j] * sa; yi[j] = xr[j] * sa + xi[j] * ca; }
+      return;
+    }
+    // every bin follows its nearest peak (halfway between two peaks: the lower one); yr / yi still hold the previous frame, so
+    // the rotation of the next peak is taken before its bins are written
+    let a = turn(peaks[0]), j = 0;
+    for (let p = 0; p < np; p++) {
+      const last = p + 1 < np ? Math.floor((peaks[p] + peaks[p + 1]) / 2) : bins - 1;
+      const next = p + 1 < np ? turn(peaks[p + 1]) : 0;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      for (; j <= last; j++) { const r = xr[j], q = xi[j]; yr[j] = r * ca - q * sa; yi[j] = r * sa + q * ca; }
+      a = next;
+    }
+  }
+
   for (let k = 0; k < nFrames; k++) {
     const start = Math.round(offset + k * Ha) - half;
+    const x0 = C[0].x, x1 = nCh > 1 ? C[1].x : null;
     for (let i = 0; i < N; i++) {
-      const idx = start + i;
-      re[i] = (idx >= 0 && idx < x.length ? x[idx] : 0) * win[i];
-      im[i] = 0;
+      const idx = start + i, ok = idx >= 0;
+      re[i] = (ok && idx < x0.length ? x0[idx] : 0) * win[i];
+      im[i] = x1 ? (ok && idx < x1.length ? x1[idx] : 0) * win[i] : 0;
     }
     fft(re, im, false);
-    let e = 0, maxMag = 0;
-    for (let j = 0; j < bins; j++) {
-      const m = Math.hypot(re[j], im[j]);
-      mag[j] = m;
-      ph[j] = Math.atan2(im[j], re[j]);
-      if (j >= hfBin) e += m * m;
-      if (m > maxMag) maxMag = m;
-    }
-    const transient = k > 0 && e > 4 * prevE && e > 1e-6;
-    prevE = 0.5 * prevE + 0.5 * e;
-
-    if (k === 0 || transient) {
-      for (let j = 0; j < bins; j++) synth[j] = ph[j];
+    // two real spectra out of the complex one: L = (Z[j] + conj Z[−j]) / 2, R = (Z[j] − conj Z[−j]) / 2i
+    if (x1) {
+      const a = C[0], b = C[1];
+      for (let j = 0; j < bins; j++) {
+        const m = (N - j) & (N - 1);
+        a.xr[j] = (re[j] + re[m]) * 0.5; a.xi[j] = (im[j] - im[m]) * 0.5;
+        b.xr[j] = (im[j] + im[m]) * 0.5; b.xi[j] = (re[m] - re[j]) * 0.5;
+      }
     } else {
-      const ha = start - prevStart;
-      // peaks: local maxima over +-2 bins, above a floor relative to the frame maximum
-      const floor = maxMag * 1e-4;
-      let np = 0;
-      for (let j = 2; j < bins - 2; j++) {
-        const m = mag[j];
-        if (m > floor && m > mag[j - 1] && m >= mag[j + 1] && m > mag[j - 2] && m >= mag[j + 2]) peaks[np++] = j;
-      }
-      if (np === 0) {
-        for (let j = 0; j < bins; j++) {
-          const omega = 2 * Math.PI * j / N;
-          const d = wrapPi(ph[j] - prevPh[j] - omega * ha);
-          synth[j] = prevSynth[j] + (omega + d / ha) * Hs;
-        }
-      } else {
-        for (let p = 0; p < np; p++) {
-          const j = peaks[p];
-          const omega = 2 * Math.PI * j / N;
-          const d = wrapPi(ph[j] - prevPh[j] - omega * ha);
-          synth[j] = prevSynth[j] + (omega + d / ha) * Hs;
-        }
-        // assign every bin to its nearest peak (boundary halfway between peaks) and lock its phase to it
-        let p = 0;
-        for (let j = 0; j < bins; j++) {
-          while (p < np - 1 && Math.abs(peaks[p + 1] - j) < Math.abs(peaks[p] - j)) p++;
-          peakOf[j] = peaks[p];
-        }
-        for (let j = 0; j < bins; j++) {
-          const pk = peakOf[j];
-          if (pk !== j) synth[j] = synth[pk] + (ph[j] - ph[pk]);
-        }
-      }
+      const a = C[0];
+      for (let j = 0; j < bins; j++) { a.xr[j] = re[j]; a.xi[j] = im[j]; }
     }
-    for (let j = 0; j < bins; j++) { prevPh[j] = ph[j]; prevSynth[j] = wrapPi(synth[j]); }
-    prevStart = start;
-
-    for (let j = 0; j < bins; j++) {
-      re[j] = mag[j] * Math.cos(synth[j]);
-      im[j] = mag[j] * Math.sin(synth[j]);
+    for (let ci = 0; ci < nCh; ci++) {
+      const c = C[ci];
+      frame(c, k, start);
+      let t = c.pr; c.pr = c.xr; c.xr = t; t = c.pi; c.pi = c.xi; c.xi = t; // this input is the next frame's previous one
+      c.yi[0] = 0; c.yi[half] = 0;
     }
-    for (let j = 1; j < half; j++) { re[N - j] = re[j]; im[N - j] = -im[j]; }
-    im[0] = 0; im[half] = 0;
+    // back: Z = L + iR, one inverse FFT
+    const ya = C[0], yb = nCh > 1 ? C[1] : null;
+    for (let j = 0; j <= half; j++) {
+      const br = yb ? yb.yr[j] : 0, bi = yb ? yb.yi[j] : 0;
+      re[j] = ya.yr[j] - bi; im[j] = ya.yi[j] + br;
+      if (j > 0 && j < half) { re[N - j] = ya.yr[j] + bi; im[N - j] = br - ya.yi[j]; }
+    }
     fft(re, im, true);
-    const o = k * Hs;
-    for (let i = 0; i < N; i++) {
-      const idx = o + i;
-      if (idx < out.length) out[idx] += re[i] * win[i] / olaNorm;
-    }
+    const o = k * Hs, oa = ya.out, ob = yb ? yb.out : null, end = Math.min(N, oa.length - o);
+    for (let i = 0; i < end; i++) oa[o + i] += re[i] * win[i] / olaNorm;
+    if (ob) for (let i = 0; i < end; i++) ob[o + i] += im[i] * win[i] / olaNorm;
+    prevStart = start;
     if (onProgress && k % progressEvery === 0) onProgress(k / nFrames);
   }
   // out index i corresponds to output sample i - half
-  const res = out.slice(half, half + outLen);
-  // short fades so the loop wrap-around does not click
-  const f = Math.min(Math.round(0.006 * sr), Math.floor(outLen / 4));
-  for (let i = 0; i < f; i++) {
-    const g = i / f;
-    res[i] *= g;
-    res[outLen - 1 - i] *= g;
-  }
-  return res;
+  const f = Math.min(Math.round(0.006 * sr), Math.floor(outLen / 4)); // short fades so the loop wrap-around does not click
+  return C.map((c) => {
+    const res = c.out.slice(half, half + outLen);
+    for (let i = 0; i < f; i++) {
+      const g = i / f;
+      res[i] *= g;
+      res[outLen - 1 - i] *= g;
+    }
+    return res;
+  });
 }
+function stretch(x, offset, outLen, rate, N, sr, onProgress) { return stretchMulti([x], offset, outLen, rate, N, sr, onProgress)[0]; }
 
 if (typeof self !== 'undefined' && typeof self.postMessage === 'function' && typeof module === 'undefined') {
   self.onmessage = (ev) => {
     const m = ev.data;
-    const nCh = m.chans.length;
-    const outs = m.chans.map((x, ci) => stretch(x, m.offset, m.outLen, m.rate, m.N, m.sr, (p) => {
-      self.postMessage({ type: 'progress', id: m.id, p: (ci + p) / nCh });
-    }));
+    const outs = stretchMulti(m.chans, m.offset, m.outLen, m.rate, m.N, m.sr, (p) => self.postMessage({ type: 'progress', id: m.id, p }));
     self.postMessage({ type: 'done', id: m.id, key: m.key, a: m.a, b: m.b, rate: m.rate, outLen: m.outLen, chans: outs },
       outs.map((o) => o.buffer));
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
+if (typeof module !== 'undefined') module.exports = { stretch, stretchMulti, makeFFT };
 </script>
 <script type="text/plain" id="analysisWorkerSrc">
 // ---- dsp/fft.js ----
@@ -3303,6 +3316,9 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
   // 2-bar chunks of the grid (no grid: 4 s chunks). P = 0 at a fresh start, else the `next` returned for the pass before:
   // {n (phrase turns so far), run (holes in a row), full (whole turns in a row), last (last shape)}. The random draws depend
   // only on (seed, n): the same pass asked again gets the same holes. → { holes: [{t0, t1, shape}], next }.
+  // o.kick (2026-12-02, his pick): Dropout was switched on at this song time of the pass. Nothing before it drops out; the
+  // unit sounding then drops out from the next beat (≥ 0.12 s on) to its end — if that leaves < 0.4 s, the next unit does,
+  // whole — and the pass's later units follow the usual rules.
   const DROP_SHAPES = [['end25', 0.2], ['end50', 0.25], ['end75', 0.15], ['mid', 0.25], ['whole', 0.15]];
   function dropRand(seed, k) {
     let x = ((seed >>> 0) ^ Math.imul(k + 1, 0x9E3779B1)) >>> 0;
@@ -3329,7 +3345,8 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
   function dropoutHoles(o) {
     const d = o.d, g = o.grid, seed = o.seed || 1, P = o.P && typeof o.P === 'object' ? o.P : { n: 0, run: 0, full: 0, last: '' };
     let n = P.n | 0, run = P.run | 0, full = P.full | 0, last = P.last || '';
-    const holes = [];
+    const holes = [], kick = o.kick != null && isFinite(o.kick) ? o.kick : null;
+    let kicked = kick == null;
     const snap = (t, lo, hi) => { if (!g) return t; const c = timeOfBeat(g, Math.round(beatPos(g, t))); return c > lo && c < hi ? c : t; };
     for (const u of dropoutUnits(o)) {
       const turn = n++, r1 = dropRand(seed, turn * 7 + 1), r2 = dropRand(seed, turn * 7 + 2);
@@ -3338,7 +3355,10 @@ if (typeof module !== 'undefined') module.exports = { stretch, makeFFT };
       else if (d.often === 2) hole = turn % 2 === 1;
       else hole = turn === 0 ? false : run >= 2 ? false : full >= 2 ? true : r1 < 0.5;
       let h = null;
-      if (hole) {
+      if (!kicked) { // switched on in this pass: what is over stays as it sounded, then one hole for certain
+        const from = Math.max(u.a, kick + 0.12), at = from <= u.a + 1e-9 ? u.a : g ? timeOfBeat(g, Math.ceil(beatPos(g, from) - 1e-6)) : from;
+        if (u.b > at + 0.4) { h = { t0: at, t1: u.b, shape: 'kick' }; kicked = true; last = 'kick'; }
+      } else if (hole) {
         const L = u.b - u.a;
         let shape;
         if (d.amount === 'vary') {
@@ -5378,6 +5398,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // 2-bar chunks of the grid (no grid: 4 s chunks). P = 0 at a fresh start, else the `next` returned for the pass before:
   // {n (phrase turns so far), run (holes in a row), full (whole turns in a row), last (last shape)}. The random draws depend
   // only on (seed, n): the same pass asked again gets the same holes. → { holes: [{t0, t1, shape}], next }.
+  // o.kick (2026-12-02, his pick): Dropout was switched on at this song time of the pass. Nothing before it drops out; the
+  // unit sounding then drops out from the next beat (≥ 0.12 s on) to its end — if that leaves < 0.4 s, the next unit does,
+  // whole — and the pass's later units follow the usual rules.
   const DROP_SHAPES = [['end25', 0.2], ['end50', 0.25], ['end75', 0.15], ['mid', 0.25], ['whole', 0.15]];
   function dropRand(seed, k) {
     let x = ((seed >>> 0) ^ Math.imul(k + 1, 0x9E3779B1)) >>> 0;
@@ -5404,7 +5427,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function dropoutHoles(o) {
     const d = o.d, g = o.grid, seed = o.seed || 1, P = o.P && typeof o.P === 'object' ? o.P : { n: 0, run: 0, full: 0, last: '' };
     let n = P.n | 0, run = P.run | 0, full = P.full | 0, last = P.last || '';
-    const holes = [];
+    const holes = [], kick = o.kick != null && isFinite(o.kick) ? o.kick : null;
+    let kicked = kick == null;
     const snap = (t, lo, hi) => { if (!g) return t; const c = timeOfBeat(g, Math.round(beatPos(g, t))); return c > lo && c < hi ? c : t; };
     for (const u of dropoutUnits(o)) {
       const turn = n++, r1 = dropRand(seed, turn * 7 + 1), r2 = dropRand(seed, turn * 7 + 2);
@@ -5413,7 +5437,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       else if (d.often === 2) hole = turn % 2 === 1;
       else hole = turn === 0 ? false : run >= 2 ? false : full >= 2 ? true : r1 < 0.5;
       let h = null;
-      if (hole) {
+      if (!kicked) { // switched on in this pass: what is over stays as it sounded, then one hole for certain
+        const from = Math.max(u.a, kick + 0.12), at = from <= u.a + 1e-9 ? u.a : g ? timeOfBeat(g, Math.ceil(beatPos(g, from) - 1e-6)) : from;
+        if (u.b > at + 0.4) { h = { t0: at, t1: u.b, shape: 'kick' }; kicked = true; last = 'kick'; }
+      } else if (hole) {
         const L = u.b - u.a;
         let shape;
         if (d.amount === 'vary') {
@@ -8759,11 +8786,12 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const LOOKAHEAD = 0.2;        // seconds scheduled ahead on the AudioContext clock
   const SAFE = 0.02;            // margin for "start now": a start time already in the past would jump
   const FADE = 0.005;           // pass envelope fade in/out
+  const XFADE = 0.012;          // a continuous restart (speed change, handover): the old and the new pass overlap this long
   const A_TOL = 0.05;           // currentTime reads back slightly below the value set (v1 float bug)
   const END_TOL = 0.02;         // a playhead this close to the range end counts as "at the end"
   const RATE_ONE = 0.005;       // |rate − 1| below this plays the original buffer
   const CACHE_BYTES = 250 * 1024 * 1024;
-  const RENDER_DEBOUNCE = 300;  // ms; A/B drags and slider moves settle before a render starts
+  const RENDER_DEBOUNCE = 90;   // ms; A/B drags and slider moves settle before a render starts (300 before 2026-12-02)
   const PRESET_DEBOUNCE = 800;  // ms; a loop must stay active this long before its preset speeds are prerendered
 
   // ---------- events ----------
@@ -8810,7 +8838,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
   // Lowest song time buffer playback may start from: the region start for a sub-range (Play from a little before the
   // window plays into it smoothly), A for the whole loop.
-  const lowEdge = () => (range ? Math.min(loop.a, region().a) : loop.a);
+  function lowEdge() {
+    const lo = range ? Math.min(loop.a, region().a) : loop.a, src = curSrc();
+    return src && src.kind === 'render' ? Math.max(lo, src.base) : lo; // a render of a slightly older region starts later
+  }
   const gapSeconds = (played) => (practice.gap === 'phrase' || practice.gap === 'click' ? played : Math.max(0, Number(practice.gap) || 0));
 
   // ---------- audio graph ----------
@@ -8946,27 +8977,49 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   let epoch = 0, count = 0, heard = 0;
   const passLog = [], ghostLog = [], clickLog = [], holeLog = [];
   let holeP = 0;              // the dropout counter for the next recording pass (see setDropout)
+  let freshNo = 0;            // fresh starts so far (Play, restart, seek, a range change {now}): a new one, new random draws
 
   function sourceFor(r) {
     if (!decoded) return null;
     if (isOne(r)) return { buf: decoded, base: 0, rate: 1, kind: 'original' };
-    const e = cacheGet(loopKey(r));
+    const e = cacheGet(loopKey(r)) || coverGet(r, false);
     return e ? { buf: e.buffer, base: e.a, rate: e.rate, kind: 'render' } : null;
+  }
+  // (2026-12-02) A render of an earlier region (A or B nudged, a saved sub-loop moved) that still covers what a pass plays is
+  // used at once; the render of the new region follows in the background. Before, every nudge fell back to rough playback.
+  function coverGet(r, isBand) {
+    const { start, end } = bounds();
+    let hit = null;
+    for (const e of cache.values()) {
+      if (e.key.startsWith('B|') !== isBand || Math.abs(e.rate - r) > 5e-4) continue;
+      if (e.a <= start + 1e-6 && e.b >= end - 1e-6) hit = e;
+    }
+    return hit;
   }
   // The Bass & drums source at speed r: the band itself at 100 %, else its render ('B|' key) — only while it covers the region.
   function bandCovers() {
     if (!band) return false;
-    const g = region();
-    return band.a0 <= g.a + 1e-6 && band.a0 + band.buffer.duration >= g.b - 1e-6;
+    const { start, end } = bounds(); // what a pass plays (the region is wider: the loop ± 2 bars)
+    return band.a0 <= start + 1e-6 && band.a0 + band.buffer.duration >= end - 1e-6;
   }
   function bandFor(r) {
     if (!bandCovers()) return null;
     if (isOne(r)) return { buf: band.buffer, base: band.a0, rate: 1 };
-    const e = cacheGet('B|' + loopKey(r));
+    const e = cacheGet('B|' + loopKey(r)) || coverGet(r, true);
     return e ? { buf: e.buffer, base: e.a, rate: e.rate } : null;
   }
+  // (2026-12-02) A speed is ready when its recording is, and — while bass & drums are sounding (Band only, filled holes, filled
+  // turns) — its band render too: the old speed goes on until both are there, so the piano never leaks in between.
+  const bandInUse = () => (fillH() && !!(drop.holes || bandOnly)) || (fill.turn && (practice.gap === 'phrase' || practice.gap === 'click'));
+  function ready(r) {
+    if (!sourceFor(r)) return false;
+    return !bandInUse() || !bandCovers() || !!bandFor(r) || failed.has('B|' + loopKey(r));
+  }
   // What buffer playback plays: the current speed's source, or the held one while its render is prepared.
-  const curSrc = () => sourceFor(rate) || (held != null ? sourceFor(held) : null);
+  function curSrc() {
+    if (held != null && !ready(rate)) { const h = sourceFor(held); if (h) return h; }
+    return sourceFor(rate);
+  }
   const canBuffer = () => loopOn && !!curSrc();
 
   // Metronome ticks for the grid beats a pass covers, song time [s0, pe), each at the context time the
@@ -8978,10 +9031,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     let list;
     try {
       if (p.ghost || click.when !== 'turn') list = click.beats(p.s0, p.pe) || [];
-      else list = click.countIn && turnFollows() ? click.countIn(p.s0, p.pe) || [] : [];
+      else list = click.countIn && turnFollows() ? click.countIn(p.s0, p.cutAt != null ? p.cutAt : p.pe) || [] : [];
       // a dropout hole is the user's turn too: with 'turn' its beats tick (with 'always' they already do)
       // (not Band only: the drums keep the time there)
-      if (!p.ghost && click.when === 'turn' && p.holes && p.holes.length && !p.holes[0].only) {
+      if (!p.ghost && click.when === 'turn' && p.holes && p.holes.length && !p.holes[0].only && holesLive(p)) {
         for (const hl of p.holes) if (hl.t1 > hl.t0) list = list.concat(click.beats(hl.t0, hl.t1) || []);
         const seen = new Set(); // a count-in beat inside a hole must not tick twice
         list = list.filter((c) => { const k = Math.round(c.t * 1e5); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -9019,7 +9072,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     for (const p of passes) { cancelClicks(p, after); scheduleClicks(p, after); }
   }
 
-  function schedulePass(when, s0) {
+  // carry (a continuous restart): {holes, hp0, hs0, kick} of the pass that was sounding, so its holes go on as they were
+  function schedulePass(when, s0, carry, xfade) {
     const src = curSrc();
     const { pa, pb, end, start } = bounds();
     const off = Math.max(0, (s0 - src.base) / src.rate);
@@ -9032,7 +9086,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     node.connect(g);
     g.connect(hg);
     hg.connect(musicBus);
-    const f = Math.min(FADE, dur / 4);
+    const f = Math.min(xfade || FADE, dur / 4);
     // The intrinsic value counts before the first event: without this, the frame holding a
     // sub-sample `when` would pass at full gain (a click at the seam).
     g.gain.value = 0;
@@ -9045,36 +9099,48 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const s1 = s0 + dur * src.rate;
     // start: where a whole pass of this span begins (s0 is later when playback started or resumed mid-range)
     const p = { when, end: when + dur, s0, s1, pe: dur === full ? end : s1, start, pa, pb, rate: src.rate, kind: src.kind, epoch, node, gain: g,
-      clicks: [], announced: false, heard: false, hole: hg, hp0: holeP, holes: [], plan: null, bnode: null, bgain: null, bhole: null, bfill: false };
-    // Bass & drums in the holes: the band from the same song offset, gain opposite to the hole's (applyHoles)
-    const bs = fillH() && (drop.holes || bandOnly) ? bandFor(src.rate) : null;
-    if (bs && Math.abs(bs.rate - src.rate) < 1e-9) {
-      const boff = Math.max(0, (s0 - bs.base) / bs.rate), bdur = Math.min(dur, bs.buf.duration - boff);
-      if (bdur > 0.01) {
-        const bn = ctx.createBufferSource(), bg = ctx.createGain(), bh = ctx.createGain();
-        bn.buffer = bs.buf;
-        bn.connect(bg); bg.connect(bh); bh.connect(musicBus);
-        bg.gain.value = 0;
-        bg.gain.setValueAtTime(0, when);
-        bg.gain.linearRampToValueAtTime(1, when + f);
-        bg.gain.setValueAtTime(1, when + bdur - f);
-        bg.gain.linearRampToValueAtTime(0, when + bdur);
-        bh.gain.value = 0;
-        bn.start(when, boff, bdur);
-        bn.onended = () => { bn.disconnect(); bg.disconnect(); bh.disconnect(); };
-        p.bnode = bn; p.bgain = bg; p.bhole = bh;
-      }
-    }
+      clicks: [], announced: false, heard: false, hole: hg, hp0: carry ? carry.hp0 : holeP, hs0: carry ? carry.hs0 : s0, kick: carry ? carry.kick : null, cutAt: null,
+      holes: [], plan: null, bnode: null, bgain: null, bhole: null, bfill: false };
+    if (bandForHoles()) attachPassBand(p, when, f);
     passes.push(p);
     passLog.push({ when, end: p.end, s0, s1, pe: p.pe, pa, pb, rate: p.rate, kind: p.kind, offset: off });
     if (passLog.length > 50) passLog.shift();
-    const hr = holesFor(p, holeP);
+    const hr = holesFor(p, p.hp0);
     p.holes = hr.holes;
     holeP = hr.next;
     applyHoles(p, holePlan(p), null);
     scheduleClicks(p, -Infinity);
     return p;
   }
+  // ---------- the band inside a recording pass ----------
+  // Bass & drums in the holes: the band from the same song offset, its gain opposite to the hole's (applyHoles). It can join
+  // a pass that already sounds (2026-12-02: Dropout / Band only switched on mid-pass, a band or its render arriving late);
+  // before, only a pass scheduled after the switch had one, and the others played silence in their holes.
+  const bandForHoles = () => fillH() && !!(drop.holes || bandOnly);
+  function attachPassBand(p, from, f) {
+    if (p.bnode || p.ghost) return false;
+    const bs = bandFor(p.rate);
+    if (!bs || Math.abs(bs.rate - p.rate) > 1e-9) return false;
+    const s = p.s0 + (from - p.when) * p.rate;
+    const off = Math.max(0, (s - bs.base) / bs.rate), dur = Math.min(p.end - from, bs.buf.duration - off);
+    if (!(dur > 0.02) || s < bs.base - 1e-3) return false;
+    const bn = ctx.createBufferSource(), bg = ctx.createGain(), bh = ctx.createGain(), fo = Math.min(FADE, dur / 4);
+    bn.buffer = bs.buf;
+    bn.connect(bg); bg.connect(bh); bh.connect(musicBus);
+    bg.gain.value = 0;
+    bg.gain.setValueAtTime(0, from);
+    bg.gain.linearRampToValueAtTime(1, from + Math.min(f || FADE, dur / 4));
+    bg.gain.setValueAtTime(1, from + dur - fo);
+    bg.gain.linearRampToValueAtTime(0, from + dur);
+    bh.gain.value = 0;
+    bn.start(from, off, dur);
+    bn.onended = () => { bn.disconnect(); bg.disconnect(); bh.disconnect(); };
+    p.bnode = bn; p.bgain = bg; p.bhole = bh; p.bfill = false;
+    return true;
+  }
+  // A pass whose holes should play the band but has none yet (not covered, its render not ready) keeps the recording: a
+  // filled hole is never silent (2026-12-02).
+  const holesLive = (p) => !fillH() || !!p.bnode;
   // ---------- dropout holes (setDropout) ----------
   // The UI's holes for pass p's span from counter P, clipped to [s0, pe]; a zero-length hole is kept only at pe (fade-out).
   function holesFor(p, P) {
@@ -9082,7 +9148,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (bandOnly && p.bnode) return { holes: [{ t0: p.s0, t1: p.pe, only: true }], next: P }; // (a pass without the band keeps the original)
     if (!drop.holes) return { holes: [], next: P };
     try {
-      const r = drop.holes(p.s0, p.pe, P);
+      // hs0: where the span was first asked from (a continuous restart mid-pass keeps the units, so also the holes, it had);
+      // kick: Dropout was switched on at this song time of the pass; fresh: which fresh start this is (the random draws)
+      const r = drop.holes(p.hs0 != null ? p.hs0 : p.s0, p.pe, P, { kick: p.kick != null ? p.kick : null, fresh: freshNo });
       if (!r || !Array.isArray(r.holes)) return { holes: [], next: P };
       const holes = [];
       for (const hl of r.holes) {
@@ -9103,6 +9171,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // Gain plan on the context clock: v0 at the pass start, then ramps {t0, v0, t1, v1} in time order.
   function holePlan(p) {
     const segs = [];
+    if (p.holes.length && !holesLive(p)) return { v0: 1, segs };
     let v0 = 1;
     for (const hl of p.holes) {
       const c0 = p.when + (hl.t0 - p.s0) / p.rate, c1 = p.when + (hl.t1 - p.s0) / p.rate;
@@ -9158,13 +9227,17 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       if (holeLog.length > 50) holeLog.shift();
     }
   }
-  // Dropout settings changed: every scheduled recording pass gets its holes again (counter chained from the first one).
-  function rebuildHoles() {
+  // Dropout / Band only / fill settings changed, or a band arrived: every scheduled recording pass gets its band (if it may
+  // have one now) and its holes again (counter chained from the first one), from a little after now.
+  function rebuildHoles(kick) {
     if (!ctx) return;
-    const after = ctx.currentTime + 0.005;
+    const after = ctx.currentTime + 0.005, cur = bufPlaying ? currentPass(audibleNow()) : null;
     let P = null;
     for (const p of passes) {
       if (p.ghost || !p.hole) continue;
+      if (p.end <= after) { if (P === null) P = p.hp0; continue; }
+      if (bandForHoles()) attachPassBand(p, Math.max(p.when, after));
+      if (kick && p === cur) p.kick = p.s0 + (audibleNow() - p.when) * p.rate;
       if (P === null) P = p.hp0;
       p.hp0 = P;
       const r = holesFor(p, P);
@@ -9183,7 +9256,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // The gap after pass `last` as a ghost pass (see above).
   function ghostKind(last) {
     if (practice.gap === 'click') return 'click';
-    if (practice.gap === 'phrase' && fill.turn && bandFor(last.rate)) return 'click'; // a turn with Bass & drums
+    // a turn with Bass & drums (also before its band is there: it joins the sounding turn when it arrives); a cut pass's turn
+    if (practice.gap === 'phrase' && (fill.turn || last.cutAt != null)) return 'click';
     if (!click.beats) return null;
     if (practice.gap === 'phrase') return 'repeat';
     if (practice.gapGrid && gapSeconds(wholeLen(last)) > 0) return 'continue';
@@ -9194,9 +9268,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // whole pass from the span start, so the pulse runs on across the seam (pe is a grid line, so is start).
   const wholeLen = (last) => (last.pe - (last.start != null ? last.start : last.s0)) / last.rate;
   function scheduleGhost(last, kind) {
-    const len = wholeLen(last);
+    // a pass cut at a phrase start (Trade / a turn switched on mid-pass): the turn is the rest of the pass
+    const len = last.cutAt != null ? (last.pe - last.cutAt) / last.rate : wholeLen(last);
     const dur = kind === 'continue' ? gapSeconds(len) : len;
-    const s0 = kind === 'continue' ? last.pe : (last.start != null ? last.start : last.s0);
+    const s0 = kind === 'continue' ? last.pe : last.cutAt != null ? last.cutAt : (last.start != null ? last.start : last.s0);
     const g = { ghost: kind, when: last.end, end: last.end + dur, s0, s1: s0 + dur * last.rate, pe: kind === 'continue' ? last.pe + dur * last.rate : last.pe,
       restAt: last.pe, pa: last.pa, pb: last.pb, rate: last.rate, kind: 'ghost', epoch: last.epoch, node: null, gain: null,
       clicks: [], announced: false, heard: false };
@@ -9229,24 +9304,40 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     g.node = node; g.gain = gn;
     return true;
   }
+  // (2026-12-02) A turn switched on while a recording pass sounds starts at song time T of it (the UI's next phrase start):
+  // the recording stops there and the rest of the pass is the turn, in time. uncut: the turn was switched off again before.
+  function cutPass(p, T) {
+    const at = p.when + (T - p.s0) / p.rate, now = ctx.currentTime;
+    if (p.cutAt != null || !(at > now + 0.03) || !(T < p.pe - 0.2)) return false;
+    for (const [node, gain] of [[p.node, p.gain], [p.bnode, p.bgain]]) {
+      if (!node) continue;
+      const f = Math.min(0.012, (at - now) / 2);
+      try { gain.gain.cancelScheduledValues(at - f); gain.gain.setValueAtTime(1, at - f); gain.gain.linearRampToValueAtTime(0, at); node.stop(at + 0.005); } catch (e) { /* ended */ }
+    }
+    cancelClicks(p, at - 1e-4);
+    p.cutAt = T; p.end = at; p.paired = false; p.announced = false;
+    if (click.beats) { cancelClicks(p, now + 0.005); scheduleClicks(p, now + 0.005); }
+    return true;
+  }
   function fadeStop(node, gain, now, len) {
     try {
       gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.setValueAtTime(now > ctx.currentTime + 0.001 ? 1 : gain.gain.value, now);
       gain.gain.linearRampToValueAtTime(0, now + len);
       node.stop(now + len);
     } catch (e) { /* already stopped */ }
   }
-  function stopPass(p, now) {
+  function stopPass(p, now, len) {
     cancelClicks(p, now);
     for (const [node, gain] of [[p.node, p.gain], [p.bnode, p.bgain]]) {
       if (!node) continue;
-      if (p.when < now) fadeStop(node, gain, now, FADE); // audible: fade out instead of cutting
+      if (p.when < now) { if (p.end > now) fadeStop(node, gain, now, len || FADE); } // audible: fade out instead of cutting
       else { try { node.stop(); } catch (e) { /* already stopped */ } }
     }
   }
-  function stopAllPasses() {
-    if (ctx) for (const p of passes) stopPass(p, ctx.currentTime);
+  // at / len: when the passes stop (a continuous restart: where the new pass begins, so nothing drops out between them)
+  function stopAllPasses(at, len) {
+    if (ctx) for (const p of passes) stopPass(p, at != null && p.when < ctx.currentTime ? at : ctx.currentTime, len);
     passes = [];
     pendingWhen = null;
   }
@@ -9278,18 +9369,26 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (staleCtx()) freshCtx();
     const c = getCtx();
     if (c.state !== 'running') c.resume().catch(() => {});
-    const was = continuous && passes.length ? currentPass(audibleNow()) : null; // for the dropout counter
-    stopAllPasses();
+    const was = continuous && passes.length ? currentPass(audibleNow()) : null; // its holes and counter go on
+    const when = c.currentTime + SAFE;
+    const overlap = !!(continuous && was && !was.ghost && was.node && was.end > when + XFADE);
+    stopAllPasses(overlap ? when : null, overlap ? XFADE : 0);
     if (!bufPlaying || !watch) armWatch(); // a fresh start (not a seek / handover while the clock already runs)
     bufPlaying = true;
     const { end, start } = bounds();
-    const when = c.currentTime + SAFE;
     if (continuous) s0 += Math.max(0, when - audibleNow()) * curSrc().rate;
-    if (s0 >= end - END_TOL) s0 = start;
+    const wrapped = s0 >= end - END_TOL;
+    if (wrapped) s0 = start;
     // dropout counter: a fresh start begins a new cycle; a continuous one carries on from the pass that was sounding
     holeP = 0;
-    if (was && !was.ghost && was.hole) holeP = holesFor({ s0: was.s0, pe: s0 >= was.s0 ? s0 : was.pe }, was.hp0).next;
-    schedulePass(when, s0).continuous = !!continuous;
+    let carry = null;
+    if (was && !was.ghost && was.hole) {
+      if (!wrapped && s0 >= was.s0 - 0.05 && Math.abs(was.start - start) < 1e-6 && Math.abs(end - was.pe) < 1e-3) carry = { hp0: was.hp0, hs0: was.hs0, kick: was.kick };
+      else holeP = holesFor({ s0: was.s0, pe: s0 >= was.s0 ? s0 : was.pe }, was.hp0).next;
+    } else if (!continuous) freshNo++;
+    const np = schedulePass(when, s0, carry, overlap ? XFADE : 0);
+    np.continuous = !!continuous;
+    if (carry && was.cutAt != null && s0 < was.cutAt) cutPass(np, was.cutAt); // a turn due at a phrase start stays due
     ticker.start();
   }
   function nextWhen() {
@@ -9450,7 +9549,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
   function sync() {
     if (!objectUrl) { emitState(); return; }
-    if (held != null && (sourceFor(rate) || failed.has(loopKey(rate)) || !sourceFor(held) || !loopOn || mode !== 'buffer' || !bufPlaying)) releaseHold();
+    if (held != null && (ready(rate) || failed.has(loopKey(rate)) || !sourceFor(held) || !loopOn || mode !== 'buffer' || !bufPlaying)) releaseHold();
     if (loopOn && decoded && !isOne(rate)) { requestNeeded(); requestBand(); }
     const ok = canBuffer();
     if (mode === 'buffer') {
@@ -9578,7 +9677,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     rate = r;
     applyMediaRate();
     held = null;
-    if (before && !sourceFor(rate)) {
+    if (before && !ready(rate)) {
       // Render pending: keep looping the same range from the source that plays (no media fallback, no seek), at the
       // old speed, until the render is ready (sync → releaseHold). Nothing audible changes now.
       held = before.rate;
@@ -9605,7 +9704,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // (fit to the metre can move a start that lies a few ms before a grid line onto it).
   function setPractice(p) {
     const sec = (v) => Math.min(600, Math.max(-600, Number(v) || 0));
-    const turnWas = turnFollows();
+    const turnWas = turnFollows(), wasTurn = practice.gap === 'phrase' || practice.gap === 'click';
+    if (p && 'turnFrom' in p) turnFrom = typeof p.turnFrom === 'function' ? p.turnFrom : null;
     if (p && 'gap' in p) practice.gap = p.gap === 'phrase' || p.gap === 'click' ? p.gap : Math.max(0, Number(p.gap) || 0);
     if (p && 'gapGrid' in p) practice.gapGrid = !!p.gapGrid;
     if (p && 'leadIn' in p) practice.leadIn = sec(p.leadIn);
@@ -9614,9 +9714,22 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     // into a turn that no longer comes; one for a turn that now does)
     if (turnFollows() !== turnWas && click.when === 'turn' && click.countIn) rescheduleClicks();
     if (mode === 'buffer' && bufPlaying) dropFuture();
+    const isTurn = practice.gap === 'phrase' || practice.gap === 'click';
+    if (mode === 'buffer' && bufPlaying && ctx && isTurn) {
+      const now = audibleNow(), cur = currentPass(now);
+      if (!wasTurn && cur && !cur.ghost && now < cur.end) {
+        const T = turnFrom ? turnFrom(cur.s0 + (now - cur.when) * cur.rate, cur.pe) : null;
+        if (T != null) cutPass(cur, T);
+      } else if (wasTurn && cur && (cur.ghost === 'click' || cur.ghost === 'repeat') && now < cur.end) {
+        // Silent turn <-> Click only while the turn is heard: it changes kind where it is
+        const k = practice.gap === 'click' || fill.turn ? 'click' : 'repeat';
+        if (k !== cur.ghost) { cur.ghost = k; rescheduleClicks(); }
+      }
+    }
     endGapIfGone();
     emitState();
   }
+  let turnFrom = null; // fn(song time now, pass end) → where a turn switched on now starts (song time), null = after the pass
   // (2026-11-29, his report "Trade on the phone while playing… issues") The gap went away (Trade off, Gap None) while it is
   // being heard: the music comes back NOW, not after the rest of the turn (a whole chorus of silence, the click off too).
   // In a play-along / silent turn (a ghost pass running through the range) it comes back in time, where the turn is; in a
@@ -9628,6 +9741,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const now = audibleNow(), cur = currentPass(now);
     if (!cur) return;
     if (!cur.ghost && now < cur.end) {
+      if (cur.cutAt != null) { startPasses(bufferTime(), true); return; } // its cut is undone: the recording goes on
       const later = passes.filter((p) => p.ghost && p.when > now);
       if (!later.length) return;
       for (const g of later) stopPass(g, ctx.currentTime);
@@ -9658,11 +9772,14 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
 
   // Dropout holes (see the header). null or {holes: null} = off.
   function setDropout(o) {
+    const was = !!drop.holes;
     drop.holes = o && typeof o.holes === 'function' ? o.holes : null;
     const f = (v, d) => Math.min(0.5, Math.max(0.005, Number(v) || d));
     if (o && 'fadeOut' in o) drop.fadeOut = f(o.fadeOut, 0.12);
     if (o && 'fadeIn' in o) drop.fadeIn = f(o.fadeIn, 0.04);
-    rebuildHoles();
+    if (!drop.holes) for (const p of passes) p.kick = null;
+    if (drop.holes && loopOn && decoded && !isOne(rate)) requestBand();
+    rebuildHoles(!was && !!drop.holes); // switched on while a pass sounds: its first hole comes at the next beat (kick)
     emitState();
   }
 
@@ -9734,10 +9851,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       else if (!want && cur.node) { fadeStop(cur.node, cur.gain, ctx.currentTime, 0.02); cur.node = null; cur.gain = null; }
       return;
     }
-    if (cur.bnode) { applyHoles(cur, cur.plan || holePlan(cur), ctx.currentTime + 0.005); return; }
-    const pos = cur.s0 + (now - cur.when) * cur.rate;
-    if (bandOnly && bandFor(cur.rate)) { startPasses(bufferTime(), true); return; } // Band only: restart in place with the band
-    if (fill.holes && drop.holes && bandFor(cur.rate) && cur.holes.some((hl) => hl.t1 > pos + 0.05)) startPasses(bufferTime(), true);
+    rebuildHoles();
   }
   function bandState() {
     if (!bandWanted()) return null;
@@ -9855,7 +9969,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
 
   function requestNeeded() {
     const g = region(), key = keyOf(g.a, g.b, rate);
-    if (cache.has(key) || failed.has(key)) return;
+    if (cache.has(key) || failed.has(key)) return; // (a render that merely covers what plays: this one still follows)
     if (neededKey === key && ((job && job.key === key) || renderTimer)) return;
     neededKey = key;
     const spec = { key, a: g.a, b: g.b, rate, needed: true };
@@ -9968,7 +10082,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     job = null;
     pump();
     sync();
-    if (wasBand && m.key === 'B|' + loopKey(rate)) refreshBand(); // the band for the speed heard: holes / turns get it now
+    if (wasBand && Math.abs(m.rate - (curSrc() || { rate }).rate) < 5e-4) refreshBand(); // the band for the speed heard: holes / turns get it now
   }
 
   // ---------- state ----------
@@ -9978,7 +10092,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     let smooth, progress = 0;
     if (isOne(rate)) smooth = 'original';
     else if (!decoded || !loopOn || failed.has(key)) smooth = 'rough';
-    else if (cache.has(key)) { smooth = 'ready'; progress = 1; }
+    else if (sourceFor(rate)) { smooth = 'ready'; progress = 1; }
     else { smooth = 'rendering'; progress = job && job.key === key ? job.progress : 0; }
     const gapKind = mode === 'buffer' ? bufferGap() : (mediaGapUntil ? (practice.gap === 'click' ? 'click' : 'silent') : null);
     const inGap = !!gapKind;
@@ -15173,7 +15287,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // ---------- engine sync ----------
   function applyPractice() {
     const pi = playInfo(), gap = song().practice.gap;
-    E.setPractice({ gap: gapValue(), gapGrid: gap === '1bar' || gap === '2bar', leadIn: pi ? pi.lead : 0, leadOut: pi ? pi.tail : 0 });
+    E.setPractice({ gap: gapValue(), gapGrid: gap === '1bar' || gap === '2bar', leadIn: pi ? pi.lead : 0, leadOut: pi ? pi.tail : 0, turnFrom: nextPhraseStart });
     applyDropout();
     // fit cannot give whole bars (the range reaches both edges of the playable region): said once per range
     const key = pi && pi.fit !== 'off' && pi.fit !== 'saved' && !pi.whole ? [song().id, loop().id, pi.start, pi.end].join('|') : '';
@@ -15189,6 +15303,15 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const sk = pi && pi.fit === 'saved' && pi.clamped ? [song().id, loop().id, pi.saved.id, pi.start, pi.end].join('|') : '';
     if (sk && sk !== app.savedCut) U.status('Saved sub-loop "' + savedName(pi.saved) + '" reaches outside the playable part (the loop ± 2 bars): it plays cut, ' + U.fmt(pi.start) + ' → ' + U.fmt(pi.end) + '.');
     app.savedCut = sk;
+  }
+  // Where a turn switched on while the recording plays starts (2026-12-02, his pick): the next phrase start inside the pass
+  // (no phrases: the next bar line); null = after the pass (the last phrase is sounding, or the pass is one phrase).
+  function nextPhraseStart(t, pe) {
+    const s = song(), ps = loop().phrases.map((p) => p.a).filter((a) => a > t + 0.08 && a < pe - 0.4).sort((x, y) => x - y);
+    if (ps.length) return ps[0];
+    if (loop().phrases.length || !s.grid) return null;
+    const bpb = s.grid.beatsPerBar, k = Math.floor(GH.beatPos(s.grid, t + 0.08) / bpb + 1e-6) + 1, b = GH.timeOfBeat(s.grid, k * bpb);
+    return b < pe - 0.4 ? b : null;
   }
   // Metronome: the engine asks for the beats of each pass it schedules (song seconds), so ticks follow the
   // song's own grid at any speed. Off (null) without a grid.
@@ -15220,13 +15343,16 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // Dropout (2026-11-28): the engine asks for the holes of each recording pass (SLP.beats dropoutHoles: the units are the
   // selected phrases, or the loop's phrases, lying mostly inside the pass). The random draws are seeded once per run (a fresh
   // counter, P = 0), so a pass asked again gets the same holes.
-  function dropHoles(s0, pe, P) {
+  // info (engine): fresh = which fresh start this is (new random draws only then: a pass asked again keeps its holes),
+  // kick = the song time at which Dropout was switched on in this pass (its first hole comes at the next beat)
+  function dropHoles(s0, pe, P, info) {
     const s = song(), d = s.practice.dropout, L = loop();
     if (!d.on) return { holes: [], next: P };
-    if (P === 0 || !app.dropSeed) app.dropSeed = ((Math.random() * 4294967296) >>> 0) || 1;
+    const fresh = info ? info.fresh : 0;
+    if (app.dropFresh !== fresh || !app.dropSeed) { app.dropFresh = fresh; app.dropSeed = ((Math.random() * 4294967296) >>> 0) || 1; }
     const ix = selectedIndices();
     const phrases = ix ? L.phrases.slice(ix[0], ix[1] + 1) : L.phrases;
-    return (d.mode === 'peek' ? GH.peekHoles : GH.dropoutHoles)({ phrases, grid: s.grid || null, d, s0, pe, P, seed: app.dropSeed });
+    return (d.mode === 'peek' ? GH.peekHoles : GH.dropoutHoles)({ phrases, grid: s.grid || null, d, s0, pe, P, seed: app.dropSeed, kick: info && info.kick != null ? info.kick : null });
   }
   function applyDropout() {
     applyBand();
@@ -16985,7 +17111,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     applyClick();
     applyPractice();
     const q = song().practice;
-    U.status(on ? 'Trade on (' + tradeName(def) + '): one pass with the recording, then your turn.'
+    U.status(on ? 'Trade on (' + tradeName(def) + '): ' + (app.st.playing ? 'your turn from the next phrase, then ' : '') + 'one pass with the recording, then your turn.'
       : 'Trade off: back to Gap ' + gapLabel(q.gap) + ', Click ' + CLICK_LABEL(q.click) + '.');
   }
   function chooseTrade(id) {
