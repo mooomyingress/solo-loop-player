@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-diKqQpEDqC7JRIu2JKQVc+dAgL6qNiSlk7ucdnykzn0=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6q/mu4nuFecp8AFD+9zPgwYrgIBSqXHU3GFEsq53moY=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -14629,15 +14629,15 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
 
   // ---------- Select mode (Phrases tab) ----------
-  // On: the first tap on a phrase row or a phrase block in the lane selects just that phrase (whatever was selected before,
-  // 2026-12-04); every later tap makes the run from that phrase to the one tapped, as a Shift-click would. Cmd-click has no meaning on
+  // On: a tap on a phrase row or a phrase block in the lane makes the run from the start (the phrase tapped alone last) to
+  // it, as a Shift-click would; a tap on an end of the selected run leaves that phrase alone and makes it the start
+  // (2026-12-04, his example: 4 → Select → 7 = 4–7, 7 again = 7, then 6 = 6–7). Cmd-click has no meaning on
   // the desktop, so there is nothing else to mirror. Done / switching off leaves the selection active for playback.
   let selecting = false;
   function select(v) {
     v = !!v && on;
     if (v === selecting) return;
     selecting = v;
-    if (SLP.app && SLP.app.state) SLP.app.state.selFresh = false; // a new Select session: its first tap starts a new selection
     $('#app').classList.toggle('selecting', v);
     const b = $('#phSelect');
     b.setAttribute('aria-pressed', String(v));
@@ -15746,10 +15746,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const ix = selectedIndices();
     // Shift-click extends the selection from the anchor; on a phone the Select mode (Phrases tab) acts as that modifier
     const sel = !!(SLP.phone && SLP.phone.selecting);
-    // (2026-12-04, his "the list should select any phrases, whatever is selected now") Select mode: its first tap starts a new
-    // selection there, later taps make the run from that phrase to the one tapped; a tap on that first phrase again: it alone
-    if (sel && (!app.selFresh || id === app.anchorId)) {
-      app.selFresh = true;
+    // (2026-12-04, his example: 4 selected, Select, 7 → 4–7; 7 again → 7 alone; then 6 → 6–7) Select mode: a tap on an END of
+    // the selected run (its first or last phrase) leaves that phrase alone and makes it the start for the next tap; a tap
+    // anywhere else makes the run from the start to the phrase tapped (as Shift-click). So any run can be reached.
+    if (sel && ix && ix[0] !== ix[1] && (k === ix[0] || k === ix[1])) {
       app.anchorId = id; app.focusId = id;
       selectPhrases(k, k);
       return;
