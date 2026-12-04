@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qRzN1Urh5Li34T7JIsL3X0Lua7VNbBDR5+C7/oFxnns=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-diKqQpEDqC7JRIu2JKQVc+dAgL6qNiSlk7ucdnykzn0=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1373,8 +1373,8 @@ html:not(.is-phone) #peekBtn { display: none; }
       <button type="button" data-scope="phrase" title="Zoom to the current phrase (Z)">Phrase</button>
       <span class="free-ind" id="freeInd" hidden title="Free view (two fingers pan, pinch zooms, right-drag pans). Loop, Phrase, Z or a double-click return to the automatic view">Free</span>
       <span class="tb-gap phone-only"></span>
-      <button type="button" class="phone-only" id="phPrev" title="Previous phrase (or swipe right on the phrase lane)" aria-label="Previous phrase"><span class="tb-ch" aria-hidden="true">‹</span><span class="tb-w"> Phrase</span></button>
-      <button type="button" class="phone-only" id="phNext" title="Next phrase (or swipe left on the phrase lane)" aria-label="Next phrase"><span class="tb-w">Phrase </span><span class="tb-ch" aria-hidden="true">›</span></button>
+      <button type="button" class="phone-only" id="phPrev" title="Previous phrase" aria-label="Previous phrase"><span class="tb-ch" aria-hidden="true">‹</span><span class="tb-w"> Phrase</span></button>
+      <button type="button" class="phone-only" id="phNext" title="Next phrase" aria-label="Next phrase"><span class="tb-w">Phrase </span><span class="tb-ch" aria-hidden="true">›</span></button>
       <button type="button" class="phone-only" id="editHandles" aria-pressed="false" title="Edit handles: drag A / B, phrase edges, the window and bar lines with one finger">Edit</button>
     </div>
     <div class="cv row-wave"><canvas id="cvWave" role="img" aria-label="Zoomed waveform. Drag A and B to adjust the loop, drag elsewhere to mark a sub-loop, drag the playhead to scrub."></canvas><div class="cv-empty" id="waveEmpty"></div></div>
@@ -11296,6 +11296,18 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       }
       stats.mark = { a: markSpan.a, b: markSpan.b };
     } else stats.mark = null;
+    if (drag && drag.kind === 'paint' && drag.p) { // phrases / bars being chosen by a drag across them (touch)
+      const pr = drag.p;
+      for (const name of [pr.lane, 'wave']) {
+        const c = cv[name], g = c.getContext('2d'), w = c.width, h = c.height;
+        const X = (t) => (t - t0) / (t1 - t0) * w, x0 = Math.max(0, X(pr.a)), x1 = Math.min(w, X(pr.b)), lw = Math.max(2, Math.round(2 * k));
+        g.save();
+        g.fillStyle = name === 'phr' ? colors.phrase : colors.accent; g.globalAlpha = name === 'wave' ? 0.14 : 0.3; g.fillRect(x0, 0, x1 - x0, h); g.globalAlpha = 1;
+        g.strokeStyle = name === 'phr' ? colors.phrase : colors.accent; g.lineWidth = lw; g.strokeRect(x0 + lw / 2, lw / 2, Math.max(lw, x1 - x0 - lw), h - lw);
+        g.restore();
+      }
+      stats.painting = { lane: pr.lane, a: pr.a, b: pr.b };
+    } else stats.painting = null;
     if (drag && drag.kind === 'mark' && drag.span) { // the range being marked, live, in amber
       const c = cv.wave, g = c.getContext('2d'), w = c.width, h = c.height;
       const X = (t) => (t - t0) / (t1 - t0) * w, x0 = X(drag.span.a), x1 = X(drag.span.b);
@@ -11446,9 +11458,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // ---------- touch (phone, 2026-11) ----------
   // Every canvas pointer handler is registered through listen(): mouse / pen events go straight to it (as before); touch
   // events go through this layer, which decides when to hand the press to the same handler:
-  //   one finger, Edit handles off: waveform — a tap seeks, a drag (or a hold of 0.18 s) scrubs, a double tap returns to
-  //     the automatic view; phrase lane — a tap selects the phrase (or seeks on empty space), a horizontal swipe goes to the
-  //     next / previous phrase; bar strip — a tap chooses the bar; overview — as the mouse (rectangle pan / scrub).
+  //   one finger, Edit handles off (2026-12-04, his "the phone should do what the page does"): waveform — a tap seeks, a
+  //     drag MARKS a sub-loop (on the beats, as the mouse), a drag that starts on the playhead line (±22 px) or a hold of
+  //     0.18 s there scrubs, a double tap returns to the automatic view; phrase lane — a tap selects the phrase (or seeks on
+  //     empty space), a drag across phrases selects that run (it replaced the swipe; ‹ Phrase › step); bar strip — a tap
+  //     loops that bar and plays it, a drag across bars loops those bars; overview — as the mouse (rectangle pan / scrub).
   //     No handle, edge or bar line can be grabbed (pxNear = −1).
   //   one finger, Edit handles on: exactly the mouse's press / drag at once, with 28 px wide hit areas.
   //   two fingers (any lane): pan with their midpoint and pinch-zoom around it (free view); the one-finger action is
@@ -11457,7 +11471,24 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const H = (c) => handlers.get(c) || {};
   const touch = { pts: new Map(), one: null, two: null, tap: null, at: 0 };
   let cancelDrag = () => {};
-  const HOLD_MS = 180, SLOP = 8, SWIPE = 40, DOUBLE_MS = 320;
+  const HOLD_MS = 180, SLOP = 8, DOUBLE_MS = 320, HEAD_TOUCH = 22;
+  let touchMark = false; // the touch press on the waveform marks (true) or scrubs (false: it started on the playhead line)
+  const nearHead = (x) => { const M = model(); return M.hasAudio && M.playhead != null && Math.abs(x - xOf('wave', M.playhead)) <= HEAD_TOUCH; };
+  // A drag across the phrase lane / the bar strip (touch): the phrases / bars from the one under the press to the one under
+  // the finger, drawn while it moves (overlays) and chosen when it lifts.
+  function paintRange(lane, xa, xb) {
+    const M = model(), ta = tOf(lane, xa), tb = tOf(lane, xb);
+    if (lane === 'bars') {
+      if (!M.grid) return null;
+      const i = GH.barAt(M.grid, ta).index, j = GH.barAt(M.grid, tb).index, lo = Math.min(i, j), hi = Math.max(i, j);
+      return { lane, i, j, a: GH.lineAt(M.grid, lo), b: GH.lineAt(M.grid, hi + 1) };
+    }
+    const vis = M.phrases.filter((p) => Math.min(p.b, M.loop.b) - Math.max(p.a, M.loop.a) > 0);
+    if (!vis.length) return null;
+    const near = (t) => { let best = 0, d = Infinity; vis.forEach((p, k) => { const e = t < p.a ? p.a - t : t > p.b ? t - p.b : 0; if (e < d) { d = e; best = k; } }); return best; };
+    const i = near(ta), j = near(tb), lo = Math.min(i, j), hi = Math.max(i, j);
+    return { lane, i: M.phrases.indexOf(vis[i]), j: M.phrases.indexOf(vis[j]), a: vis[lo].a, b: vis[hi].b, ids: [vis[i].id, vis[j].id] };
+  }
   function listen(c, type, fn) {
     if (!handlers.has(c)) handlers.set(c, {});
     handlers.get(c)[type] = fn;
@@ -11510,7 +11541,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       if (touch.pts.size > 2 || touch.two) return;
       const o = touch.one = { id: e.pointerId, c, ev: e, x0: e.clientX, y0: e.clientY, at: performance.now(), live: false, moved: false };
       if (editHandles || c === cv.ov) { goLive(o); return; }
-      if (c === cv.wave && model().hasAudio) o.timer = setTimeout(() => { if (touch.one === o) goLive(o); }, HOLD_MS);
+      // the waveform: a press on the playhead line scrubs (also after a hold); anywhere else a drag marks, a hold does nothing
+      if (c === cv.wave && model().hasAudio) { touchMark = !nearHead(e.clientX); if (!touchMark) o.timer = setTimeout(() => { if (touch.one === o) goLive(o); }, HOLD_MS); }
       return;
     }
     const p = touch.pts.get(e.pointerId);
@@ -11520,10 +11552,15 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       if (touch.two) { moveTwo(); return; }
       const o = touch.one;
       if (!o || o.id !== e.pointerId) return;
+      if (o.paint) { o.paint = paintRange(o.paint.lane, o.x0, e.clientX) || o.paint; drag = { kind: 'paint', p: o.paint }; requestPaint(); return; }
       if (o.live) { if (H(o.c).pointermove) H(o.c).pointermove(e); return; }
       if (Math.hypot(e.clientX - o.x0, e.clientY - o.y0) > SLOP) {
         o.moved = true;
         if (o.c === cv.wave && model().hasAudio) { goLive(o); if (H(o.c).pointermove) H(o.c).pointermove(e); }
+        else if ((o.c === cv.phr || o.c === cv.bars) && Math.abs(e.clientX - o.x0) > Math.abs(e.clientY - o.y0)) {
+          const pr = paintRange(o.c === cv.phr ? 'phr' : 'bars', o.x0, e.clientX);
+          if (pr) { o.paint = pr; drag = { kind: 'paint', p: pr }; requestPaint(); }
+        }
       }
       return;
     }
@@ -11537,13 +11574,17 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (!o || o.id !== e.pointerId) return;
     touch.one = null;
     clearTimeout(o.timer);
+    if (o.paint) { // a drag across phrases / bars ends: they are chosen (cancelled: nothing)
+      const pr = o.paint;
+      if (drag && drag.kind === 'paint') drag = null;
+      requestPaint();
+      if (type !== 'pointercancel') { if (pr.lane === 'phr' && on.phrasePaint) on.phrasePaint(pr.ids[0], pr.ids[1]); else if (pr.lane === 'bars' && on.barMark) on.barMark(pr.j, true, pr.i); }
+      return;
+    }
     if (type === 'pointercancel') { if (o.live && H(o.c).pointercancel) H(o.c).pointercancel(e); pxNear = PX_MOUSE; return; }
     if (o.live) { if (H(o.c).pointerup) H(o.c).pointerup(e); pxNear = PX_MOUSE; return; }
     const dx = e.clientX - o.x0, dy = e.clientY - o.y0;
-    if (o.moved) { // a swipe: on the phrase lane, the next (leftwards) / previous (rightwards) phrase
-      if (o.c === cv.phr && Math.abs(dx) >= SWIPE && Math.abs(dx) > 1.5 * Math.abs(dy) && on.phraseStep) on.phraseStep(dx < 0 ? 1 : -1);
-      return;
-    }
+    if (o.moved) return; // a vertical drag on a lane: nothing (the swipe to the next / previous phrase is now a drag across)
     const now = performance.now(), last = touch.tap;
     const dbl = !!(last && last.c === o.c && now - last.at < DOUBLE_MS && Math.abs(e.clientX - last.x) < 30);
     touch.tap = dbl ? null : { c: o.c, at: now, x: e.clientX };
@@ -11630,7 +11671,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       }
       // 2026-11: with the mouse (or a pen) a plain drag MARKS a sub-loop; scrubbing is grabbing the playhead line. Touch keeps
       // one-finger scrubbing anywhere.
-      if ((e.pointerType === 'mouse' || e.pointerType === 'pen') && !playheadAt(e.clientX) && on.markRange) {
+      if ((e.pointerType === 'touch' ? touchMark : (e.pointerType === 'mouse' || e.pointerType === 'pen') && !playheadAt(e.clientX)) && on.markRange) {
         drag = { kind: 'mark', a: tOf('wave', e.clientX), b: null, x: e.clientX, view: view(), span: null };
         capture(cv.wave, e);
         return;
@@ -11713,7 +11754,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       if (b) { drag = { kind: 'bar', index: b.index, t: null, view: view(), x: e.clientX }; return; }
       drag = { kind: 'barclick', view: view() };
       const M = model();
-      if (M.grid && M.hasAudio && on.barMark && (e.pointerType === 'mouse' || e.pointerType === 'pen')) { on.barMark(GH.barAt(M.grid, tOf('bars', e.clientX)).index, e.shiftKey); }
+      if (M.grid && M.hasAudio && on.barMark) { on.barMark(GH.barAt(M.grid, tOf('bars', e.clientX)).index, e.shiftKey); } // (touch too, 2026-12-04)
       else if (M.grid) { const bb = GH.barAt(M.grid, tOf('bars', e.clientX)); if (on.barSelect) on.barSelect(bb.index); if (M.hasAudio) on.seek(bb.start); }
       else if (M.hasAudio) on.seek(tOf('bars', e.clientX));
       requestPaint();
@@ -14588,14 +14629,15 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
 
   // ---------- Select mode (Phrases tab) ----------
-  // On: a tap on a phrase row or a phrase block in the lane goes through phraseClick as a Shift-click would (a range from the
-  // anchor to the tapped phrase; the first tap with nothing selected selects just that phrase). Cmd-click has no meaning on
+  // On: the first tap on a phrase row or a phrase block in the lane selects just that phrase (whatever was selected before,
+  // 2026-12-04); every later tap makes the run from that phrase to the one tapped, as a Shift-click would. Cmd-click has no meaning on
   // the desktop, so there is nothing else to mirror. Done / switching off leaves the selection active for playback.
   let selecting = false;
   function select(v) {
     v = !!v && on;
     if (v === selecting) return;
     selecting = v;
+    if (SLP.app && SLP.app.state) SLP.app.state.selFresh = false; // a new Select session: its first tap starts a new selection
     $('#app').classList.toggle('selecting', v);
     const b = $('#phSelect');
     b.setAttribute('aria-pressed', String(v));
@@ -15703,7 +15745,16 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     followTab('phrase');
     const ix = selectedIndices();
     // Shift-click extends the selection from the anchor; on a phone the Select mode (Phrases tab) acts as that modifier
-    const extend = (ev && ev.shiftKey) || !!(SLP.phone && SLP.phone.selecting);
+    const sel = !!(SLP.phone && SLP.phone.selecting);
+    // (2026-12-04, his "the list should select any phrases, whatever is selected now") Select mode: its first tap starts a new
+    // selection there, later taps make the run from that phrase to the one tapped; a tap on that first phrase again: it alone
+    if (sel && (!app.selFresh || id === app.anchorId)) {
+      app.selFresh = true;
+      app.anchorId = id; app.focusId = id;
+      selectPhrases(k, k);
+      return;
+    }
+    const extend = (ev && ev.shiftKey) || sel;
     if (extend && ix) {
       let a = L.phrases.findIndex((p) => p.id === app.anchorId);
       if (a < 0) a = ix[0];
@@ -15713,6 +15764,16 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       app.anchorId = id; app.focusId = id;
       selectPhrases(k, k);
     }
+  }
+  // A drag across the phrase lane (touch, 2026-12-04): the run from the phrase under the press to the one under the finger
+  function phrasePaint(idA, idB) {
+    const L = loop(), i = L.phrases.findIndex((p) => p.id === idA), j = L.phrases.findIndex((p) => p.id === idB);
+    if (i < 0 || j < 0) return;
+    if (i === j) { phraseClick(idA, {}); return; }
+    followTab('phrase');
+    app.anchorId = idA; app.focusId = idB;
+    selectPhrases(Math.min(i, j), Math.max(i, j));
+    U.status('Phrases ' + (Math.min(i, j) + 1) + '–' + (Math.max(i, j) + 1) + ' loop now.');
   }
   // A saved sub-loop row / lane bar was clicked: it becomes the sub-loop and plays (like a phrase click).
   function selectSaved(id, opts) {
@@ -16181,14 +16242,16 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // (Shift-click: the contiguous bars from the anchor, the bar last clicked without Shift, else where the marked range
   // starts, to this one). The Grid tab's bar choice (app.barSel) is set as before. A bar wholly outside the render region
   // keeps the old click (choose + seek) and says so; a partly outside one is clamped like any marked range.
-  function barMark(i, shift) {
+  // from (touch, a drag across the strip): the bar it started on, as the anchor of the range
+  function barMark(i, shift, from) {
     const g = song().grid;
     if (!g) return;
     if (!E.hasAudio) { selectBar(i, false); return; }
     const line = (k) => GH.lineAt(g, k);
     const m = S.marked(), near = (x, y) => Math.abs(x - y) < 1e-6;
     let anchor = i;
-    if (shift) {
+    if (from != null) anchor = from;
+    else if (shift) {
       if (app.barAnchor && m && near(m.a, app.barAnchor.a) && near(m.b, app.barAnchor.b)) anchor = app.barAnchor.i;
       else if (m) anchor = GH.barAt(g, m.a + 0.001).index;
     }
@@ -16620,7 +16683,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         if (phase === 'end') { app.gridPreview = null; S.setGrid(GH.moveBar(g, index, t), { label: 'drag bar line' }); app.barSel = index; afterGridChange(); } else app.gridPreview = GH.moveBar(g, index, t);
       },
       barSelect: (index) => selectBar(index, false), // touch tap in the Bars strip: choose the bar (the strip seeks to its start)
-      barMark: (index, shift) => barMark(index, shift), // mouse / pen click in the strip: mark that bar and play it
+      barMark: (index, shift, from) => barMark(index, shift, from), // a click / tap in the strip: mark that bar and play it; touch drag: from → index
+      phrasePaint: (idA, idB) => phrasePaint(idA, idB), // touch: a drag across the phrase lane
       frame: onFrame,
       scrub: onScrub,
       phraseStep: (dir) => stepPhrase(dir), // touch: a swipe on the phrase lane
