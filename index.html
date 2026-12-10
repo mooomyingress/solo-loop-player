@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6q/mu4nuFecp8AFD+9zPgwYrgIBSqXHU3GFEsq53moY=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8RKKXIiEuOKPi4RmHaAknhD3iIjaX+1nX1u3xmCUw3s=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -56,6 +56,7 @@
   --saved-soft: rgba(176, 127, 34, 0.15);  /* saved sub-loops and the marked range (amber = --star) */
   --saved-mid: rgba(176, 127, 34, 0.32);
   --on-saved: #ffffff;
+  --deg-l: 0.56; --deg-c: 0.135; --on-deg: #ffffff;   /* Tonal ear: the 12 degree colours (oklch lightness / chroma per theme) */
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --gutter: 64px;
@@ -93,6 +94,7 @@
     --saved-soft: rgba(216, 168, 74, 0.17);
     --saved-mid: rgba(216, 168, 74, 0.36);
     --on-saved: #241904;
+    --deg-l: 0.76; --deg-c: 0.12; --on-deg: #12141a;
     color-scheme: dark;
   }
 }
@@ -127,6 +129,7 @@
   --saved-soft: rgba(216, 168, 74, 0.17);
   --saved-mid: rgba(216, 168, 74, 0.36);
   --on-saved: #241904;
+  --deg-l: 0.76; --deg-c: 0.12; --on-deg: #12141a;
   color-scheme: dark;
 }
 
@@ -771,6 +774,82 @@ html:not(.is-phone) #peekBtn { display: none; }
   .ear-qh .chip.ear-t { flex: 1 1 auto; }
   .ear-last { padding-left: 58px; }
 }
+/* Tonal ear (TONAL-EAR-SPEC.md phase 1): the drill selector, then one card: Exercise (Colours · Name it) + Start, the question
+   area (a thin countdown ring around the revealed degree, the line "Sing it, then name it"), the answer pad (1–7 below, the five
+   flat / sharp degrees above them like a keyboard's black keys; only the working set active), Replay · Walk home · Next,
+   Hands-free and Settings (Key, Range, Piano, Tempo, Note, Reveal, Support, Reward, Speech). No numbers, no counts. */
+.ton { display: grid; gap: 7px; min-width: 0; align-content: start; }
+.ton-card { border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: grid; gap: 8px; background: var(--field); min-width: 0; }
+.ton-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ton-title { display: none; }
+#tonStart { min-width: 64px; justify-content: center; }
+.ton-stage { display: flex; align-items: center; gap: 14px; min-height: 84px; min-width: 0; }
+.ton-ring-box { position: relative; width: 78px; height: 78px; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.ton-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ton-ring circle { fill: none; stroke-width: 2.5; }
+.ton-ring .trk { stroke: var(--line); }
+.ton-ring .arc { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 289.03; stroke-dashoffset: 289.03; opacity: 0; }
+.ton-stage[data-phase="answer"] .ton-ring .arc { opacity: 0.9; }
+.ton-big { font-size: 30px; font-weight: 700; line-height: 1; color: var(--dc, var(--ink)); font-variant-numeric: tabular-nums; position: relative; }
+.ton-big.long { font-size: 19px; }
+.ton-stage.lit .ton-ring .trk { stroke: var(--dc, var(--line)); stroke-width: 3.5; }
+.ton-stage.bloom .ton-ring-box { animation: tonBloom 1s ease-out; }
+@keyframes tonBloom { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dc) 60%, transparent); transform: scale(1); }
+  25% { transform: scale(1.06); } 100% { box-shadow: 0 0 0 22px color-mix(in srgb, var(--dc) 0%, transparent); transform: scale(1); } }
+.ton-text { display: grid; gap: 4px; min-width: 0; flex: 1 1 0; }
+.ton-line { font-size: 15px; font-weight: 600; color: var(--ink); }
+.ton-stage[data-phase="idle"] .ton-line, .ton-stage[data-phase="paused"] .ton-line { font-weight: 400; color: var(--muted); font-size: 13px; }
+.ton-sub { color: var(--muted); font-size: 12px; min-height: 1.35em; }
+.ton-you { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.ton-you b { display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding: 0 6px; border-radius: 5px; border: 1.5px solid var(--muted); color: var(--ink); font-size: 14px; }
+.ton-you .tt-tile, .ton-trail .tt { --dc: var(--ink); }
+.tt-tile { display: inline-grid; place-items: center; min-width: 32px; height: 26px; padding: 0 6px; border-radius: 6px; font-size: 16px; font-weight: 700;
+  background: color-mix(in srgb, var(--dc) 18%, transparent); border: 1.5px solid var(--dc); color: var(--ink); }
+.ton-you { font-size: 14px; font-weight: 600; color: var(--ink); gap: 5px; }
+.ton-trail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: 17px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ton-trail .tt { color: var(--dc); }
+.ton-trail .tt.cur { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ton-trail .tt-sep { color: var(--faint); font-weight: 400; }
+.ton-k.trail { box-shadow: inset 0 0 0 2px var(--dc); border-color: var(--dc); }
+.ton-note { border-left: 3px solid var(--accent); padding: 3px 0 3px 8px; display: grid; gap: 2px; color: var(--ink); font-size: 12.5px; }
+.ton-map { display: grid; gap: 5px; min-width: 0; }
+.tm-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tm-h { font-weight: 600; color: var(--muted); font-size: 12px; }
+.tm-next { color: var(--muted); font-size: 12px; }
+.tm-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.tm-t { display: grid; gap: 1px; padding: 3px 5px; border-radius: 5px; border: 1px solid var(--line); border-left: 3px solid var(--dc); min-width: 0; }
+.tm-t b { font-size: 14px; line-height: 1.1; }
+.tm-t span { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-t.work { background: color-mix(in srgb, var(--dc) 7%, transparent); }
+.tm-t.felt { background: color-mix(in srgb, var(--dc) 16%, transparent); }
+.tm-t.instant { background: color-mix(in srgb, var(--dc) 28%, transparent); }
+.tm-t.felt span, .tm-t.instant span { color: var(--ink); }
+.tm-t.out { opacity: 0.45; border-left-color: var(--line); }
+.ton-pad { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px 4px; min-width: 0; }
+.ton-k { grid-column: span 2; height: 40px; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 0 2px;
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--dc) 70%, transparent); }
+.ton-k .tk-l { font-size: 16px; font-weight: 650; line-height: 1; white-space: nowrap; }
+.ton-k .tk-k { font: 10px/1 var(--font-mono); color: var(--faint); }
+.ton-k.flat { height: 34px; }
+.ton-k.flat .tk-l { font-size: 14px; }
+.ton-k.out { box-shadow: none; }
+.ton-k:disabled:not(.out) { opacity: 0.8; }
+.ton-k.on { background: var(--dc); border-color: var(--dc); color: var(--on-deg); opacity: 1; box-shadow: none; }
+.ton-k.on .tk-k { color: inherit; opacity: 0.75; }
+.ton-k.bloom { animation: tonBloom 1s ease-out; position: relative; z-index: 1; }
+.ton-k.pick { box-shadow: inset 0 0 0 2px var(--muted); border-color: var(--muted); color: var(--ink); opacity: 1; }
+.ton-acts { display: flex; gap: 5px; min-width: 0; }
+.ton-acts button { flex: 1 1 0; justify-content: center; min-width: 0; }
+.ton-acts kbd { margin-left: 5px; }
+.ton-foot { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#tonSetBtn { gap: 5px; }
+#tonSetBtn .car { width: 8px; height: 8px; fill: currentColor; opacity: 0.7; transition: transform 0.12s; }
+#tonSetBtn[aria-expanded="true"] .car { transform: rotate(180deg); }
+.ton-set { display: grid; gap: 6px; min-width: 0; }
+.ton-voice-note { color: var(--faint); font-size: 12px; }
+#tonFixed { min-width: 0; }
+@media (max-height: 820px) { html:not(.is-phone) .ton-stage { min-height: 70px; } html:not(.is-phone) .ton-ring-box { width: 66px; height: 66px; } html:not(.is-phone) .ton-k { height: 36px; } html:not(.is-phone) .ton-k.flat { height: 30px; } }
+@container (max-width: 500px) { .ton-acts kbd { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* ===================================================================================================================
    Phone layout (2026-11: iPhone, installed from GitHub Pages). Applies below 700 px wide, and on short touch screens
@@ -1039,9 +1118,49 @@ html:not(.is-phone) #peekBtn { display: none; }
   .ef .seg > button { flex: 1 1 0; justify-content: center; padding: 0 6px; font-size: 14px; }
   #earSing, #earUnsure { flex: 1 1 100%; justify-content: center; }
   .ear-drill-row > .lbl:first-child { display: none; }
-  #earOn.running > .ear-drill-row { display: none; } /* while a drill runs the question card's title names it: the answers stay in view */
+  #tabEar.running > .ear-drill-row { display: none; } /* while a drill runs the question card's title names it: the answers stay in view */
+  /* Tonal ear on the phone: the question area, the pad (two rows, 56 / 48 px) and Replay · Walk home · Next fit 390 x 844 */
+  .insp.ear[data-drill="tonal"] { padding-top: 6px; padding-bottom: 10px; }
+  .ton { gap: 8px; }
+  .ton-card { border: 0; padding: 0; background: transparent; gap: 8px; }
+  .ton-head .seg { flex: 1 1 auto; height: 44px; }
+  .ton-head .seg > button { flex: 1 1 0; height: 44px; justify-content: center; font-size: 15px; }
+  #tonStart { min-width: 96px; height: 44px; font-size: 15px; }
+  .ton-stage { min-height: 70px; gap: 14px; padding: 0 4px; }
+  .ton-ring-box { width: 68px; height: 68px; }
+  .ton-big { font-size: 30px; }
+  .ton-big.long { font-size: 18px; }
+  .ton-line { font-size: 17px; }
+  .ton-stage[data-phase="revealed"] .ton-sub { display: none; }
+  .ton-stage[data-phase="idle"] .ton-line, .ton-stage[data-phase="paused"] .ton-line { font-size: 15px; }
+  .ton-sub { font-size: 14px; }
+  .ton-pad { gap: 6px 4px; }
+  .ton-k { height: 52px; border-radius: 10px; }
+  .ton-k.flat { height: 44px; }
+  .ton-k .tk-l { font-size: 20px; }
+  .ton-k.flat .tk-l { font-size: 16px; }
+  .ton-k .tk-k { display: none; }
+  .ton-acts { gap: 4px; }
+  .ton-acts button { height: 44px; font-size: 15px; padding: 0 4px; }
+  .ton-acts kbd { display: none; }
+  .ton-foot button { height: 44px; font-size: 15px; }
+  #tonHands { flex: 1 1 0; justify-content: center; }
+  #tonSetBtn { flex: 1 1 0; justify-content: center; }
+  .ton-foot .spacer { display: none; }
+  .ton-set .seg > button { min-height: 44px; }
+  .ton-set select { height: 44px; font-size: 15px; flex: 1 1 auto; }
+  .ton-voice-note { flex: 1 1 100%; font-size: 13px; }
+  .ton-trail { font-size: 20px; }
+  .ton-you { font-size: 16px; }
+  .tt-tile { min-width: 38px; height: 30px; font-size: 18px; }
+  .ton-note { font-size: 14px; }
+  .tm-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tm-t b { font-size: 16px; }
+  .tm-t span { font-size: 12px; }
+  .tm-h, .tm-next { font-size: 13px; }
   .ear-drill-row .seg { flex: 1 1 100%; }
-  .ear-drill-row .seg > button { font-size: 14px; min-height: 44px; }
+  .ear-drill-row .seg > button { font-size: 14px; min-height: 44px; height: auto; flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.15; text-align: center; padding: 2px 4px; }
+  .ear-drill-row .seg { height: auto; }
   .ear-fix-acts button, #earFixBtn { min-height: 44px; }
   .ear-fix-acts button { flex: 1 1 0; justify-content: center; }
   #earLead, #earQuiet { flex: 1 1 0; justify-content: center; }
@@ -1679,16 +1798,100 @@ html:not(.is-phone) #peekBtn { display: none; }
         </div>
       </div>
       <div class="insp ear" id="tabEar" role="tabpanel" aria-label="Ear drills" hidden>
+        <div class="ef ear-drill-row"><span class="lbl" id="earDrillLbl">Drill</span>
+          <span class="seg" id="earDrill" role="radiogroup" aria-labelledby="earDrillLbl" title="Which ear drill">
+            <button type="button" role="radio" aria-checked="false" data-v="tonal" title="Tonal ear: one note over a drone of the key; sing it, then name its degree in the key (the Use Your Ear method)">Tonal ear</button><button type="button" role="radio" aria-checked="false" data-v="landing" title="Kelly's landing note: a phrase of the recording stops right after its last note; sing it and name its degree over the chord">Kelly's landing note</button><button type="button" role="radio" aria-checked="false" data-v="degree" title="Degree over the chord: a bar of the chord, then a synthesised note; name its degree">Degree over the chord</button>
+          </span>
+        </div>
+        <div class="ton" id="earTonal" hidden>
+          <div class="ton-card">
+            <div class="ton-head">
+              <span class="chip lead ear-t ton-title"><svg class="ic" aria-hidden="true"><use href="#i-ear"/></svg><span>Tonal ear</span></span>
+              <span class="seg" id="tonEx" role="radiogroup" aria-label="Exercise" title="Which exercise">
+                <button type="button" role="radio" aria-checked="false" data-v="colours" title="Colours (warm-up, about a minute): the drone, then degrees in musical order with their names and colours. Sing each one and hold it against the drone">Colours</button><button type="button" role="radio" aria-checked="false" data-v="name" title="Name it: one note over the drone, anywhere in your range. Sing it, then name its degree in the key">Name it</button>
+              </span>
+              <span class="spacer"></span>
+              <button type="button" id="tonStart" class="primary" title="Start (Space or Enter): the drone sets the key, then the notes come in time">Start</button>
+            </div>
+            <div class="ton-stage" id="tonStage" data-phase="idle">
+              <div class="ton-ring-box">
+                <svg class="ton-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="arc" id="tonArc" cx="50" cy="50" r="46"/></svg>
+                <span class="ton-big" id="tonBig"></span>
+              </div>
+              <div class="ton-text">
+                <span class="ton-line" id="tonLine" role="status" aria-live="polite">Sing it, then name it</span>
+                <span class="ton-sub" id="tonSub"></span>
+                <span class="ton-you" id="tonYou" hidden></span>
+                <span class="ton-trail" id="tonTrail" aria-label="The degrees as they sound" hidden></span>
+              </div>
+            </div>
+            <div class="ton-pad" id="tonPad" role="group" aria-label="Answer: the note's degree in the key"></div>
+            <div class="ton-acts">
+              <button type="button" id="tonReplay" title="Hear the note again (R); free, as often as you like">Replay<kbd>R</kbd></button>
+              <button type="button" id="tonWalk" title="Walk home (H): the note, then the scale down to 1. Count the steps. The answer then counts as worked out, not felt">Walk home<kbd>H</kbd></button>
+              <button type="button" id="tonNext" title="Next (Space): the next note now (before an answer: the reveal now)">Next<kbd>Space</kbd></button>
+            </div>
+            <div class="ton-foot">
+              <button type="button" id="tonHands" aria-pressed="false" title="Hands-free (Name it): the app asks and answers by itself. Note, silence to say it, then Walk home and the number spoken. Nothing is recorded">Hands-free</button>
+              <span class="spacer"></span>
+              <button type="button" id="tonSetBtn" class="quiet" aria-expanded="false" aria-controls="tonSet" title="Key, range, tempo, reveal, support, reward, speech">Settings<svg class="car" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5h7L5 7.5z"/></svg></button>
+            </div>
+          </div>
+          <div class="ton-set" id="tonSet" hidden>
+            <div class="ef"><span class="lbl" id="tonKeyLbl">Key</span>
+              <span class="seg" id="tonKey" role="radiogroup" aria-labelledby="tonKeyLbl" title="Which key the drone sets">
+                <button type="button" role="radio" aria-checked="false" data-v="song" title="The song's key: the root of the chart's first chord (Bb without a chart)">Song key</button><button type="button" role="radio" aria-checked="false" data-v="fixed" title="Fixed: the key chosen here">Fixed</button><button type="button" role="radio" aria-checked="false" data-v="each" title="New key each set (ten notes): the feeling of a degree must not depend on one key">New key each set</button>
+              </span>
+              <select id="tonFixed" aria-label="Fixed key" title="The fixed key"></select>
+            </div>
+            <div class="ef"><span class="lbl" id="tonRangeLbl">Range</span>
+              <span class="seg" id="tonRange" role="radiogroup" aria-labelledby="tonRangeLbl" title="Voice range (this device): the notes stay where you can sing them">
+                <button type="button" role="radio" aria-checked="false" data-v="low" title="Low voice range (E2 to D4)">Low</button><button type="button" role="radio" aria-checked="false" data-v="middle" title="Middle voice range (A2 to G4)">Middle</button><button type="button" role="radio" aria-checked="false" data-v="high" title="High voice range (D3 to C5)">High</button>
+              </span>
+              <span class="grp ef-gap"><span class="lbl" id="tonOctLbl">Piano</span>
+              <span class="seg" id="tonOct" role="radiogroup" aria-labelledby="tonOctLbl" title="Where the piano plays the asked note (the drone stays low)">
+                <button type="button" role="radio" aria-checked="false" data-v="0" title="The piano in your voice range">Same</button><button type="button" role="radio" aria-checked="false" data-v="12" title="The piano an octave above your voice range">Octave up</button>
+              </span></span>
+            </div>
+            <div class="ef"><span class="lbl" id="tonTempoLbl">Tempo</span><select id="tonTempo" aria-labelledby="tonTempoLbl" title="The groove's tempo (beats per minute), or Step: no clock, each note waits for you"></select>
+              <span class="grp ef-gap"><span class="lbl" id="tonDurLbl">Note</span><select id="tonDur" aria-labelledby="tonDurLbl" title="How long the asked note sounds"></select></span>
+            </div>
+            <div class="ef"><span class="lbl" id="tonRevLbl">Reveal</span>
+              <span class="seg" id="tonRev" role="radiogroup" aria-labelledby="tonRevLbl" title="What plays after a right answer (a miss always gets Walk home)">
+                <button type="button" role="radio" aria-checked="false" data-v="resolve" title="Resolve: the note, then the shortest musical way to 1">Resolve</button><button type="button" role="radio" aria-checked="false" data-v="walk" title="Walk home: the note, then the scale down to 1">Walk home</button><button type="button" role="radio" aria-checked="false" data-v="both" title="Both: Resolve, then Walk home">Both</button>
+              </span>
+            </div>
+            <div class="ef"><span class="lbl" id="tonSupLbl">Support</span>
+              <span class="seg" id="tonSup" role="radiogroup" aria-labelledby="tonSupLbl" title="The safety net: how much plays after a right answer">
+                <button type="button" role="radio" aria-checked="false" data-v="auto" title="Automatic: less help as the degrees become felt, more again after misses">Auto</button><button type="button" role="radio" aria-checked="false" data-v="full" title="Full: the reveal path after every answer">Full</button><button type="button" role="radio" aria-checked="false" data-v="light" title="Light: the path only after misses">Light</button><button type="button" role="radio" aria-checked="false" data-v="none" title="None: the note and the chord only">None</button>
+              </span>
+            </div>
+            <div class="ef"><span class="lbl" id="tonRewLbl">Reward</span>
+              <span class="seg" id="tonRew" role="radiogroup" aria-labelledby="tonRewLbl" title="How a right answer sounds and looks">
+                <button type="button" role="radio" aria-checked="false" data-v="bright" title="Bright: the tile blooms in its colour and the tonic chord sounds; an instant answer gets a brighter chord">Bright</button><button type="button" role="radio" aria-checked="false" data-v="same" title="Same: the bloom and the same chord for every right answer">Same</button><button type="button" role="radio" aria-checked="false" data-v="off" title="Off: no bloom and no chord, the tile simply lights">Off</button>
+              </span>
+            </div>
+            <div class="ef"><span class="lbl" id="tonVoiceLbl">Speech</span>
+              <span class="seg" id="tonVoice" role="radiogroup" aria-labelledby="tonVoiceLbl" title="Hands-free: the number spoken after Walk home, by a voice on this device only (never a network voice)">
+                <button type="button" role="radio" aria-checked="false" data-v="en" title="An English voice on this device">English</button><button type="button" role="radio" aria-checked="false" data-v="he" title="A Hebrew voice on this device, when one is installed">Hebrew</button><button type="button" role="radio" aria-checked="false" data-v="off" title="No speech: Walk home alone is the answer">Off</button>
+              </span>
+              <span class="ton-voice-note" id="tonVoiceNote"></span>
+            </div>
+            <div class="ef"><span class="lbl" id="tonMapLbl">Map</span>
+              <span class="seg" id="tonMapSeg" role="radiogroup" aria-labelledby="tonMapLbl" title="The degree map: how each degree is going, in words">
+                <button type="button" role="radio" aria-checked="false" data-v="show" title="Show the degree map">Show</button><button type="button" role="radio" aria-checked="false" data-v="hide" title="Hide the degree map">Hide</button>
+              </span>
+            </div>
+          </div>
+          <div class="ton-note" id="tonNote" role="status" aria-live="polite" hidden></div>
+          <div class="ton-map" id="tonMap"><div class="tm-head"><span class="tm-h">Degree map</span><span class="tm-next" id="tonMapNext"></span></div>
+            <div class="tm-tiles" id="tonMapTiles" role="list" aria-label="How each degree is going (words only)"></div></div>
+        </div>
         <div class="ear-off" id="earOff" hidden>
           <p class="hint">Needs a bar grid and a chord chart (Grid tab).</p>
           <div><button type="button" id="earToGrid"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Open the Grid tab</button></div>
         </div>
         <div class="ear-on" id="earOn">
-          <div class="ef ear-drill-row"><span class="lbl" id="earDrillLbl">Drill</span>
-            <span class="seg" id="earDrill" role="radiogroup" aria-labelledby="earDrillLbl" title="Which ear drill">
-              <button type="button" role="radio" aria-checked="false" data-v="landing" title="Kelly's landing note: a phrase of the recording stops right after its last note; sing it and name its degree over the chord">Kelly's landing note</button><button type="button" role="radio" aria-checked="false" data-v="degree" title="Degree over the chord: a bar of the chord, then a synthesised note; name its degree">Degree over the chord</button>
-            </span>
-          </div>
           <div class="ef ear-only-l"><span class="lbl" id="earFromLbl">From</span>
             <span class="seg" id="earFrom" role="radiogroup" aria-labelledby="earFromLbl" title="Which phrases are asked">
               <button type="button" role="radio" aria-checked="false" data-v="loop" title="The phrases of the loop selected now">This loop</button><button type="button" role="radio" aria-checked="false" data-v="form" title="The phrases of every loop inside the form (a note found in two loops counts once)">All loops in the form</button>
@@ -6295,6 +6498,444 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   }
 
   SLP.pitch = { landingNote, estimate, estimatePan, landings, confidence, ANCHOR, WIN, NF };
+})();
+// ---- dsp/tonal.js ----
+/* SLP.tonal — the tonal ear trainer's engine (TONAL-EAR-SPEC.md section 8; interface fixed by .work/tonal-phase1-contract.md):
+ * key degrees, the Walk home and Resolve paths, the drone voicing, register picking, the E1 Colours figures, the adaptive
+ * state (p per degree × context, confusions, working set, support), the seeded question picker and the event plans that
+ * SLP.earAudio plays. Pure: no DOM, no audio, runs under jsc.
+ *
+ *   DEGREES                  ['1','b2','2','b3','3','4','#4','5','b6','6','b7','7'] (index = semitones above the tonic)
+ *   canon(deg)               canonical name | null ('b5' and '#4/b5' → '#4'; ♭ ♯ accepted). Every function takes the aliases.
+ *   LABEL(deg)               display label: '#4/b5' for #4, the name otherwise (null for an unknown degree)
+ *   semis(deg) → 0..11 | null · degOf(semis) → name · KEYS (flat names) · keyPc(name) → 0..11 | null · keyName(pc)
+ *   keyFromChord(sym)        the song key from the chart's first chord root; Bb (10) if none
+ *   rng(seed)                → () => [0, 1)  (mulberry32; every random function takes { rng })
+ *   walkHome(deg) · walkHomeMidis(keyPc, midi)     the scale from the note DOWN to the tonic (the video's thinking strategy)
+ *   resolve(deg) · resolveMidis(keyPc, midi)       the shortest musical way to 1 (Functional Ear Trainer), ≤ 3 notes after
+ *   WALK, RESOLVE            the two tables (RESOLVE steps: [deg, +1 up | −1 down]); easy to change by ear
+ *   droneMidis(keyPc)        [tonic in octave 1 (≥ 33), tonic an octave above, fifth above that]   Bb → 34, 46, 53
+ *   RANGES                   { low:[40,62], middle:[45,67], high:[50,72] }; rangeOf(name | [lo, hi]) → [lo, hi]
+ *   pickMidi(keyPc, deg, range, { rng, last, recent }) → midi inside the range, never === last, far registers preferred
+ *   colours(keyPc, range, { rng, degrees, tempo, seconds }) → [{ degs, midis }]  E1 figures in musical order, ~1 minute
+ *   INITIAL, JOIN_ORDER, CTXS   working set at start, the order degrees join in, the four contexts
+ *   fresh() · workingSet(state, ctx) · update(state, answer) → { state, events } · status(state, ctx, deg) · pick(state, o)
+ *                            state = the contract's shape + recent (the last 20 answers as 'i' instant / 'w' worked out /
+ *                            'x' miss, for the support rule) + supportN (answers since the last support change)
+ *   milestoneText(id)        the words of a milestone id
+ *   plan.question · plan.reveal · plan.ride · plan.colour   event lists for SLP.earAudio (seconds from the plan start)
+ *   chordMidis(keyPc, bright) · colourTiming(tempo)        the reveal's tonic chord and the E1 note/space lengths
+ */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+
+  const mod = (x, m) => ((x % m) + m) % m;
+  const isNum = (x) => typeof x === 'number' && isFinite(x);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  // ---- degrees and keys ----
+  const DEGREES = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7'];
+  function canon(deg) {
+    if (deg == null) return null;
+    let s = String(deg).trim().replace(/♭/g, 'b').replace(/♯/g, '#');
+    if (s === 'b5' || s === '#4/b5' || s === 'b5/#4') s = '#4';
+    return DEGREES.indexOf(s) >= 0 ? s : null;
+  }
+  const LABEL = (deg) => { const c = canon(deg); return c === '#4' ? '#4/b5' : c; };
+  const semis = (deg) => { const c = canon(deg); return c == null ? null : DEGREES.indexOf(c); };
+  const degOf = (st) => (isNum(st) ? DEGREES[mod(Math.round(st), 12)] : null);
+
+  const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function keyPc(name) {
+    if (isNum(name)) return mod(Math.round(name), 12);
+    const m = /^\s*([A-G])([#b♭♯]?)\s*$/.exec(String(name == null ? '' : name));
+    if (!m) return null;
+    return mod(LETTER[m[1]] + (m[2] === '#' || m[2] === '♯' ? 1 : m[2] ? -1 : 0), 12);
+  }
+  const keyName = (pc) => (isNum(pc) ? KEYS[mod(Math.round(pc), 12)] : null);
+  function keyFromChord(sym) {
+    const m = /^\s*([A-G])([#b♭♯]?)/.exec(String(sym == null ? '' : sym));
+    return m ? keyPc(m[1] + m[2]) : 10;
+  }
+
+  // mulberry32 (same generator as SLP.theory.rng): the same seed gives the same questions
+  function rng(seed) {
+    let a = (seed >>> 0) || 0x9e3779b9;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---- Walk home and Resolve (one table each) ----
+  // Walk home: from the note down to the tonic on the major scale; a chromatic start steps to the nearest scale tone below.
+  const WALK = {
+    '1': ['1'], 'b2': ['b2', '1'], '2': ['2', '1'], 'b3': ['b3', '2', '1'], '3': ['3', '2', '1'], '4': ['4', '3', '2', '1'],
+    '#4': ['#4', '4', '3', '2', '1'], '5': ['5', '4', '3', '2', '1'], 'b6': ['b6', '5', '4', '3', '2', '1'],
+    '6': ['6', '5', '4', '3', '2', '1'], 'b7': ['b7', '6', '5', '4', '3', '2', '1'], '7': ['7', '6', '5', '4', '3', '2', '1'],
+  };
+  // Resolve: the steps after the tone, each [degree, direction]; the next note is the nearest pitch of that degree that way.
+  const RESOLVE = {
+    '1': [], 'b2': [['1', -1]], '2': [['1', -1]], 'b3': [['2', -1], ['1', -1]], '3': [['2', -1], ['1', -1]],
+    '4': [['3', -1], ['2', -1], ['1', -1]], '#4': [['5', 1], ['1', 1]], '5': [['6', 1], ['7', 1], ['1', 1]],
+    'b6': [['5', -1], ['1', 1]], '6': [['7', 1], ['1', 1]], 'b7': [['7', 1], ['1', 1]], '7': [['1', 1]],
+  };
+  const walkHome = (deg) => { const c = canon(deg); return c ? WALK[c].slice() : []; };
+  const resolve = (deg) => { const c = canon(deg); return c ? [c].concat(RESOLVE[c].map((s) => s[0])) : []; };
+  // the nearest midi strictly above (dir > 0) or below (dir < 0) prev with pitch class pc
+  const nearest = (prev, pc, dir) => (dir > 0 ? prev + (mod(pc - prev, 12) || 12) : prev - (mod(prev - pc, 12) || 12));
+  function walkHomeMidis(key, midi) {
+    if (!isNum(midi)) return [];
+    const d = degOf(midi - key), s0 = DEGREES.indexOf(d);
+    return WALK[d].map((x) => midi - s0 + DEGREES.indexOf(x));
+  }
+  function resolveMidis(key, midi) {
+    if (!isNum(midi)) return [];
+    const out = [midi];
+    let m = midi;
+    for (const [d, dir] of RESOLVE[degOf(midi - key)]) { m = nearest(m, mod(key + DEGREES.indexOf(d), 12), dir); out.push(m); }
+    return out;
+  }
+
+  // ---- drone and register ----
+  function droneMidis(key) {
+    let t = 24 + mod(Math.round(key || 0), 12);
+    if (t < 33) t += 12;
+    return [t, t + 12, t + 19];
+  }
+  const RANGES = { low: [40, 62], middle: [45, 67], high: [50, 72] };
+  function rangeOf(r) {
+    if (Array.isArray(r) && isNum(r[0]) && isNum(r[1])) return [Math.min(r[0], r[1]), Math.max(r[0], r[1])];
+    return (RANGES[r] || RANGES.middle).slice();
+  }
+  function weighted(R, items, weights) {
+    let sum = 0;
+    for (const w of weights) sum += w;
+    let x = R() * sum;
+    for (let i = 0; i < items.length; i++) { x -= weights[i]; if (x < 0) return items[i]; }
+    return items[items.length - 1];
+  }
+
+  // pickMidi: the pitches of the degree inside the range, never the last midi. Weights: the outer parts of the range a little
+  // more, far from the last note and on the other half of the range from it (the video jumps over 1.5 octaves, so pitch
+  // height gives nothing away), away from recent pitches. With recent (the last questions' midis, newest last): when the
+  // last 7 span less than an octave, only a pitch that widens them to an octave is taken (or the widest one), so every
+  // 10 questions cover an octave (checked over 70 000 windows). Without recent ~99.8 % of them do. If the only pitch in range is the last one (a degree asked twice in a row whose pitch class
+  // fits once), the pitch an octave away nearest the range is returned: the one place this leaves the range.
+  function pickMidi(key, deg, range, o) {
+    const opt = o || {}, R = opt.rng || Math.random, last = isNum(opt.last) ? opt.last : null;
+    const recent = (opt.recent || []).filter(isNum);
+    const [lo, hi] = rangeOf(range), st = semis(deg), mid = (lo + hi) / 2;
+    const pc = mod((key || 0) + (st == null ? 0 : st), 12);
+    const all = [];
+    for (let m = lo; m <= hi; m++) if (mod(m, 12) === pc) all.push(m);
+    let cands = all.filter((m) => m !== last);
+    if (!cands.length) {
+      if (last == null) return lo + mod(pc - lo, 12);
+      const out = (m) => (m < lo ? lo - m : m > hi ? m - hi : 0);
+      return out(last - 12) <= out(last + 12) ? last - 12 : last + 12;
+    }
+    const win = recent.slice(-7);
+    if (win.length >= 4 && Math.max(...win) - Math.min(...win) < 12) {
+      const span = (m) => Math.max(m, ...win) - Math.min(m, ...win), best = Math.max(...cands.map(span));
+      cands = cands.filter((m) => span(m) >= Math.min(12, best));   // an octave, or as wide as this degree allows
+    }
+    const w = cands.map((m) => {
+      let x = 1 + 3 * Math.abs(m - mid) / Math.max(1, hi - lo);
+      if (last != null) {
+        x += Math.abs(m - last) / 6;
+        if ((m - mid) * (last - mid) < 0) x *= 2;
+      }
+      if (recent.length) x *= 0.4 + 0.6 * Math.min(1, Math.min(...recent.map((r) => Math.abs(r - m))) / 7);
+      return x;
+    });
+    return weighted(R, cands, w);
+  }
+
+  // ---- E1 Colours ----
+  // Figures in musical order (the contract's list first, then more of the same kind); [degree, direction from the previous
+  // note]. The first note's direction is 0. A figure is used only when all its degrees are in the working set.
+  const FIGURES = [
+    [['1', 0], ['3', 1], ['5', 1], ['3', -1], ['1', -1]],
+    [['1', 0], ['7', -1], ['1', 1]],
+    [['1', 0], ['b3', 1], ['1', -1]],
+    [['1', 0], ['b7', -1], ['1', 1]],
+    [['5', 0], ['4', -1], ['3', -1], ['2', -1], ['1', -1]],
+    [['1', 0], ['2', 1], ['3', 1], ['2', -1], ['1', -1]],
+    [['1', 0], ['6', 1], ['5', -1]],
+    [['1', 0], ['4', 1], ['3', -1]],
+    [['5', 0], ['b7', 1], ['1', 1]],
+    [['1', 0], ['5', 1], ['1', 1]],
+    [['1', 0], ['2', 1], ['b3', 1], ['2', -1], ['1', -1]],
+    [['5', 0], ['6', 1], ['5', -1]],
+    [['5', 0], ['#4', -1], ['5', 1]],
+    [['5', 0], ['b6', 1], ['5', -1]],
+    [['1', 0], ['b2', 1], ['1', -1]],
+  ];
+  const INITIAL = ['1', '2', 'b3', '3', '4', '5', '6', 'b7', '7'];
+  const JOIN_ORDER = ['#4', 'b6', 'b2'];
+  const CTXS = ['drone', 'nodrone', 'melody', 'song'];
+
+  // E1 timing: each note ~1.5 s played, then ~2 s of held space to sing it, rounded to whole beats at the tempo
+  function colourTiming(tempo) {
+    if (!(isNum(tempo) && tempo > 0)) return { play: 1.5, space: 2, per: 3.5 };
+    const beat = 60 / tempo, play = beat * Math.max(1, Math.round(1.5 / beat)), space = beat * Math.max(1, Math.round(2 / beat));
+    return { play, space, per: play + space };
+  }
+  function placeFigure(key, fig, start) {
+    const out = [start];
+    let m = start;
+    for (let i = 1; i < fig.length; i++) { m = nearest(m, mod(key + DEGREES.indexOf(fig[i][0]), 12), fig[i][1]); out.push(m); }
+    return out;
+  }
+  function colours(key, range, o) {
+    const opt = o || {}, R = opt.rng || Math.random, k = mod(Math.round(key || 0), 12);
+    const set = (opt.degrees || opt.set || INITIAL).map(canon).filter(Boolean);
+    const tempo = opt.tempo == null ? 80 : opt.tempo, seconds = isNum(opt.seconds) ? opt.seconds : 60;
+    const per = colourTiming(tempo).per, [lo, hi] = rangeOf(range);
+    const allowed = FIGURES.filter((f) => f.every((n) => set.indexOf(n[0]) >= 0));
+    if (!allowed.length) return [];
+    // the opening figure stays first (it sets the key); the rest rotate from a random point, keeping their order
+    const rest = allowed.slice(1), r0 = rest.length ? Math.floor(R() * rest.length) : 0;
+    const order = [allowed[0]].concat(rest.slice(r0), rest.slice(0, r0));
+    const out = [];
+    let total = 0, prevStart = null;
+    for (const fig of order) {
+      const d = fig.length * per;
+      if (out.length && total + d > seconds * 1.15) continue;
+      const pc = mod(k + DEGREES.indexOf(fig[0][0]), 12), opts = [];
+      for (let m = lo; m <= hi; m++) if (mod(m, 12) === pc) opts.push(placeFigure(k, fig, m));
+      const over = (ms) => ms.reduce((a, m) => a + (m < lo ? lo - m : m > hi ? m - hi : 0), 0);
+      const fits = opts.filter((ms) => over(ms) === 0);
+      if (!fits.length) continue;   // a figure that does not fit the voice range in this key is left out
+      const midis = weighted(R, fits, fits.map((ms) => 1 + (prevStart == null ? 0 : Math.abs(ms[0] - prevStart) / 6)));
+      out.push({ degs: fig.map((n) => n[0]), midis });
+      prevStart = midis[0];
+      total += d;
+      if (total >= seconds * 0.85) break;
+    }
+    return out;
+  }
+
+  // ---- adaptive state ----
+  function fresh() {
+    const per = () => ({ drone: {}, nodrone: {}, melody: {}, song: {} });
+    return { v: 1, degrees: per(), confusions: {}, milestones: [], support: 'full',
+      joined: { drone: [], nodrone: [], melody: [], song: [] }, recent: [], supportN: 0 };
+  }
+  // a copy with every field present (an old or partial state from storage is completed, nothing is dropped)
+  function normal(state) {
+    const s = state && typeof state === 'object' ? clone(state) : fresh();
+    const f = fresh();
+    for (const k of Object.keys(f)) if (s[k] == null || typeof s[k] !== typeof f[k]) s[k] = f[k];
+    for (const c of CTXS) {
+      if (!s.degrees[c] || typeof s.degrees[c] !== 'object') s.degrees[c] = {};
+      if (!Array.isArray(s.joined[c])) s.joined[c] = [];
+    }
+    if (!Array.isArray(s.milestones)) s.milestones = [];
+    if (!Array.isArray(s.recent)) s.recent = [];
+    if (['full', 'light', 'none'].indexOf(s.support) < 0) s.support = 'full';
+    return s;
+  }
+  function workingSet(state, ctx) {
+    const s = state || {}, j = (s.joined && s.joined[ctx || 'drone']) || [];
+    const set = new Set(INITIAL);
+    for (const d of j) { const c = canon(d); if (c) set.add(c); }
+    return DEGREES.filter((d) => set.has(d));
+  }
+  const recOf = (s, ctx, deg) => (s.degrees && s.degrees[ctx] && s.degrees[ctx][deg]) || null;
+  const pOf = (s, ctx, deg) => { const r = recOf(s, ctx, deg); return r && isNum(r.p) ? r.p : 0.5; };
+  const meanP = (s, ctx, set) => set.reduce((a, d) => a + pOf(s, ctx, d), 0) / (set.length || 1);
+
+  const SUPPORT = ['full', 'light', 'none'];
+  const MILESTONES = { 'support:light': 'Cadence once per set', 'support:none': 'On your own' };
+  function milestoneText(id) {
+    if (MILESTONES[id]) return MILESTONES[id];
+    const m = /^join:([^:]+):(.+)$/.exec(String(id || ''));
+    return m && canon(m[2]) ? LABEL(m[2]) + ' joins' + (m[1] === 'drone' ? '' : ' (' + m[1] + ')') : null;
+  }
+
+  // update(state, { ctx, deg, answer, ms, walked }) → { state (new object), events }
+  //   ms is measured from the END of the question note (he sings first). right, ms < INSTANT_MS (3000), no Walk home → x = 1 (instant) · right but walked or slow → 0.5 (worked out) · wrong or no answer → 0
+  //   p ← p + a (x − p), a = max(0.25, 1 / (n + 1)) with n the answers before this one; start p 0.5.
+  //   inst (the same average of "was instant") gives the speed class. Support steps count only the answers since the last
+  //   support change (state.supportN), so one strong run moves it one step, not two.
+  const INSTANT_MS = 3000;   // conductor 2026-12-10: from the note's end, so singing it first can still be instant
+  function update(state, o) {
+    const s = normal(state), opt = o || {}, events = [];
+    const ctx = opt.ctx || 'drone', deg = canon(opt.deg);
+    if (!s.degrees[ctx]) s.degrees[ctx] = {};
+    if (!s.joined[ctx]) s.joined[ctx] = [];
+    if (!deg) return { state: s, events };
+    const ans = opt.answer == null ? null : canon(opt.answer);
+    const right = ans != null && ans === deg;
+    const instant = right && isNum(opt.ms) && opt.ms < INSTANT_MS && !opt.walked;
+    const x = right ? (instant ? 1 : 0.5) : 0;
+    const old = s.degrees[ctx][deg] || {};
+    const n = isNum(old.n) ? old.n : 0, p = isNum(old.p) ? old.p : 0.5, inst = isNum(old.inst) ? old.inst : 0;
+    const a = Math.max(0.25, 1 / (n + 1));
+    const np = p + a * (x - p), ni = inst + a * ((instant ? 1 : 0) - inst);
+    s.degrees[ctx][deg] = { p: np, n: n + 1, inst: ni, speed: ni >= 0.6 ? 'instant' : 'worked out' };
+    if (ans != null && !right) { const k = deg + '>' + ans; s.confusions[k] = (s.confusions[k] || 0) + 1; }
+    s.recent.push(instant ? 'i' : right ? 'w' : 'x');
+    if (s.recent.length > 20) s.recent = s.recent.slice(-20);
+    s.supportN = (isNum(s.supportN) ? s.supportN : 0) + 1;
+
+    const milestone = (id) => {
+      if (s.milestones.indexOf(id) >= 0) return;
+      s.milestones.push(id);
+      events.push({ type: 'milestone', id, text: milestoneText(id) });
+    };
+    // support: full → light → none, and back up
+    const set = workingSet(s, ctx), since = s.recent.slice(s.recent.length - Math.min(s.recent.length, s.supportN));
+    const lvl = SUPPORT.indexOf(s.support);
+    const instants = since.slice(-20).filter((c) => c === 'i').length, misses = since.slice(-5).filter((c) => c === 'x').length;
+    if (lvl < 2 && meanP(s, ctx, set) >= 0.85 && instants >= 12) {
+      s.support = SUPPORT[lvl + 1]; s.supportN = 0;
+      events.push({ type: 'support', level: s.support });
+      milestone('support:' + s.support);
+    } else if (lvl > 0 && misses >= 3) {
+      s.support = SUPPORT[lvl - 1]; s.supportN = 0;
+      events.push({ type: 'support', level: s.support });
+    }
+    // join: the next of #4, b6, b2 when every degree of the set has n ≥ 4 and the set's mean p ≥ 0.8 (this context)
+    const next = JOIN_ORDER.find((d) => set.indexOf(d) < 0);
+    if (next && set.every((d) => { const r = recOf(s, ctx, d); return r && r.n >= 4; }) && meanP(s, ctx, set) >= 0.8) {
+      s.joined[ctx].push(next);
+      events.push({ type: 'join', deg: next });
+      milestone('join:' + ctx + ':' + next);
+    }
+    return { state: s, events };
+  }
+
+  // status(state, ctx, deg): n < 4 'new' · p ≥ 0.85 and mostly instant 'instant' · p ≥ 0.8 'felt' · else 'working it out'
+  function status(state, ctx, deg) {
+    const r = recOf(state || {}, ctx || 'drone', canon(deg));
+    if (!r || !(r.n >= 4)) return 'new';
+    if (r.p >= 0.85 && r.inst >= 0.6) return 'instant';
+    if (r.p >= 0.8) return 'felt';
+    return 'working it out';
+  }
+
+  // weight of a degree in the weak draw: (1 − p) + confusion weight (asked and missed 0.15 each, picked wrongly 0.05 each,
+  // capped at 0.6), never below 0.02
+  function weightOf(s, ctx, deg) {
+    let cw = 0;
+    for (const k of Object.keys(s.confusions || {})) {
+      const [asked, got] = k.split('>');
+      if (asked === deg) cw += 0.15 * s.confusions[k];
+      if (got === deg) cw += 0.05 * s.confusions[k];
+    }
+    return Math.max(0.02, (1 - pOf(s, ctx, deg)) + Math.min(0.6, cw));
+  }
+  // pick(state, { ctx, rng, last: { deg, midi }, keyPc, range, recent }) → { deg, midi, why: 'weak' | 'flow' }
+  //   recent (added option): the last questions' midis, newest last, passed to pickMidi so every 10 cover an octave
+  function pick(state, o) {
+    const opt = o || {}, s = state || {}, R = opt.rng || Math.random, ctx = opt.ctx || 'drone', last = opt.last || null;
+    const set = workingSet(s, ctx), lastDeg = last ? canon(last.deg) : null;
+    const cands = set.length >= 3 && lastDeg ? set.filter((d) => d !== lastDeg) : set;
+    const weak = R() < 0.7;
+    const deg = weak ? weighted(R, cands, cands.map((d) => weightOf(s, ctx, d))) : cands[Math.min(cands.length - 1, Math.floor(R() * cands.length))];
+    const key = isNum(opt.keyPc) ? opt.keyPc : 10;
+    const midi = pickMidi(key, deg, opt.range, { rng: R, last: last ? last.midi : null, recent: opt.recent });
+    return { deg, midi, why: weak ? 'weak' : 'flow' };
+  }
+
+  // ---- event plans for SLP.earAudio ----
+  const beatOf = (tempo) => 60 / (isNum(tempo) && tempo > 0 ? tempo : 80);
+  // the tonic chord of the reveal: root between G2 and F#3; plain 1 5 1 3, bright 1 5 9 3 6 1 (wider, more notes)
+  function chordMidis(key, bright) {
+    const r = 43 + mod(Math.round(key || 0) - 43, 12);
+    return bright ? [r, r + 7, r + 14, r + 16, r + 21, r + 24] : [r, r + 7, r + 12, r + 16];
+  }
+  const question = (o) => { const opt = o || {}; return [{ t: 0, kind: 'tone', midi: opt.midi, dur: isNum(opt.dur) ? opt.dur : 0.8, timbre: 'piano' }]; };
+
+  // reveal({ keyPc, midi, deg, pick, right, instant, tempo, mode, pickMidi, swing, support }) → { events, dur, order }
+  //   right: the note, then the path(s) in swung eighths, then the tonic chord (bright when instant)
+  //     mode 'resolve' → Resolve · 'walk' → Walk home · 'both' → Resolve, then the note again and Walk home
+  //     support 'light' | 'none' (added option): no path after a right answer (the spec's "Resolve only after misses")
+  //   wrong: his pick, then the real note, then Walk home in quarters, then the plain chord ('both' adds the Resolve after it)
+  //   no answer (pick null): the real note, Walk home in quarters, the plain chord
+  //   A path that adds no note (Resolve of 1, Walk home of 1) is left out of events and order.
+  function reveal(o) {
+    const opt = o || {}, key = isNum(opt.keyPc) ? mod(Math.round(opt.keyPc), 12) : 10, midi = opt.midi;
+    const deg = canon(opt.deg) || degOf(midi - key), beat = beatOf(opt.tempo);
+    const swing = isNum(opt.swing) ? opt.swing : 0.62, mode = opt.mode || 'resolve';
+    const pk = opt.pick == null ? null : canon(opt.pick);
+    const right = opt.right == null ? pk != null && pk === deg : !!opt.right;
+    const events = [], order = [];
+    const tone = (t, m, dur) => events.push({ t, kind: 'tone', midi: m, dur, timbre: 'piano' });
+    let t = 0;
+    if (!right && pk != null) {
+      const pm = isNum(opt.pickMidi) ? opt.pickMidi : (() => {
+        const pc = mod(key + DEGREES.indexOf(pk), 12), up = nearest(midi - 1, pc, 1), down = nearest(midi + 1, pc, -1);
+        return up - midi <= midi - down ? up : down;
+      })();
+      order.push({ what: 'pick', t: 0 });
+      tone(0, pm, beat * 0.9);
+      t = 2 * beat;
+    }
+    order.push({ what: 'note', t });
+    tone(t, midi, beat * 0.95);
+    let paths;
+    if (right) paths = (opt.support === 'light' || opt.support === 'none') ? [] : mode === 'walk' ? ['walk'] : mode === 'both' ? ['resolve', 'walk'] : ['resolve'];
+    else paths = mode === 'both' ? ['walk', 'resolve'] : ['walk'];
+    let lastT = t, first = true;
+    for (const path of paths) {
+      let ms = path === 'resolve' ? resolveMidis(key, midi) : walkHomeMidis(key, midi);
+      if (first) ms = ms.slice(1);   // its first note is the note just played
+      if (!ms.length) continue;
+      const eighths = path === 'resolve' || right;
+      const t0 = (Math.floor(lastT / beat + 1e-9) + 1) * beat;
+      ms.forEach((m, k) => {
+        const tk = eighths ? t0 + beat * (Math.floor(k / 2) + (k % 2 ? swing : 0)) : t0 + k * beat;
+        const d = k === ms.length - 1 ? beat * 0.95 : eighths ? beat * (k % 2 ? 1 - swing : swing) * 0.95 : beat * 0.95;
+        tone(tk, m, d);
+        lastT = tk;
+      });
+      order.push({ what: path, t: t0 });
+      first = false;
+    }
+    const chordT = (Math.floor(lastT / beat + 1e-9) + 1) * beat, bright = right && !!opt.instant;
+    const cd = Math.max(1.2, 2 * beat);
+    events.push({ t: chordT, kind: 'shell', midis: chordMidis(key, bright), dur: cd, vel: bright ? 1.15 : 1 });
+    order.push({ what: 'chord', t: chordT });
+    let dur = chordT + cd;
+    for (const e of events) dur = Math.max(dur, e.t + (e.dur || 0));
+    return { events, dur, order };
+  }
+
+  // ride({ tempo, beats, swing, vel }): spang-a-lang in 4: every beat, the swung skip note after 2 and 4, accents on 2 and 4
+  function ride(o) {
+    const opt = o || {}, beat = beatOf(opt.tempo), swing = isNum(opt.swing) ? opt.swing : 0.62;
+    const vel = isNum(opt.vel) ? opt.vel : 0.25, beats = isNum(opt.beats) ? Math.max(0, Math.floor(opt.beats)) : 4;
+    const out = [];
+    for (let b = 0; b < beats; b++) {
+      out.push({ t: b * beat, kind: 'ride', vel, accent: b % 2 === 1 });
+      if (b % 2 === 1 && b + swing < beats) out.push({ t: (b + swing) * beat, kind: 'ride', vel: vel * 0.7, accent: false });
+    }
+    return out;
+  }
+
+  // colour({ midis, tempo }) → { events, dur }: one E1 figure, each note played then held space to sing it
+  function colour(o) {
+    const opt = o || {}, tm = colourTiming(opt.tempo == null ? 80 : opt.tempo), ms = (opt.midis || []).filter(isNum);
+    return { events: ms.map((m, i) => ({ t: i * tm.per, kind: 'tone', midi: m, dur: tm.play, timbre: 'piano' })), dur: ms.length * tm.per };
+  }
+
+  SLP.tonal = {
+    INSTANT_MS,
+    DEGREES: DEGREES.slice(), canon, LABEL, semis, degOf, KEYS: KEYS.slice(), keyPc, keyName, keyFromChord, rng,
+    WALK, RESOLVE, walkHome, walkHomeMidis, resolve, resolveMidis, droneMidis, RANGES, rangeOf, pickMidi,
+    colours, colourTiming, FIGURES, INITIAL: INITIAL.slice(), JOIN_ORDER: JOIN_ORDER.slice(), CTXS: CTXS.slice(),
+    fresh, workingSet, update, status, pick, milestoneText, chordMidis,
+    plan: { question, reveal, ride, colour },
+  };
 })();
 // ---- app/anytune.js ----
 /* SLP.anytune — Anytune Pro+ `.atcfg` import/export (lifted from v1, behaviour-identical).
@@ -12233,7 +12874,10 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     ['A  B', 'loop start / end at playhead'], ['Shift+A  B', 'phrase start / end at playhead'],
     ['N', 'snap on / off (beats or bars: Grid tab)'], ['Alt (drag)', 'bypass snap'],
     ['Shift+click', 'extend phrase run'], ['Enter', 'select the focused loop / phrase row'], ['?', 'this list'],
-    ['#', 'Ear tab, while a drill runs (instead of the keys above)'],
+    ['#', 'Tonal ear (Ear tab), while it runs'],
+    ['Space  Enter', 'start · next (in the two bars: reveal now)'], ['1 – 7', 'answer the degree'],
+    ['Shift+2 3 5 6 7', 'answer b2 b3 #4/b5 b6 b7'], ['Alt+4', 'answer #4/b5'], ['R  H', 'replay · Walk home'], ['Esc', 'end'],
+    ['#', 'Other ear drills, while one runs (instead of the keys above)'],
     ['Enter', 'start the drill / next question'], ['Esc', 'end the drill'],
     ['1 – 7', 'answer 1 9 3 11 5 13 7 (2 = 9, 4 = 11, 6 = 13 / 6)'], ['Shift+2 3 5 6 7', 'answer b9 #9/b3 #11/b5 b13 b7'],
     ['Alt+4', 'answer #11'], ['R', 'repeat the question'],
@@ -13277,8 +13921,24 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *           compensated). One per plan; recPos tells where in the song it is right now; rec = { at, offset, dur (real s), rate, end
  *           (song s of the stop) } of the last plan.
  *   get recPos                                → the song time the 'rec' event is playing now, or null (not started / ended)
+ *   play(events, { out, cents, at })          at (Tonal ear, 2026-12): the AudioContext time the plan starts at (a bar line of the
+ *                                             bed's clock) instead of "now + 60 ms"; never earlier than now + 20 ms
+ *   'pad'   the Tonal ear's drone: { midis, dur, fadeIn, vel } organ-like and soft (4 partials, the fundamental doubled a hair
+ *           sharp for a slow beat, through a 2.2 kHz low-pass), linear fade in over fadeIn (default 2 s), 0.4 s release
+ *   'ride'  a very quiet swung ride-cymbal hit: { vel, accent } high-passed noise (5.5 kHz) + four inharmonic partials
+ *           (3.1–7.4 kHz), ~0.7 s decay (1.1 s accented); not a pitched note (not in notes)
+ * BED (Tonal ear): a drone + ride layer of its own bus that keeps sounding across question plays: play() / stop() never touch it.
+ *   bed.start({ out, midis, fadeIn, vel, tempo, bpb, ride, at }) → { t0, beat }   the drone held (no stop) from t0 (default now +
+ *             60 ms; replaces a running bed with a 0.6 s cross-fade); tempo (bpm) gives the clock: beat 0 = t0, bar = bpb beats;
+ *             ride = one bar of 'ride' events ({ t, vel, accent }, t in seconds from the bar line), looped bar after bar from
+ *             t0, scheduled up to 12 s ahead (topped up every 400 ms; no timers needed for the drone itself); ride null = drone only
+ *   bed.stop(fade = 1.2)   fades the bed out and frees it   · bed.setRide(pattern | null) from the next bar line
+ *   bed.on · bed.t0 · bed.beat (null without a tempo) · bed.bar · bed.midis · bed.now (ctx time)
+ *   bed.nextBar(ahead) / bed.nextBeat(ahead) → the context time of the first bar line / beat ≥ now + ahead (no tempo: now + ahead)
+ *   bed.rideHits → test hook: the ride hits scheduled so far (count)
+ * Tonal ear sounds are always in A = 440 (no cents).
  * Levels (linear peak of one note before the bus): tone 0.30, bass 0.26, shell 0.10 per note, drone 0.05 per note, tick 0.4 ×
- * the click volume; the drill bus is 0.8. These are guesses made without listening: they need the owner's ears.
+ * the click volume, pad 0.045 per note, ride 0.05 (0.065 accented) × vel; the drill bus is 0.8. These are guesses made without listening: they need the owner's ears.
  */
 (() => {
   'use strict';
@@ -13344,6 +14004,65 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     nodes.push(o);
   }
 
+  // The Tonal ear's drone: soft organ, slow fade in, held (dur null) or for dur seconds. Returns the voice gain.
+  const PAD = [1, 0.42, 0.2, 0.09];
+  function pad(bus, midis, t0, dur, fadeIn, vel, nodes) {
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.5;
+    const v = ctx.createGain(), fi = Math.max(0.02, fadeIn == null ? 2 : fadeIn), sum = PAD.reduce((a, b) => a + b, 0);
+    v.gain.setValueAtTime(0, t0);
+    v.gain.linearRampToValueAtTime(1, t0 + fi);
+    const tStop = dur ? t0 + Math.max(dur, fi) + 0.45 : null;
+    if (dur) { v.gain.setValueAtTime(1, t0 + Math.max(dur, fi)); v.gain.linearRampToValueAtTime(0, t0 + Math.max(dur, fi) + 0.4); }
+    lp.connect(v); v.connect(bus);
+    for (const m of midis) {
+      const f0 = hz(m), amp = 0.045 * vel / sum;
+      PAD.forEach((a, i) => {
+        const pts = i === 0 ? [[1, 0.6], [1.0012, 0.4]] : [[1, 1]];
+        for (const [d, share] of pts) {
+          const f = f0 * (i + 1) * d;
+          if (f > Math.min(9000, ctx.sampleRate * 0.45)) continue;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = f;
+          g.gain.value = amp * a * share;
+          o.connect(g); g.connect(lp);
+          o.start(t0);
+          if (tStop) o.stop(tStop);
+          nodes.push(o);
+        }
+      });
+    }
+    return v;
+  }
+  // a quiet ride-cymbal hit: high-passed noise + a few inharmonic partials, ~0.7 s decay
+  const noiseFor = new WeakMap();
+  function noise() {
+    let b = noiseFor.get(ctx);
+    if (!b) {
+      const n = Math.round(ctx.sampleRate * 1.2);
+      b = ctx.createBuffer(1, n, ctx.sampleRate);
+      const d = b.getChannelData(0);
+      let x = 12345;
+      for (let i = 0; i < n; i++) { x = (x * 1103515245 + 12345) & 0x7fffffff; d[i] = x / 0x3fffffff - 1; }
+      noiseFor.set(ctx, b);
+    }
+    return b;
+  }
+  const RIDE = [[3127, 0.3], [4561, 0.24], [5933, 0.16], [7412, 0.1]];
+  function ride(bus, t0, vel, accent, nodes) {
+    const lvl = (accent ? 0.065 : 0.05) * vel, dec = accent ? 1.1 : 0.7;
+    const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noise();
+    hp.type = 'highpass'; hp.frequency.value = 5500; hp.Q.value = 0.7;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(lvl * 0.55, t0 + 0.002);
+    g.gain.exponentialRampToValueAtTime(Math.max(1e-5, lvl * 0.004), t0 + dec);
+    src.connect(hp); hp.connect(g); g.connect(bus);
+    src.start(t0, Math.random() * 0.2); src.stop(t0 + dec + 0.05);
+    nodes.push(src);
+    for (const [f, a] of RIDE) partial(bus, f * (1 + (Math.random() - 0.5) * 0.004), lvl * a, t0, 0.002, dec * 0.9, t0 + dec + 0.05, nodes);
+  }
+
   // A stretch of the recording (nothing rendered here): the decoded buffer at rate 1, or a smooth render already made by the
   // engine (rate < 1: buffer second x holds song second base + x · rate). offset / dur are SONG seconds; it sounds for
   // dur / rate seconds. 5 ms fade in, fadeOut (default 5 ms) ending exactly at the stop; gain = 10^(db / 20) / bus gain.
@@ -13388,7 +14107,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const bus = ctx.createGain();
     bus.gain.value = 0.8;
     bus.connect(out);
-    const nodes = [], t0 = ctx.currentTime + LEAD;
+    const nodes = [], t0 = o && o.at > 0 ? Math.max(ctx.currentTime + 0.02, o.at) : ctx.currentTime + LEAD;
     const c = o && typeof o.cents === 'number' && isFinite(o.cents) ? Math.max(-50, Math.min(50, o.cents)) : 0;
     tune = Math.pow(2, c / 1200);
     notes = [];
@@ -13397,12 +14116,14 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     for (const e of events || []) {
       const t = t0 + Math.max(0, e.t || 0), dur = Math.max(0.03, e.dur || 0.5), vel = e.vel == null ? 1 : e.vel;
       const ms = e.midis || (e.midi != null ? [e.midi] : []);
-      if (e.kind === 'tone' || e.kind === 'bass' || e.kind === 'shell' || e.kind === 'drone') for (const m of ms) notes.push({ kind: e.kind, midi: m, hz: hz(m), t: e.t || 0 });
+      if (e.kind === 'tone' || e.kind === 'bass' || e.kind === 'shell' || e.kind === 'drone' || e.kind === 'pad') for (const m of ms) notes.push({ kind: e.kind, midi: m, hz: hz(m), t: e.t || 0 });
       if (e.kind === 'tone') for (const m of ms) (e.timbre === 'organ' ? organ(bus, m, t, dur, 0.30 * vel, nodes) : piano(bus, m, t, dur, 0.30 * vel, nodes));
       else if (e.kind === 'bass') for (const m of ms) bass(bus, m, t, dur, 0.26 * vel, nodes);
       else if (e.kind === 'shell') for (const m of ms) piano(bus, m, t, dur, 0.10 * vel, nodes, 0.6);
       else if (e.kind === 'drone') for (const m of ms) organ(bus, m, t, dur, 0.05 * vel, nodes, 0.06);
       else if (e.kind === 'tick') tick(bus, t, !!e.accent, vel, nodes);
+      else if (e.kind === 'pad') pad(bus, ms, t, dur, e.fadeIn, vel, nodes);
+      else if (e.kind === 'ride') { ride(bus, t, vel, !!e.accent, nodes); end = Math.max(end, t + 1.2); continue; }
       else if (e.kind === 'rec' && e.buffer) { rec = recording(bus, e, t, nodes); end = Math.max(end, t + rec.dur); continue; }
       end = Math.max(end, t + dur);
     }
@@ -13411,7 +14132,85 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return { start: t0, end, ctx };
   }
 
-  SLP.earAudio = { play, stop, get rec() { return cur && cur.rec ? Object.assign({ end: cur.rec.offset + cur.rec.dur * cur.rec.rate }, cur.rec) : null; },
+  // ---------- the bed (Tonal ear): drone + ride, independent of play() / stop() ----------
+  let bed = null;
+  const RIDE_AHEAD = 12;
+  function bedTop() {
+    const b = bed;
+    if (!b || !b.ride || !b.beat) return;
+    const c = b.ctx, bar = b.beat * b.bpb;
+    while (b.rideNext < c.currentTime + RIDE_AHEAD) {
+      const T = b.t0 + b.rideBar * bar;
+      if (T + bar > c.currentTime) for (const e of b.ride) {
+        const t = T + Math.max(0, e.t || 0);
+        if (t < c.currentTime + 0.01) continue;
+        ride(b.bus, t, e.vel == null ? 1 : e.vel, !!e.accent, b.rideNodes);
+        b.hits++;
+      }
+      b.rideBar++;
+      b.rideNext = b.t0 + b.rideBar * bar;
+    }
+    // forget the hits that have ended (they stop themselves)
+    if (b.rideNodes.length > 400) b.rideNodes.splice(0, b.rideNodes.length - 200);
+  }
+  function bedStop(fade) {
+    if (!bed) return;
+    const b = bed, c = b.ctx, now = c.currentTime, f = Math.max(0.02, fade == null ? 1.2 : fade);
+    bed = null;
+    clearInterval(b.timer);
+    try { b.bus.gain.cancelScheduledValues(now); b.bus.gain.setValueAtTime(b.bus.gain.value, now); b.bus.gain.linearRampToValueAtTime(0, now + f); } catch (e) { /* closed */ }
+    for (const n of b.padNodes.concat(b.rideNodes)) { try { n.stop(now + f + 0.05); } catch (e) { /* already stopped */ } }
+    setTimeout(() => { try { b.bus.disconnect(); } catch (e) { /* gone */ } }, (f + 0.3) * 1000);
+  }
+  function bedStart(o) {
+    const out = o && o.out;
+    if (!out) return null;
+    ctx = out.context;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const prev = !!bed;
+    bedStop(0.6);
+    tune = 1;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.8;
+    bus.connect(out);
+    const t0 = o.at > 0 ? Math.max(ctx.currentTime + 0.02, o.at) : ctx.currentTime + LEAD;
+    const padNodes = [], midis = (o.midis || []).slice();
+    if (midis.length) pad(bus, midis, t0, null, o.fadeIn == null ? (prev ? 0.8 : 2.5) : o.fadeIn, o.vel == null ? 1 : o.vel, padNodes);
+    const beat = o.tempo > 0 ? 60 / o.tempo : null;
+    bed = { ctx, bus, padNodes, rideNodes: [], t0, beat, bpb: Math.max(1, o.bpb || 4), midis, ride: o.ride && beat ? o.ride.slice() : null,
+      rideBar: 0, rideNext: t0, hits: 0, timer: 0 };
+    bedTop();
+    bed.timer = setInterval(bedTop, 400);
+    return { t0, beat };
+  }
+  function bedNext(ahead, unit) {
+    const c = bed ? bed.ctx : ctx;
+    if (!c) return 0;
+    const now = c.currentTime + Math.max(0, ahead || 0);
+    if (!bed || !bed.beat) return now;
+    const u = unit === 'bar' ? bed.beat * bed.bpb : bed.beat;
+    return bed.t0 + Math.max(0, Math.ceil((now - bed.t0) / u - 1e-6)) * u;
+  }
+  const bedApi = {
+    start: bedStart, stop: bedStop,
+    setRide(p) {
+      if (!bed || !bed.beat) return;
+      const bar = bed.beat * bed.bpb, c = bed.ctx;
+      bed.ride = p && p.length ? p.slice() : null;
+      // from the next bar line on (the hits already scheduled before it stay)
+      bed.rideBar = Math.max(0, Math.ceil((c.currentTime - bed.t0) / bar + 1e-6));
+      bed.rideNext = bed.t0 + bed.rideBar * bar;
+      for (const n of bed.rideNodes) { try { n.stop(bed.rideNext); } catch (e) { /* stopped */ } }
+      bed.rideNodes = [];
+      bedTop();
+    },
+    nextBar: (ahead) => bedNext(ahead, 'bar'), nextBeat: (ahead) => bedNext(ahead, 'beat'),
+    get on() { return !!bed; }, get t0() { return bed ? bed.t0 : null; }, get beat() { return bed ? bed.beat : null; },
+    get bar() { return bed && bed.beat ? bed.beat * bed.bpb : null; }, get midis() { return bed ? bed.midis.slice() : []; },
+    get now() { return (bed ? bed.ctx : ctx) ? (bed ? bed.ctx : ctx).currentTime : 0; }, get rideHits() { return bed ? bed.hits : 0; },
+    get riding() { return !!(bed && bed.ride); } };
+
+  SLP.earAudio = { play, stop, bed: bedApi, get rec() { return cur && cur.rec ? Object.assign({ end: cur.rec.offset + cur.rec.dur * cur.rec.rate }, cur.rec) : null; },
     get playing() { return !!(cur && ctx && ctx.currentTime < lastEnd + 0.1); }, get ctx() { return ctx; }, get recPos() { return recPos(); },
     get notes() { return notes.map((n) => Object.assign({}, n)); } };
 })();
@@ -13582,6 +14381,813 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
 
   SLP.landing = { init, of, want, progress, describe, window: (L, p) => window(L, p), stats, clear() { cache.clear(); pans.clear(); queue.length = 0; queued.clear(); } };
 })();
+// ---- app/ear-tonal.js ----
+/* SLP.earTonal — the Tonal ear drill in the Ear tab (TONAL-EAR-SPEC.md phase 1; interface in .work/tonal-phase1-contract.md):
+ * hear every note as a degree of the key, the Use Your Ear method. Two exercises over a drone of the key:
+ *   E1 Colours   (warm-up, ~1 minute) the degrees in musical order (SLP.tonal.colours), each name and colour shown as it sounds;
+ *                sing it and hold it against the drone. No answers. At the end Space goes on to Name it over the same drone.
+ *   E2 Name it   one note over the drone, register random inside the voice range (SLP.tonal.pick: weak degrees more often);
+ *                sing it, then name it. In time: the bed (drone + a very quiet swung ride, SLP.earAudio.bed) runs on, each
+ *                question starts on a bar line, the answer window is 2 bars (a thin countdown ring), an answer moves on at once
+ *                (the reveal on the next beat), no answer → the reveal anyway (recorded as no answer). Step mode (Tempo: Step):
+ *                no clock, no ride, no countdown; each note waits for an answer and the next for Space.
+ * Reveal (SLP.tonal.plan.reveal): right → the note, its Resolve (or Walk home / both, Settings → Reveal) and the tonic chord,
+ * brighter when instant (< 2 s, no Walk home); wrong → his pick, the real note, Walk home in quarters, the plain chord; the right
+ * tile blooms in its degree colour, a wrong pick is outlined (neutral, never red) and named beside the real one.
+ * Walk home (H): the note, then the scale down to 1, now; the answer then counts as worked out. Replay (R) is free.
+ * Hands-free (Name it): note → silence (2 bars) → the reveal with no answer (Walk home + the tonic chord) and the number spoken by
+ * speechSynthesis with a voice ON THIS DEVICE only (localService === true; English, or Hebrew when installed); no local voice →
+ * Walk home alone. Nothing is recorded. Cycles are scheduled several at a time (the audio goes on if timers are throttled with
+ * the screen locked); SLP.pwa.hold keeps the phone's audio session, Now Playing and the earbuds' play / pause.
+ * Reward 1 behind prefs.reward: 'bright' (default: bloom + chord, brighter chord when instant) · 'same' (bloom + the plain chord)
+ * · 'off' (the tile lights, no bloom, no chord after a right answer).
+ * Learning first (owner, 2026-12-10): DEGREE numbers are on screen at every reveal — the asked degree big in its colour, then each
+ * Resolve / Walk home note's number as it sounds ("5 · 6 · 7 · 1"); a miss reads "You: 4 · It was: 5" (both tiles) and counts down
+ * Walk home; the H hint shows its numbers too; hands-free shows them as well. Degree map (words from SLP.tonal.status, setting
+ * Map: Show / Hide) and a set note every ten answers ("Felt: … · Working on: … · Often heard b7 as 6"). Never scores, counts or
+ * percentages. ms for the engine is measured from the END of the note (SLP.tonal.INSTANT_MS).
+ * Every sound comes from SLP.tonal.plan.* and plays through SLP.earAudio (A = 440, no song tuning).
+ *
+ *   init(api)       api: { status(msg, warn), engine, song(), isActive() }
+ *   render()        refreshes #earTonal (ear.js calls it when the Tonal ear is the drill shown)
+ *   key(e) → bool   digits (Shift = flat, Shift+5 = #4/b5, Alt+4 = #4), R, H, Space / Enter (start, next), Esc (end)
+ *   start(ex) · stop(reason) · pause() · resume() · next() · answer(deg) · replay() · walk()
+ *   running · clearHistory() · prefs · setPref(k, v)
+ *   debug           test hook: { ses snapshot, seed(n), spoken, cycles, voices() }
+ * Per viewer (localStorage 'solo-loop-player.ear.tonal'): the SLP.tonal state + prefs { exercise, key, fixedKey, range, pianoOctave,
+ * tempo, reveal, support, noteDur, reward, handsFree, voice, map }. History 'solo-loop-player.ear.tonal.history' (last 500, { t, ctx,
+ * deg, answer, ms, walked }). Not synced in phase 1, not undoable.
+ */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const U = SLP.ui, $ = U.$, h = U.h, A = SLP.earAudio;
+  const TON = () => SLP.tonal;
+  const STORE_KEY = 'solo-loop-player.ear.tonal', HIST_KEY = 'solo-loop-player.ear.tonal.history', HIST_MAX = 500;
+  const CTX = 'drone';
+  const DEFAULTS = { exercise: 'name', key: 'song', fixedKey: 'Bb', range: 'middle', pianoOctave: 0, tempo: 80, reveal: 'resolve',
+    support: 'auto', noteDur: 0.8, reward: 'bright', handsFree: false, voice: 'en', map: true };
+  const TEMPOS = [60, 70, 80, 90, 100, 110, 120, 130, 140];
+  const DURS = [0.5, 0.8, 1, 1.5];
+  const SET_LEN = 10; // a "set" (New key each set)
+  // the 12 degree colours: oklch hue per degree (lightness and chroma per theme: --deg-l / --deg-c in page.html)
+  const HUE = { '1': 80, 'b2': 20, '2': 140, 'b3': 290, '3': 50, '4': 200, '#4': 350, '5': 260, 'b6': 170, '6': 110, 'b7': 230, '7': 320 };
+  const colourOf = (deg) => 'oklch(var(--deg-l) var(--deg-c) ' + (HUE[deg] == null ? 0 : HUE[deg]) + ')';
+  const KEYHINT = { '1': '1', 'b2': '⇧2', '2': '2', 'b3': '⇧3', '3': '3', '4': '4', '#4': '⇧5', '5': '5', 'b6': '⇧6', '6': '6', 'b7': '⇧7', '7': '7' };
+  // the pad: 1–7 on the lower row (two columns each), the five others above, between their neighbours (a keyboard's black keys)
+  const PADPOS = { '1': [2, 1], '2': [2, 3], '3': [2, 5], '4': [2, 7], '5': [2, 9], '6': [2, 11], '7': [2, 13],
+    'b2': [1, 2], 'b3': [1, 4], '#4': [1, 8], 'b6': [1, 10], 'b7': [1, 12] };
+  const SHIFTED = { 2: 'b2', 3: 'b3', 5: '#4', 6: 'b6', 7: 'b7' };
+  // the number spoken in hands-free mode (Hebrew wording to be checked by the owner)
+  const SAY = {
+    en: { '1': 'one', 'b2': 'flat two', '2': 'two', 'b3': 'flat three', '3': 'three', '4': 'four', '#4': 'sharp four', '5': 'five', 'b6': 'flat six', '6': 'six', 'b7': 'flat seven', '7': 'seven' },
+    he: { '1': 'אחת', 'b2': 'שתיים במול', '2': 'שתיים', 'b3': 'שלוש במול', '3': 'שלוש', '4': 'ארבע', '#4': 'ארבע דיאז', '5': 'חמש', 'b6': 'שש במול', '6': 'שש', 'b7': 'שבע במול', '7': 'שבע' } };
+  const SUPPORT_TEXT = { full: 'the path home after every answer', light: 'the path home only after a miss', none: 'the note and the chord only' };
+
+  let api = null, db = null, ringAnim = null, padBuilt = false;
+  const ses = { on: false, ex: 'name', phase: 'idle', paused: false, hands: false, step: false, tempo: 80, keyPc: 10, lastKeyPc: null,
+    range: [45, 67], q: null, last: null, recent: [], pick: null, walked: false, ms: null, right: null, instant: false, windowEnd: 0,
+    timers: [], gen: 0, n: 0, figs: [], figI: 0, lit: null, cycles: [], cycleIdx: 0, spoken: [], order: null, revealAt: 0,
+    revealDur: 0, rng: Math.random, bloomTick: 0, newKey: false, trail: [], trailOn: -1, trailTok: 0, setNo: 0, setAsked: [], setConf: {}, setNote: null };
+
+  // ---------- persistence (per viewer) ----------
+  function normPrefs(x) {
+    const p = Object.assign({}, DEFAULTS), o = x && typeof x === 'object' ? x : {};
+    if (o.exercise === 'colours' || o.exercise === 'name') p.exercise = o.exercise;
+    if (['song', 'fixed', 'each'].includes(o.key)) p.key = o.key;
+    if (TON() && TON().keyPc && TON().keyPc(o.fixedKey) != null) p.fixedKey = TON().keyName(TON().keyPc(o.fixedKey));
+    if (['low', 'middle', 'high'].includes(o.range)) p.range = o.range;
+    p.pianoOctave = o.pianoOctave === 12 ? 12 : 0;
+    if (o.tempo === 'step') p.tempo = 'step';
+    else if (typeof o.tempo === 'number' && isFinite(o.tempo)) p.tempo = Math.round(Math.min(140, Math.max(60, o.tempo)));
+    if (['resolve', 'walk', 'both'].includes(o.reveal)) p.reveal = o.reveal;
+    if (['auto', 'full', 'light', 'none'].includes(o.support)) p.support = o.support;
+    if (typeof o.noteDur === 'number' && isFinite(o.noteDur)) p.noteDur = Math.min(1.5, Math.max(0.5, o.noteDur));
+    if (['bright', 'same', 'off'].includes(o.reward)) p.reward = o.reward;
+    p.handsFree = o.handsFree === true;
+    if (['en', 'he', 'off'].includes(o.voice)) p.voice = o.voice;
+    p.map = o.map !== false;
+    return p;
+  }
+  function load() {
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { raw = null; }
+    const T = TON(), ok = raw && typeof raw === 'object' && raw.v;
+    const state = ok ? Object.assign({}, raw) : (T && T.fresh ? T.fresh() : { v: 1 });
+    delete state.prefs;
+    db = { state, prefs: normPrefs(raw && raw.prefs) };
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign({}, db.state, { prefs: db.prefs }))); } catch (e) { /* storage full or blocked */ }
+  }
+  function history() { try { const a = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function pushHistory(e) {
+    const a = history();
+    a.push(e);
+    while (a.length > HIST_MAX) a.shift();
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(a)); } catch (err) { /* weights only */ }
+  }
+  function clearHistory() { try { localStorage.removeItem(HIST_KEY); } catch (e) { /* ignore */ } }
+  function setPref(k, v) {
+    const next = normPrefs(Object.assign({}, db.prefs, { [k]: v }));
+    if (JSON.stringify(next) === JSON.stringify(db.prefs)) return false;
+    db.prefs = next;
+    save();
+    return true;
+  }
+
+  // ---------- facts ----------
+  const status = (m, w) => { if (api) api.status(m, w); };
+  const out = () => (api && api.engine ? api.engine.output : null);
+  const now = () => A.bed.now;
+  const workingSet = () => (TON() && TON().workingSet ? TON().workingSet(db.state, CTX) : []);
+  const label = (deg) => (TON() ? TON().LABEL(deg) : deg);
+  const revealTempo = () => (ses.step ? (typeof db.prefs.tempo === 'number' ? db.prefs.tempo : 80) : ses.tempo);
+  function effSupport() { const p = db.prefs.support; return p === 'auto' ? (db.state.support || 'full') : p; }
+  function songKeyPc() {
+    const s = api.song(), g = s && s.grid;
+    const c = g && Array.isArray(g.chords) ? g.chords.find((x) => typeof x === 'string' && /^\s*[A-G]/.test(x)) : null;
+    return TON().keyFromChord(c || null);
+  }
+  function chooseKey(fresh) {
+    const p = db.prefs, T = TON();
+    if (p.key === 'fixed') { const k = T.keyPc(p.fixedKey); return k == null ? 10 : k; }
+    if (p.key === 'each') {
+      if (!fresh && ses.keyPc != null) return ses.keyPc;
+      let k = Math.floor(ses.rng() * 12);
+      if (k === ses.lastKeyPc) k = (k + 5) % 12;
+      return k;
+    }
+    return songKeyPc();
+  }
+  const keyText = () => 'Key of ' + TON().keyName(ses.keyPc);
+  // the pick's pitch nearest the asked note (wrong answers: his pick, then the real note)
+  function pickMidiFor(midi, deg) {
+    const T = TON(), pc = (((ses.keyPc + T.semis(deg)) % 12) + 12) % 12;
+    let m = midi - ((((midi - pc) % 12) + 12) % 12);
+    if (midi - m > 6) m += 12;
+    return m === midi ? m + (T.semis(deg) > T.semis(ses.q.deg) ? 12 : -12) : m;
+  }
+
+  // ---------- timing ----------
+  function clearTimers() { for (const t of ses.timers) clearTimeout(t); ses.timers = []; }
+  function later(at, fn) {
+    const g = ses.gen;
+    ses.timers.push(setTimeout(() => { if (g === ses.gen && ses.on) fn(); }, Math.max(0, (at - now()) * 1000)));
+  }
+  function sound(events, at) {
+    ses.events = events;
+    const r = A.play(events, { out: out(), cents: 0, at: at > 0 ? at : undefined });
+    return r ? r.start : now();
+  }
+  function ring(endT) {
+    const arc = $('#tonArc');
+    if (ringAnim) { try { ringAnim.cancel(); } catch (e) { /* gone */ } ringAnim = null; }
+    if (!endT || !arc.animate) return;
+    const d = Math.max(0.05, endT - now());
+    ringAnim = arc.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 289.03 }], { duration: d * 1000, fill: 'forwards', easing: 'linear' });
+  }
+  function startBed(at) {
+    const T = TON(), tempo = ses.step ? null : ses.tempo;
+    const ride = tempo && ses.ex === 'name' ? T.plan.ride({ tempo, beats: 4, swing: 0.62 }) : null;
+    return A.bed.start({ out: out(), midis: T.droneMidis(ses.keyPc), tempo, bpb: 4, ride, at });
+  }
+
+  // ---------- session ----------
+  function start(ex) {
+    const T = TON();
+    if (!T || !T.plan || !T.pick) { status('The tonal engine is missing from this build.', true); return; }
+    if (!out()) return;
+    const E = api.engine;
+    if (E.state.playing) E.pause(); // the drill and loop playback never sound together
+    clearTimers();
+    ses.gen++;
+    const p = db.prefs;
+    ses.ex = ex || p.exercise;
+    ses.hands = ses.ex === 'name' && p.handsFree;
+    ses.step = p.tempo === 'step' && !ses.hands; // hands-free needs a clock: Step plays it at 80
+    ses.tempo = typeof p.tempo === 'number' ? p.tempo : 80;
+    ses.range = T.rangeOf(p.range);
+    ses.on = true; ses.paused = false; ses.n = 0; ses.last = null; ses.recent = []; ses.q = null; ses.cycles = []; ses.cycleIdx = 0;
+    ses.lit = null; ses.pick = null; ses.order = null; ses.windowEnd = 0; ses.newKey = false; ses.trailCycle = null;
+    ses.setAsked = []; ses.setConf = Object.assign({}, db.state.confusions || {}); ses.setNote = null;
+    clearTrail();
+    ses.keyPc = chooseKey(true);
+    ses.lastKeyPc = ses.keyPc;
+    startBed();
+    hold(true);
+    if (ses.ex === 'colours') startColours();
+    else if (ses.hands) planCycles(ses.step ? now() + 1.5 : A.bed.nextBar(1.5));
+    else askAt(ses.step ? now() + 1.5 : A.bed.nextBar(1.5));
+    render();
+  }
+  function quiet(fade) {
+    clearTimers();
+    ses.gen++;
+    A.stop();
+    A.bed.stop(fade);
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+    ring(0);
+  }
+  function stop(reason) {
+    if (!ses.on) return;
+    quiet(1.2);
+    release();
+    ses.on = false; ses.paused = false; ses.phase = 'idle'; ses.q = null; ses.lit = null; ses.pick = null; ses.cycles = [];
+    clearTrail();
+    if (reason === 'play') status('Tonal ear ended: playback started.');
+    render();
+  }
+  // pause (earbuds, lock screen, an interruption): the sounds stop, the drill stays; Start / Space / play goes on
+  function pause() {
+    if (!ses.on || ses.paused) return;
+    quiet(0.8);
+    ses.paused = true; ses.phase = 'paused'; ses.lit = null;
+    hold(false);
+    render();
+  }
+  function resume() { if (ses.on && ses.paused) start(ses.ex); }
+  function hold(playing) {
+    if (!SLP.pwa || !SLP.pwa.hold) return;
+    SLP.pwa.hold({ title: 'Tonal ear', play: () => { if (ses.paused) resume(); }, pause: () => pause() }, playing);
+  }
+  function release() { if (SLP.pwa && SLP.pwa.release) SLP.pwa.release(); }
+
+  // ---------- E2 Name it ----------
+  function askAt(T) {
+    const t = TON(), p = db.prefs;
+    const r = t.pick(db.state, { ctx: CTX, rng: ses.rng, last: ses.last, keyPc: ses.keyPc, range: ses.range, recent: ses.recent });
+    ses.q = { deg: r.deg, midi: r.midi, play: r.midi + (p.pianoOctave || 0), T: 0 };
+    ses.last = { deg: r.deg, midi: r.midi };
+    ses.recent = ses.recent.concat(r.midi).slice(-8);
+    ses.pick = null; ses.walked = false; ses.ms = null; ses.right = null; ses.instant = false; ses.lit = null; ses.order = null; ses.windowEnd = 0;
+    clearTrail();
+    ses.phase = 'listen';
+    const at = sound(t.plan.question({ midi: ses.q.play, dur: p.noteDur }), T);
+    ses.q.T = at;
+    later(at, () => { if (ses.phase === 'listen') { ses.phase = 'answer'; openWindow(at); render(); } });
+    render();
+  }
+  // the answer window: 2 bars from the note (Step: none); it closes on a bar line, then the reveal plays anyway
+  function openWindow(from, extendTo) {
+    if (ses.step) return;
+    const bar = A.bed.bar || 3;
+    ses.windowEnd = Math.max(ses.windowEnd || 0, extendTo || from + 2 * bar);
+    ring(ses.windowEnd);
+    const we = ses.windowEnd;
+    later(we - 0.15, () => { if (ses.phase === 'answer' && ses.windowEnd === we) reveal(null, we); });
+  }
+  function answer(deg) {
+    const t = TON();
+    if (!t) return;
+    const d = t.canon(deg);
+    if (!ses.on || ses.paused || ses.ex !== 'name' || ses.hands || !ses.q || !d) return;
+    if (ses.phase !== 'answer') { if (ses.phase === 'listen') status('Wait for the note, then name it.'); return; }
+    if (!workingSet().includes(d)) { status(label(d) + ' is not in the set yet: it joins when the others are felt.'); return; }
+    ses.ms = Math.max(0, (now() - ses.q.T - db.prefs.noteDur) * 1000); // from the END of the note (he sings first)
+    reveal(d);
+  }
+  function record(pick) {
+    const t = TON(), before = db.state.support;
+    const r = t.update(db.state, { ctx: CTX, deg: ses.q.deg, answer: pick, ms: ses.ms, walked: ses.walked });
+    db.state = r.state;
+    save();
+    pushHistory({ t: Date.now(), ctx: CTX, deg: ses.q.deg, answer: pick, ms: ses.ms == null ? null : Math.round(ses.ms), walked: !!ses.walked });
+    const right = pick != null && pick === ses.q.deg;
+    ses.setAsked.push({ deg: ses.q.deg, right, instant: right && ses.ms != null && ses.ms < (t.INSTANT_MS || 3000) && !ses.walked });
+    if (ses.setAsked.length >= SET_LEN) setNote();
+    for (const e of r.events || []) {
+      if (e.type === 'join') status(t.LABEL(e.deg) + ' joins the set: it can come up from now on.');
+      else if (e.type === 'support' && db.prefs.support === 'auto' && e.level !== before) status('Support now: ' + SUPPORT_TEXT[e.level] + '.');
+    }
+  }
+  // the reveal: at = a bar line (window closed) or the next beat (an answer); Step: now
+  function reveal(pick, at) {
+    const t = TON(), p = db.prefs, q = ses.q;
+    if (!q) return;
+    clearTimers();
+    const right = pick != null && pick === q.deg;
+    const instant = right && ses.ms != null && ses.ms < (TON().INSTANT_MS || 3000) && !ses.walked;
+    ses.pick = pick; ses.right = right; ses.instant = instant; ses.phase = 'revealed'; ses.windowEnd = 0;
+    ring(0);
+    if (!ses.hands) record(pick);
+    const r = t.plan.reveal({ keyPc: ses.keyPc, midi: q.play, deg: q.deg, pick, right, instant: instant && p.reward === 'bright',
+      tempo: revealTempo(), mode: p.reveal, pickMidi: pick != null && !right ? pickMidiFor(q.play, pick) : undefined, support: effSupport() });
+    const events = right && p.reward === 'off' ? r.events.filter((e) => e.kind !== 'shell') : r.events;
+    const T0 = at || (ses.step ? 0 : A.bed.nextBeat(0.04));
+    const st = sound(events, T0);
+    ses.order = r.order.map((o) => Object.assign({}, o));
+    ses.revealAt = st; ses.revealDur = r.dur;
+    setTrail(events, r.order, st);
+    ses.lit = q.deg;
+    ses.bloomTick++;
+    render();
+    if (!ses.step) {
+      const nextT = A.bed.nextBar(Math.max(0.1, st + r.dur + 0.05 - now()));
+      later(nextT - 0.25, () => nextQuestion(nextT));
+    }
+  }
+  function nextQuestion(T) {
+    ses.n++;
+    if (db.prefs.key === 'each' && ses.n % SET_LEN === 0) {
+      // a new key: the bed changes on this bar line, the question one bar later
+      ses.lastKeyPc = ses.keyPc;
+      ses.keyPc = chooseKey(true);
+      ses.newKey = true;
+      startBed(T);
+      status('New key: ' + TON().keyName(ses.keyPc) + '.');
+      askAt(ses.step ? now() + 1.5 : T + (A.bed.bar || 3));
+      return;
+    }
+    ses.newKey = false;
+    askAt(T);
+  }
+  function walkEvents() {
+    const t = TON(), beat = 60 / revealTempo(), ev = [];
+    const ms = t.walkHomeMidis(ses.keyPc, ses.q.play);
+    ms.forEach((m, i) => t.plan.question({ midi: m, dur: beat * 0.95 }).forEach((e) => ev.push(Object.assign({}, e, { t: e.t + i * beat }))));
+    return { ev, len: ms.length * beat };
+  }
+  // Walk home (H): the note, then the scale down to 1, now (on the next beat); before an answer it marks it "worked out"
+  function walk() {
+    if (!ses.on || ses.paused || ses.ex !== 'name' || !ses.q || ses.hands) return;
+    const w = walkEvents();
+    if (ses.phase === 'answer' || ses.phase === 'listen') {
+      ses.walked = true;
+      if (ses.phase === 'listen') { clearTimers(); ses.phase = 'answer'; }
+      const at = sound(w.ev, ses.step ? 0 : A.bed.nextBeat(0.04));
+      setTrail(w.ev, [{ what: 'walk', t: 0 }], at);
+      if (!ses.step) openWindow(at, A.bed.nextBar(at + w.len - now() + (A.bed.bar || 3) - 0.05));
+      render();
+    } else if (ses.phase === 'revealed') { const at = sound(w.ev, ses.step ? 0 : A.bed.nextBeat(0.04)); setTrail(w.ev, [{ what: 'walk', t: 0 }], at); }
+  }
+  function replay() {
+    if (!ses.on || ses.paused) return;
+    if (ses.ex === 'colours') { if (ses.phase === 'colour') playFigure(ses.step ? now() + 0.1 : A.bed.nextBeat(0.05)); return; }
+    if (!ses.q || ses.phase === 'listen' || ses.hands) return; // hands-free: the cycles are scheduled ahead, nothing cuts in
+    const t = TON();
+    const at = sound(t.plan.question({ midi: ses.q.play, dur: db.prefs.noteDur }), ses.step ? 0 : A.bed.nextBeat(0.04));
+    if (ses.phase === 'answer' && !ses.step && !ses.hands) openWindow(at, A.bed.nextBar(at + (A.bed.bar || 3) - now() - 0.05));
+  }
+  function next() {
+    if (!ses.on) { start(); return; }
+    if (ses.paused) { resume(); return; }
+    if (ses.ex === 'colours') {
+      if (ses.phase === 'done') toName();
+      else { ses.figI++; playFigure(ses.step ? now() + 0.1 : A.bed.nextBeat(0.05)); }
+      return;
+    }
+    if (ses.hands) return;
+    if (ses.phase === 'answer') { reveal(null, ses.step ? 0 : A.bed.nextBeat(0.04)); return; }
+    if (ses.phase === 'revealed') { clearTimers(); nextQuestion(ses.step ? now() + 0.1 : A.bed.nextBeat(0.05)); }
+  }
+
+  // ---------- the degree numbers in time (reveal, Walk home): [{ deg, at, what }], each lit as its note sounds ----------
+  function clearTrail() { ses.trail = []; ses.trailOn = -1; ses.trailTok++; }
+  function setTrail(events, order, base) {
+    const T = TON(), tok = ++ses.trailTok;
+    const secs = (order || []).filter((o) => o.what !== 'chord').slice().sort((a, b) => a.t - b.t);
+    const whatAt = (t) => { let w = 'note'; for (const o of secs) if (o.t <= t + 1e-6) w = o.what; return w; };
+    ses.trail = events.filter((e) => e.kind === 'tone').slice().sort((a, b) => a.t - b.t)
+      .map((e) => ({ deg: T.degOf(e.midi - ses.keyPc), at: base + e.t, what: whatAt(e.t) })).filter((x) => x.what !== 'pick');
+    ses.trailOn = -1;
+    ses.trail.forEach((x, i) => later(x.at, () => { if (tok === ses.trailTok) { ses.trailOn = Math.max(ses.trailOn, i); render(); } }));
+  }
+  // the set note (every ten answers): what is felt, what is being worked on, what was heard as what. Words only.
+  function setNote() {
+    const T = TON(), set = workingSet(), lines = [];
+    const felt = set.filter((d) => ['felt', 'instant'].includes(T.status(db.state, CTX, d)));
+    lines.push(felt.length ? 'Felt: ' + felt.map(label).join(' ') : 'Felt: none for sure yet; that comes with time.');
+    const work = [];
+    for (const a of ses.setAsked) if (!a.instant && !work.includes(a.deg)) work.push(a.deg);
+    lines.push(work.length ? 'Working on: ' + work.map(label).join(', ') : 'Every note of this set came at once.');
+    const conf = db.state.confusions || {}, pairs = [];
+    for (const k of Object.keys(conf)) { const d = conf[k] - (ses.setConf[k] || 0); if (d > 0) pairs.push([k, d]); }
+    pairs.sort((x, y) => y[1] - x[1]);
+    const said = pairs.slice(0, 2).map(([k, d]) => { const [a, b] = k.split('>'); return (d >= 2 ? 'Often heard ' : 'Heard ') + label(a) + ' as ' + label(b); });
+    if (said.length) lines.push(said.join(' · '));
+    ses.setNote = lines;
+    ses.setNo++;
+    ses.setAsked = [];
+    ses.setConf = Object.assign({}, conf);
+  }
+
+  // ---------- E1 Colours ----------
+  function startColours() {
+    const t = TON();
+    ses.figs = t.colours(ses.keyPc, ses.range, { rng: ses.rng, degrees: workingSet(), tempo: ses.tempo });
+    ses.figI = 0;
+    ses.phase = 'colour';
+    playFigure(ses.step ? now() + 1.5 : A.bed.nextBar(1.5));
+  }
+  function playFigure(T) {
+    clearTimers();
+    const t = TON(), f = ses.figs[ses.figI];
+    if (!f) { coloursDone(); return; }
+    ses.phase = 'colour';
+    const plan = t.plan.colour({ midis: f.midis.map((m) => m + (db.prefs.pianoOctave || 0)), tempo: ses.tempo });
+    const st = sound(plan.events, T);
+    ses.lit = null;
+    plan.events.forEach((e, j) => later(st + e.t, () => { ses.lit = f.degs[j]; ses.bloomTick++; render(); }));
+    later(st + plan.dur - 0.2, () => { ses.figI++; playFigure(st + plan.dur); });
+    render();
+  }
+  function coloursDone() {
+    clearTimers();
+    ses.phase = 'done'; ses.lit = null;
+    render();
+  }
+  // Colours → Name it over the same drone: the ride comes in, the first note two bars later
+  function toName() {
+    setPref('exercise', 'name');
+    if (db.prefs.handsFree || ses.step) { start('name'); return; }
+    clearTimers();
+    ses.ex = 'name';
+    A.bed.setRide(TON().plan.ride({ tempo: ses.tempo, beats: 4, swing: 0.62 }));
+    askAt(A.bed.nextBar((A.bed.bar || 3) + 0.2));
+  }
+
+  // ---------- hands-free ----------
+  // one cycle: the note, 2 bars of silence, the reveal with no answer (Walk home + chord), the number spoken on the chord
+  function cycleOf(T, idx) {
+    const t = TON(), p = db.prefs;
+    const r = t.pick(db.state, { ctx: CTX, rng: ses.rng, last: ses.last, keyPc: ses.keyPc, range: ses.range, recent: ses.recent });
+    ses.last = { deg: r.deg, midi: r.midi };
+    ses.recent = ses.recent.concat(r.midi).slice(-8);
+    const q = { deg: r.deg, midi: r.midi, play: r.midi + (p.pianoOctave || 0) };
+    const bar = A.bed.bar || 3, beat = bar / 4, win = 2 * bar;
+    const rv = t.plan.reveal({ keyPc: ses.keyPc, midi: q.play, deg: q.deg, pick: null, right: false, instant: false, tempo: ses.tempo, mode: p.reveal });
+    const ev = t.plan.question({ midi: q.play, dur: p.noteDur }).map((e) => ({ abs: T + e.t, e }))
+      .concat(rv.events.map((e) => ({ abs: T + win + e.t, e })));
+    const chord = rv.order.find((o) => o.what === 'chord');
+    const len = Math.ceil((win + rv.dur + beat) / bar - 1e-9) * bar;
+    return { idx, T, q, ev, rv, revealT: T + win, chordT: T + win + (chord ? chord.t : rv.dur), end: T + len, order: rv.order };
+  }
+  function planCycles(fromT) {
+    const initial = !ses.cycles.length;
+    const keep = ses.cycles.filter((c) => c.end > now() + 0.05);
+    let T = keep.length ? keep[keep.length - 1].end : fromT, idx = keep.length ? keep[keep.length - 1].idx + 1 : ses.cycleIdx;
+    let boundary = false;
+    while (keep.length < 4) {
+      if (db.prefs.key === 'each' && idx > 0 && idx % SET_LEN === 0 && !(keep.length === 0 && ses.newKey)) { boundary = true; break; }
+      ses.newKey = false;
+      const c = cycleOf(T, idx);
+      keep.push(c);
+      T = c.end; idx++;
+    }
+    ses.cycles = keep;
+    ses.cycleIdx = idx;
+    clearTimers();
+    const evs = [];
+    for (const c of keep) for (const x of c.ev) if (x.abs >= now() + 0.03) evs.push(x);
+    if (evs.length) {
+      const base = Math.min(...evs.map((x) => x.abs));
+      sound(evs.map((x) => Object.assign({}, x.e, { t: x.abs - base })), base);
+    }
+    for (const c of keep) {
+      if (c.T > now()) later(c.T, () => showCycle(c, 'answer'));
+      if (c.revealT > now()) later(c.revealT, () => showCycle(c, 'revealed'));
+      if (!c.said) later(c.chordT, () => { c.said = true; speak(c.q.deg, c.chordT); });
+    }
+    if (keep.length > 1) later(keep[1].T - 0.3, () => planCycles());
+    else if (boundary) {
+      const at = keep.length ? keep[0].end : T;
+      later(at - 0.25, () => {
+        ses.lastKeyPc = ses.keyPc;
+        ses.keyPc = chooseKey(true);
+        ses.newKey = true;
+        startBed(at);
+        status('New key: ' + TON().keyName(ses.keyPc) + '.');
+        ses.cycles = [];
+        planCycles(at + (A.bed.bar || 3));
+      });
+    }
+    if (!initial) return;
+    const cur = keep.find((c) => c.T <= now() + 0.05 && c.end > now());
+    if (cur) showCycle(cur, now() >= cur.revealT ? 'revealed' : 'answer');
+    else if (keep.length) { ses.q = Object.assign({ T: keep[0].T }, keep[0].q); ses.phase = 'listen'; render(); }
+  }
+  function showCycle(c, phase) {
+    ses.q = Object.assign({ T: c.T }, c.q);
+    ses.phase = phase;
+    ses.pick = null; ses.right = false;
+    if (phase === 'answer') { ses.lit = null; ses.windowEnd = c.revealT; ring(c.revealT); ses.n = c.idx; clearTrail(); }
+    else { ses.lit = c.q.deg; ses.order = c.order; ses.windowEnd = 0; ring(0); ses.bloomTick++; if (ses.trailCycle !== c.idx) { ses.trailCycle = c.idx; setTrail(c.rv.events, c.rv.order, c.revealT); } }
+    render();
+  }
+
+  // ---------- speech (hands-free): voices on this device only ----------
+  function voices() {
+    try { return window.speechSynthesis ? speechSynthesis.getVoices().filter((v) => v && v.localService === true) : []; } catch (e) { return []; }
+  }
+  function voiceFor(lang) {
+    const vs = voices(), pre = lang === 'he' ? ['he', 'iw'] : ['en'];
+    const m = vs.filter((v) => pre.some((x) => String(v.lang || '').toLowerCase().replace('_', '-').startsWith(x)));
+    const pref = lang === 'he' ? [] : ['en-us', 'en-gb'];
+    m.sort((a, b) => {
+      const ia = pref.indexOf(String(a.lang).toLowerCase()), ib = pref.indexOf(String(b.lang).toLowerCase());
+      return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib) || (b.default ? 1 : 0) - (a.default ? 1 : 0);
+    });
+    return m[0] || null;
+  }
+  // the voice used now: { voice, lang } (Hebrew chosen but none installed → English), or null
+  function speechVoice() {
+    const p = db.prefs.voice;
+    if (p === 'off') return null;
+    const v = voiceFor(p);
+    if (v) return { voice: v, lang: p };
+    if (p === 'he') { const e = voiceFor('en'); if (e) return { voice: e, lang: 'en' }; }
+    return null;
+  }
+  function speak(deg, due) {
+    if (!ses.hands || now() - due > 1.5) return; // late (timers throttled with the screen locked): skip, Walk home said it
+    const sv = speechVoice();
+    if (!sv) { ses.spoken.push({ deg, voice: null }); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(SAY[sv.lang][deg]);
+      u.voice = sv.voice; u.lang = sv.voice.lang; u.rate = 1; u.volume = 1;
+      speechSynthesis.speak(u);
+      ses.spoken.push({ deg, text: u.text, voice: sv.voice.name, lang: sv.voice.lang });
+    } catch (e) { ses.spoken.push({ deg, voice: null, error: String(e) }); }
+  }
+  function voiceNote() {
+    const p = db.prefs.voice;
+    if (p === 'off') return 'Walk home alone is the answer.';
+    const sv = speechVoice();
+    if (!sv) return 'No voice on this device: Walk home alone is the answer.';
+    return (p === 'he' && sv.lang !== 'he' ? 'No Hebrew voice on this device: ' : '') + sv.voice.name + ', on this device.';
+  }
+
+  // ---------- keys ----------
+  function key(e) {
+    if (e.metaKey || e.ctrlKey) return false;
+    const code = e.code, t = e.target;
+    const onControl = t && t.closest && t.closest('button, a, select, input, li.row, [role=tab]');
+    if (!ses.on) {
+      if ((code === 'Enter' || code === 'NumpadEnter' || code === 'Space') && !onControl && !e.altKey && !e.shiftKey) { start(); return true; }
+      return false;
+    }
+    const m = /^Digit([1-9])$/.exec(code);
+    if (m) {
+      const d = Number(m[1]);
+      const deg = e.altKey ? (d === 4 ? '#4' : null) : e.shiftKey ? SHIFTED[d] || null : d <= 7 ? String(d) : null;
+      if (deg) answer(deg);
+      return true; // every digit belongs to the drill while it runs
+    }
+    if (e.altKey) return false;
+    if (code === 'KeyR' && !e.shiftKey) { replay(); return true; }
+    if (code === 'KeyH' && !e.shiftKey) { walk(); return true; }
+    if (code === 'Space' || ((code === 'Enter' || code === 'NumpadEnter') && !onControl)) { next(); return true; }
+    if (code === 'Escape') { stop(); status('Tonal ear ended.'); return true; }
+    return false;
+  }
+
+  // ---------- rendering ----------
+  const setSeg = (seg, v) => {
+    for (const b of seg.querySelectorAll(':scope > button')) { const on = b.dataset.v === String(v); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
+  };
+  function buildPad() {
+    if (padBuilt || !TON() || !TON().DEGREES) return;
+    padBuilt = true;
+    const box = $('#tonPad');
+    box.textContent = '';
+    for (const d of TON().DEGREES) {
+      const [row, col] = PADPOS[d], flat = row === 1;
+      const b = h('button', { type: 'button', class: 'ton-k' + (flat ? ' flat' : ''), 'data-deg': d,
+        title: label(d) + ' (key ' + KEYHINT[d] + (d === '#4' ? ' or Alt+4' : '') + ')' },
+      h('span', { class: 'tk-l', text: label(d) }), flat ? h('span', { class: 'tk-k', text: KEYHINT[d] + (d === '#4' ? ' ⌥4' : '') }) : null);
+      b.style.gridRow = String(row);
+      b.style.gridColumn = col + ' / span 2';
+      b.style.setProperty('--dc', colourOf(d));
+      b.setAttribute('aria-label', d === '#4' ? 'sharp 4 or flat 5' : d.startsWith('b') ? 'flat ' + d.slice(1) : d);
+      box.append(b);
+    }
+  }
+  function lineText() {
+    const ex = ses.on ? ses.ex : db.prefs.exercise;
+    if (!ses.on) return ex === 'colours' ? 'Start: a drone sets the key, then the degrees one by one with their colours. Sing each one and hold it.'
+      : db.prefs.handsFree ? 'Start: hands-free. A note, a silence to say it, then Walk home and the answer.' : 'Start: a drone sets the key, then one note at a time. Sing it, then name it.';
+    const q = ses.q;
+    switch (ses.phase) {
+      case 'paused': return 'Paused: Start or play goes on.';
+      case 'colour': return ses.lit ? 'Sing it and hold it against the drone' : 'Listen to the drone…';
+      case 'done': return 'That was the warm-up. Next: Name it (Space).';
+      case 'listen': return ses.newKey ? 'A new key: listen to the drone…' : 'Listen…';
+      case 'answer': return ses.hands ? 'Sing it, then say it' : 'Sing it, then name it';
+      case 'revealed':
+        if (!q) return '';
+        if (ses.hands || ses.pick == null) return 'It was: ' + label(q.deg);
+        if (ses.right) return 'Yes: ' + label(q.deg) + (ses.instant ? '' : ', worked out');
+        return ''; // a wrong answer: "You: 4 · It was: 5" (tiles)
+      default: return '';
+    }
+  }
+  // the degree map: 12 tiles, each with its word from SLP.tonal.status; degrees not in the set dim ("not yet")
+  function renderMap() {
+    const box = $('#tonMap'), show = db.prefs.map !== false;
+    box.hidden = !show;
+    if (!show) return;
+    const T = TON(), set = workingSet(), grid = $('#tonMapTiles');
+    const words = T.DEGREES.map((d) => (set.includes(d) ? T.status(db.state, CTX, d) : 'not yet'));
+    const sig = words.join('|');
+    if (grid.dataset.sig !== sig) {
+      grid.dataset.sig = sig;
+      grid.textContent = '';
+      T.DEGREES.forEach((d, i) => {
+        const w = words[i], cls = w === 'not yet' ? 'out' : w === 'working it out' ? 'work' : w;
+        const el = h('div', { class: 'tm-t ' + cls, title: label(d) + ': ' + w }, h('b', { text: label(d) }), h('span', { text: w }));
+        el.style.setProperty('--dc', colourOf(d));
+        grid.append(el);
+      });
+    }
+    const nx = (T.JOIN_ORDER || []).find((d) => !set.includes(d));
+    const nt = nx ? 'Next: ' + label(nx) + ' joins when the set is felt.' : 'Every degree is in the set.';
+    if ($('#tonMapNext').textContent !== nt) $('#tonMapNext').textContent = nt;
+  }
+  function render() {
+    if (!api || !db) return;
+    const box = $('#earTonal');
+    $('#tabEar').classList.toggle('running', ses.on);
+    if (box.hidden) return;
+    buildPad();
+    const p = db.prefs, on = ses.on, ex = on ? ses.ex : p.exercise;
+    setSeg($('#tonEx'), ex);
+    const st = $('#tonStart');
+    U.label(st, on ? 'End' : 'Start');
+    st.classList.toggle('primary', !on);
+    st.title = on ? 'End the drill (Esc)' : 'Start (Space or Enter): the drone sets the key, then the notes come in time';
+    const stage = $('#tonStage');
+    stage.dataset.phase = on ? ses.phase : 'idle';
+    const big = $('#tonBig'), lit = on ? ses.lit : null, bt = lit ? label(lit) : '';
+    if (big.textContent !== bt) big.textContent = bt;
+    big.classList.toggle('long', bt.length > 3);
+    if (lit) stage.style.setProperty('--dc', colourOf(lit)); else stage.style.removeProperty('--dc');
+    stage.classList.toggle('lit', !!lit && !(ses.phase === 'revealed' && ses.right && p.reward === 'off'));
+    if (stage.dataset.bloom !== String(ses.bloomTick)) {
+      stage.dataset.bloom = String(ses.bloomTick);
+      const bloomIt = lit && (ses.phase === 'colour' || (ses.phase === 'revealed' && (ses.right ? p.reward !== 'off' : true)));
+      stage.classList.remove('bloom');
+      if (bloomIt && ses.phase === 'revealed' && ses.right) { void stage.offsetWidth; stage.classList.add('bloom'); }
+      else if (bloomIt && ses.phase === 'colour') { void stage.offsetWidth; stage.classList.add('bloom'); }
+    }
+    const lt = lineText();
+    if ($('#tonLine').textContent !== lt) $('#tonLine').textContent = lt;
+    const sub = on ? keyText() + (ses.hands ? ' · hands-free' : ses.step ? ' · step by step' : '') : '';
+    if ($('#tonSub').textContent !== sub) $('#tonSub').textContent = sub;
+    const you = $('#tonYou'), wrong = on && ses.phase === 'revealed' && ses.pick != null && !ses.right && !ses.hands;
+    you.hidden = !wrong;
+    $('#tonLine').hidden = wrong;
+    const ysig = wrong ? ses.pick + '>' + ses.q.deg : '';
+    if (you.dataset.sig !== ysig) {
+      you.dataset.sig = ysig;
+      you.textContent = '';
+      if (wrong) {
+        const tile = (d) => { const b = h('b', { class: 'tt-tile', text: label(d) }); b.style.setProperty('--dc', colourOf(d)); return b; };
+        you.append('You: ', tile(ses.pick), ' · It was: ', tile(ses.q.deg));
+      }
+    }
+    // the numbers of Resolve / Walk home, each as its note sounds (they stay until the next question)
+    const tr = $('#tonTrail'), shownT = on ? ses.trail.slice(0, ses.trailOn + 1) : [];
+    const tsig = shownT.map((x) => x.deg).join(' ') + '#' + ses.trailTok;
+    if (tr.dataset.sig !== tsig) {
+      tr.dataset.sig = tsig;
+      tr.textContent = '';
+      shownT.forEach((x, i) => {
+        if (i) tr.append(h('span', { class: 'tt-sep', text: '·' }));
+        const sp = h('span', { class: 'tt' + (i === ses.trailOn ? ' cur' : ''), text: label(x.deg) });
+        sp.style.setProperty('--dc', colourOf(x.deg));
+        tr.append(sp);
+      });
+    }
+    tr.hidden = !shownT.length;
+    const curT = on && ses.trailOn >= 0 && ses.trail[ses.trailOn] ? ses.trail[ses.trailOn].deg : null;
+    // the set note and the degree map
+    const note = $('#tonNote');
+    note.hidden = !(ses.setNote && db.prefs.exercise === 'name');
+    const nsig = ses.setNote ? ses.setNote.join('|') : '';
+    if (note.dataset.sig !== nsig) { note.dataset.sig = nsig; note.textContent = ''; for (const l of ses.setNote || []) note.append(h('div', { text: l })); }
+    renderMap();
+    // the pad
+    const set = new Set(workingSet()), open = on && !ses.paused && ses.ex === 'name' && !ses.hands && ses.phase === 'answer';
+    const rev = on && ses.phase === 'revealed';
+    for (const b of $('#tonPad').children) {
+      const d = b.dataset.deg, inSet = set.has(d);
+      b.disabled = !(open && inSet);
+      b.classList.toggle('out', !inSet);
+      const isOn = !!lit && d === lit && (ses.phase === 'colour' || rev);
+      b.classList.toggle('on', isOn);
+      b.classList.toggle('pick', rev && ses.pick === d && !ses.right);
+      b.classList.toggle('trail', curT === d && !isOn);
+      if (b.dataset.bloom !== String(ses.bloomTick)) {
+        b.dataset.bloom = String(ses.bloomTick);
+        b.classList.remove('bloom');
+        if (isOn && (ses.phase === 'colour' || (ses.right && p.reward !== 'off'))) { void b.offsetWidth; b.classList.add('bloom'); }
+      }
+      b.title = label(d) + (inSet ? ' (key ' + KEYHINT[d] + (d === '#4' ? ' or Alt+4' : '') + ')' : ': not in the set yet (it joins when the others are felt)');
+    }
+    const name = on && ses.ex === 'name';
+    $('#tonReplay').disabled = !on || ses.paused || (name ? !ses.q || ses.phase === 'listen' || ses.hands : ses.phase !== 'colour');
+    $('#tonWalk').disabled = !name || ses.paused || ses.hands || !ses.q;
+    $('#tonNext').disabled = on && ses.hands && !ses.paused;
+    U.label($('#tonNext'), on && ses.ex === 'colours' && ses.phase === 'done' ? 'Name it' : 'Next');
+    $('#tonHands').setAttribute('aria-pressed', String(!!p.handsFree));
+    $('#tonHands').disabled = ex === 'colours';
+    // settings
+    const open2 = !!U.prefs.get('tonSet');
+    $('#tonSetBtn').setAttribute('aria-expanded', String(open2));
+    $('#tonSet').hidden = !open2;
+    if (open2) {
+      setSeg($('#tonKey'), p.key);
+      const fx = $('#tonFixed');
+      fx.hidden = p.key !== 'fixed';
+      if (document.activeElement !== fx) fx.value = p.fixedKey;
+      setSeg($('#tonRange'), p.range);
+      setSeg($('#tonOct'), String(p.pianoOctave));
+      const tp = $('#tonTempo');
+      if (document.activeElement !== tp) tp.value = String(p.tempo);
+      const du = $('#tonDur');
+      if (document.activeElement !== du) du.value = String(p.noteDur);
+      setSeg($('#tonRev'), p.reveal);
+      setSeg($('#tonSup'), p.support);
+      $('#tonSup').title = 'The safety net: how much plays after a right answer' + (p.support === 'auto' ? ' (now: ' + SUPPORT_TEXT[db.state.support || 'full'] + ')' : '');
+      setSeg($('#tonRew'), p.reward);
+      setSeg($('#tonVoice'), p.voice);
+      setSeg($('#tonMapSeg'), p.map ? 'show' : 'hide');
+      const vn = voiceNote();
+      if ($('#tonVoiceNote').textContent !== vn) $('#tonVoiceNote').textContent = vn;
+    }
+  }
+
+  // ---------- bindings ----------
+  function segClicks(seg, fn) {
+    seg.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && !b.disabled) fn(b.dataset.v); });
+    seg.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      e.preventDefault(); e.stopPropagation();
+      const bs = [...seg.querySelectorAll(':scope > button:not(:disabled)')], i = bs.indexOf(document.activeElement);
+      const nb = bs[(Math.max(0, i) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length];
+      if (nb) { fn(nb.dataset.v); nb.focus(); }
+    });
+  }
+  // a setting that changes what sounds: a running drill starts again with it (same exercise)
+  function changed(restart) { if (restart && ses.on && !ses.paused) start(ses.ex); else render(); }
+  function init(a) {
+    api = a;
+    load();
+    const fx = $('#tonFixed');
+    for (const k of (TON() && TON().KEYS) || []) fx.append(h('option', { value: k, text: k }));
+    const tp = $('#tonTempo');
+    for (const v of TEMPOS) tp.append(h('option', { value: String(v), text: v + ' bpm' }));
+    tp.append(h('option', { value: 'step', text: 'Step (no clock)' }));
+    const du = $('#tonDur');
+    for (const v of DURS) du.append(h('option', { value: String(v), text: (v === 1 ? '1.0' : String(v)) + ' s' }));
+    $('#tonStart').addEventListener('click', () => { if (ses.on) { stop(); status('Tonal ear ended.'); } else start(); });
+    $('#tonPad').addEventListener('click', (e) => { const b = e.target.closest('button[data-deg]'); if (b && !b.disabled) answer(b.dataset.deg); });
+    $('#tonReplay').addEventListener('click', () => replay());
+    $('#tonWalk').addEventListener('click', () => walk());
+    $('#tonNext').addEventListener('click', () => next());
+    segClicks($('#tonEx'), (v) => {
+      if (setPref('exercise', v) || (ses.on && ses.ex !== v)) { if (ses.on) start(v); else render(); }
+    });
+    $('#tonHands').addEventListener('click', () => {
+      setPref('handsFree', !db.prefs.handsFree);
+      status(db.prefs.handsFree ? 'Hands-free: the app asks and answers by itself (Walk home and the number spoken). Nothing is recorded.' : 'Hands-free off: you answer on the pad (or the keys).');
+      changed(true);
+    });
+    $('#tonSetBtn').addEventListener('click', () => { U.prefs.set('tonSet', !U.prefs.get('tonSet')); render(); if (U.prefs.get('tonSet')) $('#tonSet').scrollIntoView({ block: 'nearest' }); });
+    segClicks($('#tonKey'), (v) => { if (setPref('key', v)) changed(true); });
+    fx.addEventListener('change', () => { if (setPref('fixedKey', fx.value)) changed(db.prefs.key === 'fixed'); fx.blur(); });
+    segClicks($('#tonRange'), (v) => { if (setPref('range', v)) changed(true); });
+    segClicks($('#tonOct'), (v) => { if (setPref('pianoOctave', Number(v))) changed(false); });
+    tp.addEventListener('change', () => { if (setPref('tempo', tp.value === 'step' ? 'step' : Number(tp.value))) changed(true); tp.blur(); });
+    du.addEventListener('change', () => { if (setPref('noteDur', Number(du.value))) changed(false); du.blur(); });
+    segClicks($('#tonRev'), (v) => { if (setPref('reveal', v)) changed(false); });
+    segClicks($('#tonSup'), (v) => { if (setPref('support', v)) changed(false); });
+    segClicks($('#tonRew'), (v) => { if (setPref('reward', v)) changed(false); });
+    segClicks($('#tonVoice'), (v) => { if (setPref('voice', v)) changed(false); });
+    segClicks($('#tonMapSeg'), (v) => { if (setPref('map', v === 'show')) changed(false); });
+    try { if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => render()); } catch (e) { /* no speech */ }
+  }
+
+  SLP.earTonal = { init, render, key, start, stop, pause, resume, next, answer, replay, walk, clearHistory, history, setPref,
+    get running() { return ses.on; },
+    get prefs() { return db ? Object.assign({}, db.prefs) : null; },
+    get tonalState() { return db ? JSON.parse(JSON.stringify(db.state)) : null; },
+    debug: {
+      seed(n) { ses.rng = TON().rng(n); },
+      voices: () => voices().map((v) => ({ name: v.name, lang: v.lang })),
+      speechVoice: () => { const s = speechVoice(); return s ? { name: s.voice.name, lang: s.lang } : null; },
+      get spoken() { return ses.spoken.slice(); },
+      get cycles() { return ses.cycles.map((c) => ({ idx: c.idx, T: c.T, deg: c.q.deg, midi: c.q.play, revealT: c.revealT, chordT: c.chordT, end: c.end })); },
+      get ses() {
+        return { on: ses.on, ex: ses.ex, phase: ses.phase, paused: ses.paused, hands: ses.hands, step: ses.step, tempo: ses.tempo, keyPc: ses.keyPc,
+          range: ses.range.slice(), q: ses.q ? Object.assign({}, ses.q) : null, pick: ses.pick, right: ses.right, instant: ses.instant, walked: ses.walked,
+          ms: ses.ms, windowEnd: ses.windowEnd, now: now(), lit: ses.lit, n: ses.n, figI: ses.figI, figs: ses.figs.length,
+          order: ses.order ? ses.order.map((o) => Object.assign({}, o)) : null, revealAt: ses.revealAt, revealDur: ses.revealDur,
+          bed: { on: A.bed.on, t0: A.bed.t0, beat: A.bed.beat, bar: A.bed.bar, midis: A.bed.midis, riding: A.bed.riding, rideHits: A.bed.rideHits } };
+      } } };
+})();
 // ---- app/ear.js ----
 /* SLP.ear — the Ear tab: drill A "Degree over the chord" (DRILLS-SPEC.md, phase 1: Comp and Drone contexts; phase 2: Song).
  *
@@ -13624,7 +15230,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  * (SLP.engine.renderFor, read only), otherwise at 100 % (said). The asked phrase is outlined on the waveform and phrase lane
  * (SLP.wave.mark: a drawing only; the loop / phrase selection is never touched). After the reveal "Not right? Fix it" stores
  * the true note (or Skip this phrase always) on the phrase (S.setLanding: synced, undoable).
- *   drillKind()    'landing' | 'degree' (drills.drill, or automatic: landing when there is decoded audio and detected phrases)
+ *   drillKind()    'tonal' | 'landing' | 'degree' (drills.drill; null = the Tonal ear, the default since 2026-12)
+ * Tonal ear (TONAL-EAR-SPEC.md phase 1, 2026-12): the first drill of the selector and the default (drills.drill null); its UI,
+ * session, keys and sounds are SLP.earTonal (src/app/ear-tonal.js). It needs no grid or chart: #earOff / #earOn are hidden and
+ * #earTonal shown; this file only routes render / keys / the selector to it, ends it when the tab is left or loop playback
+ * starts, and clears its history with the others. Choosing it stores drills.drill = null (older builds read null as automatic).
  * Per song (synced, undoable): song.drills via SLP.store.setDrills. Per viewer: register, tone, the list's open state
  * (prefs), and the answer history (localStorage 'solo-loop-player.ear.history', last 300, never synced; weights only).
  */
@@ -13651,7 +15261,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     while (a.length > HIST_MAX) a.shift();
     try { localStorage.setItem(HIST_KEY, JSON.stringify(a)); } catch (err) { /* storage full or blocked: weights only */ }
   }
-  function clearHistory() { try { localStorage.removeItem(HIST_KEY); } catch (e) { /* ignore */ } render(); }
+  function clearHistory() { try { localStorage.removeItem(HIST_KEY); } catch (e) { /* ignore */ } if (SLP.earTonal) SLP.earTonal.clearHistory(); render(); }
 
   // ---------- song facts ----------
   const song = () => S.song();
@@ -13690,7 +15300,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // ---------- which drill ----------
   const LD = () => drills().landing || S.defaultDrills().landing;
   const hasPhrases = () => song().loops.some((L) => L.phrases.length > 0);
-  function drillKind() { const d = drills().drill; return d || (buffer() && hasPhrases() ? 'landing' : 'degree'); }
+  function drillKind() { const d = drills().drill; return d || 'tonal'; }
+  const TN = () => SLP.earTonal;
   const loopById = (id) => song().loops.find((L) => L.id === id) || null;
 
   // ---------- Kelly's landing note: candidates ----------
@@ -14103,6 +15714,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   // ---------- keys ----------
   function key(e) {
     if (!isActive() || e.metaKey || e.ctrlKey) return false;
+    if (!ses.on && drillKind() === 'tonal') return TN().key(e);
     const code = e.code, t = e.target;
     const onControl = t && t.closest && t.closest('button, a, li.row, [role=tab]');
     if (!ses.on) {
@@ -14257,6 +15869,18 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function render() {
     if (!api) return;
     const s = song();
+    const shown = shownDrill(), tonal = shown === 'tonal';
+    $('#tabEar').dataset.drill = shown;
+    setSeg($('#earDrill'), shown);
+    $('#earTonal').hidden = !tonal;
+    if (tonal) {
+      $('#earOff').hidden = true;
+      $('#earOn').hidden = true;
+      if (TN().running && !isActive()) { TN().stop('tab'); return; }
+      TN().render();
+      return;
+    }
+    if (TN().running) TN().stop('tab');
     if (ses.on && (!isActive() || ses.songId !== s.id || !ready())) { stop('tab'); return; }
     const ok = ready();
     $('#earOff').hidden = ok;
@@ -14397,8 +16021,15 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     $('#earLastBtn').addEventListener('click', () => { U.prefs.set('earLast', !U.prefs.get('earLast')); render(); });
     // Kelly's landing note
     segClicks($('#earDrill'), (v) => {
+      if (v === 'tonal') {
+        if (ses.on) stop();
+        if (drills().drill !== null) S.setDrills({ drill: null }, { label: 'ear: drill' });
+        render();
+        return;
+      }
       if (v === shownDrill() && drills().drill === v) return;
       if (ses.on) { stop(); }
+      if (TN().running) TN().stop();
       S.setDrills({ drill: v }, { label: 'ear: drill' });
       render();
       if (v === 'landing') { const st = landingState(); if (!st.ok) status(st.text); }
@@ -14424,7 +16055,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     api.engine.on('loaded', (dd) => { if (dd && dd.decoded) scheduleTuning(); else tune.token++; });
     if (api.engine.buffer) scheduleTuning();
     // loop playback (Play, Space outside the drill, the lock screen…) ends the drill
-    api.engine.on('state', (st) => { if (st.playing && ses.on) stop('play'); });
+    api.engine.on('state', (st) => { if (st.playing && ses.on) stop('play'); if (st.playing && TN().running) TN().stop('play'); });
+    TN().init({ status: (m, w) => status(m, w), engine: api.engine, song: () => song(), isActive });
   }
 
   SLP.ear = { init, render, key, start, stop, next, answer, repeat, context, hear, isActive, clearHistory, history, check, detectTuning: () => detectTuning(++tune.token),
@@ -14810,6 +16442,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *    the background while paused gives the audio up (E.releaseAudio); coming back with a context that claims to run but
  *    whose clock stands still marks it stale (E.markStale).
  *
+ * A drill that sounds on its own (the Tonal ear, 2026-12): hold({ title, play(), pause() }) keeps the phone's audio session the
+ * way loop playback does — the silent looping <audio> element (started inside the Start gesture), Now Playing with the drill's
+ * title, the earbuds' / lock screen's play and pause going to the drill, and no audio release when the page goes to the
+ * background (the screen locked) — until release(). An interruption (a call, Siri) pauses the drill. Desktop: nothing to do.
+ *
  * Several copies of the page (all devices): a BroadcastChannel 'slp-instances' ({t: hello | here | play | bye, id}).
  * When one copy starts playing, every other copy pauses (saying so) and, on the phone, gives the audio up.
  */
@@ -14824,7 +16461,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const mobile = iOS || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
   const st = { reg: null, waiting: false, wantReload: false, persisted: null, asked: false, wake: null, silent: null,
-    ctxHooked: null, interrupted: 0, version: null, cacheBytes: null, stalls: 0, yielded: 0 };
+    ctxHooked: null, interrupted: 0, version: null, cacheBytes: null, stalls: 0, yielded: 0, held: null };
 
   // ---------- several copies of the page ----------
   const me = Math.random().toString(36).slice(2, 10);
@@ -14959,6 +16596,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     st.ctxHooked = c;
     c.addEventListener('statechange', () => {
       const s = E.state;
+      if (c.state === 'interrupted' && st.held && st.held.pause) { st.interrupted++; st.held.pause(); return; }
       if ((c.state === 'interrupted' || c.state === 'suspended') && s.playing && s.mode === 'buffer') {
         st.interrupted++;
         E.pause();
@@ -14977,7 +16615,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function mediaMeta() {
     if (!('mediaSession' in navigator)) return;
     try {
-      const t = api.songTitle();
+      const t = st.held ? { title: st.held.title || 'Ear drill', artist: '' } : api.songTitle();
       const art = isSite ? [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] : [];
       navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || 'Solo Loop Player', artist: t.artist || '', album: 'Solo Loop Player', artwork: art });
     } catch (e) { /* MediaMetadata missing */ }
@@ -14993,11 +16631,40 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function mediaHandlers() {
     if (!('mediaSession' in navigator)) return;
     const set = (k, fn) => { try { navigator.mediaSession.setActionHandler(k, fn); } catch (e) { /* action not supported */ } };
+    if (st.held) {
+      const h = st.held;
+      set('play', () => { if (st.held === h && h.play) h.play(); });
+      set('pause', () => { if (st.held === h && h.pause) h.pause(); });
+      set('stop', () => { if (st.held === h && h.pause) h.pause(); });
+      set('previoustrack', null);
+      set('nexttrack', null);
+      return;
+    }
     set('play', () => api.playPause(true));
     set('pause', () => { if (E.state.playing) E.pause(); });
     set('stop', () => { if (E.state.playing) E.pause(); });
     set('previoustrack', () => api.step(-1));
     set('nexttrack', () => api.step(1));
+  }
+  // a drill sounding on its own keeps the audio session (see the header); playing = false shows it paused (still held)
+  function hold(o, playing) {
+    st.held = o || null;
+    if (!mobile || !st.held) return;
+    hookCtx();
+    const a = silent();
+    if (playing !== false) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } else if (!a.paused) a.pause();
+    mediaMeta();
+    mediaHandlers();
+    try { navigator.mediaSession.playbackState = playing === false ? 'paused' : 'playing'; } catch (e) { /* no media session */ }
+  }
+  function release() {
+    if (!st.held) return;
+    st.held = null;
+    if (!mobile) return;
+    if (st.silent && !st.silent.paused && !E.state.playing) st.silent.pause();
+    mediaMeta();
+    mediaHandlers();
+    mediaState(E.state.playing);
   }
   let wasPlaying = false;
   function onEngineState(s) {
@@ -15012,7 +16679,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       mediaMeta();
       wake(true);
     } else {
-      if (st.silent && !st.silent.paused) st.silent.pause();
+      if (st.silent && !st.silent.paused && !st.held) st.silent.pause();
       wake(false);
     }
     mediaState(s.playing);
@@ -15027,7 +16694,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       E.configure({ cacheBytes: st.cacheBytes, freshCtx: true, stallMs: 900 });
       E.on('stall', onStall);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') { if (!E.state.playing) E.releaseAudio(); } else checkFrozen();
+        if (document.visibilityState === 'hidden') { if (!E.state.playing && !st.held) E.releaseAudio(); } else if (!st.held) checkFrozen();
       });
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not settable */ }
       document.addEventListener('touchend', resumeCtx, true);
@@ -15045,7 +16712,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     register();
   }
 
-  SLP.pwa = { init, audioStored, refreshStorage, checkUpdate, applyUpdate, mobile, iOS, isSite,
+  SLP.pwa = { init, audioStored, refreshStorage, checkUpdate, applyUpdate, mobile, iOS, isSite, hold, release, get held() { return !!st.held; },
     get state() { return { registered: !!st.reg, waiting: st.waiting, persisted: st.persisted, wake: !!st.wake, silent: !!(st.silent && !st.silent.paused),
       interrupted: st.interrupted, version: st.version, cacheBytes: st.cacheBytes, stalls: st.stalls, yielded: st.yielded, peers: peers.size,
       ctxCount: E ? E.ctxCount : 0 }; } };
