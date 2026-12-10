@@ -12,7 +12,7 @@
  *   <scope>eartrain/, navigations included, is left alone, so that app's own worker (or the network) answers it.
  */
 'use strict';
-const VERSION = 'a5a5d52f8617';
+const VERSION = '79f7f01884b3';
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const CACHE = 'slp-shell-' + VERSION;
 const scopeUrl = new URL(self.registration.scope);
