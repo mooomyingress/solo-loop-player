@@ -8,14 +8,17 @@
  * - fetch: only same-origin GET requests inside the scope are answered: navigations → the cached index.html, shell
  *   files → cache first, falling back to the network. Everything else — above all https://api.github.com (the sync) —
  *   is not intercepted at all (no respondWith): it goes straight to the network and is never cached.
+ * - eartrain/ (EarTrainMine, its own web app in a sub-folder with its own service worker, 2026-12): every request under
+ *   <scope>eartrain/, navigations included, is left alone, so that app's own worker (or the network) answers it.
  */
 'use strict';
-const VERSION = 'e7f78f61a8d3';
+const VERSION = 'a5a5d52f8617';
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const CACHE = 'slp-shell-' + VERSION;
 const scopeUrl = new URL(self.registration.scope);
 const shellUrls = SHELL.map((f) => new URL(f, scopeUrl).href);
 const INDEX = new URL('index.html', scopeUrl).href;
+const OTHER_APP = new URL('eartrain/', scopeUrl).href;
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -43,6 +46,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== scopeUrl.origin || !url.href.startsWith(scopeUrl.href)) return; // the GitHub API and anything else: network only
+  const bare = url.origin + url.pathname;
+  if (bare.startsWith(OTHER_APP) || bare === OTHER_APP.slice(0, -1)) return;        // EarTrainMine (and …/eartrain): its own worker answers
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
