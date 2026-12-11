@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jepQLevszF0pX1U0JJL3yJQHdA1tmOv606mBGTM0tww='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7VAoURjz+QtpkqXy3Bqm1cJOyQJMU44b/HcB+tgKsQ0='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -79,7 +79,7 @@ kbd { font: 11px/1 var(--font-mono); color: var(--faint); border: 1px solid var(
 .tabs button.running::after { content: ""; position: absolute; top: 6px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .etm-top .tabs { width: 430px; margin-left: auto; }
 .etm-bottom { display: none; padding: 6px 8px calc(6px + var(--sa-b)); border-top: 1px solid var(--line); background: var(--panel); }
-.update-chip { position: fixed; right: 12px; bottom: calc(12px + var(--sa-b)); z-index: 30; }
+.update-chip { position: fixed; right: 12px; bottom: calc(12px + var(--sa-b) - var(--ios-gap, 0px)); z-index: 30; }
 h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 6px 0 0; text-transform: none; }
 .hint { color: var(--muted); font-size: 13px; margin: 0; }
 
@@ -231,14 +231,28 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .etm-bottom { display: block; }
   .etm-top { min-height: 44px; padding: 6px 12px; }
   .scr { padding: 10px 12px; gap: 10px; }
-  .etm-banner { bottom: calc(var(--sa-b) + 76px); }
+  .etm-banner { bottom: calc(var(--sa-b) + 76px - var(--ios-gap, 0px)); }
 }
-/* phone: the upper 1 at the end of the top row (8 white keys would be under 44 px wide) */
+/* phone: the whole Play screen on one screen. 8 white keys in a row (the upper 1 after 7, as on a piano); Hands-free in the
+   Replay row (Settings is a tab); the degree map in two rows of six */
 @media (max-width: 699px), (pointer: coarse) {
-  .ton-pad { grid-template-columns: repeat(15, minmax(0, 1fr)); column-gap: 2px; }
-  .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; height: 44px; }
+  .scr { padding-left: 10px; padding-right: 10px; }
+  .ton-pad { column-gap: 2px; }
   .ton-k.hi .tk-o { display: block; }
   .ton-k.hi .tk-k { display: none; }
+  .ton-foot { display: none; }
+  .ton-acts button { font-size: 14px; }
+  .ton-map .tm-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .ton-map .tm-t { padding: 3px 5px; border-left-width: 3px; }
+  .ton-map .tm-t b { font-size: 15px; }
+  .ton-map .tm-t span { font-size: 11px; }
+  .ton-map .tm-t span[data-s] { font-size: 0; }
+  .ton-map .tm-t span[data-s]::after { content: attr(data-s); font-size: 11px; }
+}
+/* a phone under 390 px: 8 white keys would be under 44 px wide, so the upper 1 sits at the end of the top row */
+@media (max-width: 389px) {
+  .ton-pad { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+  .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; height: 44px; }
 }
 /* touch: 44 px targets, no key hints, 16 px fields (no zoom on focus) */
 @media (pointer: coarse) {
@@ -306,9 +320,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           <button type="button" id="tonReplay" title="Hear the note again (R); free, as often as you like">Replay<kbd>R</kbd></button>
           <button type="button" id="tonWalk" title="Walk home (H): the note, then the scale to 1 (down; from b6 up, up to the 1 above). Count the steps. The answer then counts as worked out, not felt">Walk home<kbd>H</kbd></button>
           <button type="button" id="tonNext" title="Next (Space): the next note now (before an answer: the reveal now)">Next<kbd>Space</kbd></button>
+          <button type="button" id="tonHands" aria-pressed="false" title="Hands-free: the app asks and answers by itself. Note, silence to say it, then Walk home and the number spoken. Nothing is recorded">Hands-free</button>
         </div>
         <div class="ton-foot">
-          <button type="button" id="tonHands" aria-pressed="false" title="Hands-free: the app asks and answers by itself. Note, silence to say it, then Walk home and the number spoken. Nothing is recorded">Hands-free</button>
           <button type="button" id="etmToSettings" class="quiet" title="Key, range, tempo, reveal, support, band, sync">Settings</button>
         </div>
       </div>
@@ -3167,7 +3181,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       grid.textContent = '';
       T.DEGREES.forEach((d, i) => {
         const w = words[i], cls = w === 'not yet' ? 'out' : w === 'working it out' ? 'work' : w;
-        const el = h('div', { class: 'tm-t ' + cls, title: label(d) + ': ' + w }, h('b', { text: label(d) }), h('span', { text: w }));
+        const el = h('div', { class: 'tm-t ' + cls, title: label(d) + ': ' + w }, h('b', { text: label(d) }), h('span', w === 'working it out' ? { text: w, 'data-s': 'working' } : { text: w }));
         el.style.setProperty('--dc', colourOf(d));
         grid.append(el);
       });
@@ -3826,8 +3840,27 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (E().key(e)) e.preventDefault();
   }
 
+  // An iPhone home-screen app (status bar black-translucent): WebKit lays the page out short by the status-bar height and
+  // leaves an empty band under the tabs (seen on the owner's iPhone, 2026-12-11). A home-screen app on an iPhone is
+  // always full screen, so size the app to the screen there. Not on an iPad (split view, Stage Manager) or in Safari.
+  function fitStandalone() {
+    const etm = $('#etm'), root = document.documentElement.style;
+    let gap = 0;
+    if (navigator.standalone === true && Math.max(screen.width, screen.height) < 1000) {
+      const portrait = matchMedia('(orientation: portrait)').matches;
+      const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      if (full > innerHeight + 1) gap = full - innerHeight;
+    }
+    etm.style.bottom = gap ? 'auto' : '';
+    etm.style.height = gap ? innerHeight + gap + 'px' : '';
+    if (gap) root.setProperty('--ios-gap', gap + 'px'); else root.removeProperty('--ios-gap');
+  }
+
   function init() {
     buildTabs();
+    fitStandalone();
+    addEventListener('resize', fitStandalone);
+    addEventListener('orientationchange', () => setTimeout(fitStandalone, 300));
     SLP.pwa.init({ ctx: () => ctx, status });
     E().init({ status, engine, song: () => ({ grid: { chords: ['Bb7'] } }), isActive: () => ui.screen === 'play',
       warm: true, keep: true, stings: true,

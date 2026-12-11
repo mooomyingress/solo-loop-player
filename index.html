@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MChqndUgT/EPVHhbSKgWjIMadniB/IlUV6B+OzOWyuk=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-teIMzjj8uPkma3eFFPXdylqHPVMww6vzzTvzqckyUZc=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1136,9 +1136,9 @@ html:not(.is-phone) #peekBtn { display: none; }
   .ton-stage[data-phase="revealed"] .ton-sub { display: none; }
   .ton-stage[data-phase="idle"] .ton-line, .ton-stage[data-phase="paused"] .ton-line { font-size: 15px; }
   .ton-sub { font-size: 14px; }
-  .ton-pad { gap: 6px 2px; grid-template-columns: repeat(15, minmax(0, 1fr)); }
-  .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; height: 44px; }   /* the upper 1 at the end of the top row (8 white keys < 44 px) */
+  .ton-pad { gap: 6px 2px; margin: 0 -6px; }   /* 8 white keys in a row: the upper 1 after 7, as on a piano; the pad reaches into the side padding so each key is >= 44 px at 390 */
   .ton-k.hi .tk-o { display: block; }
+  @media (max-width: 389px) { .ton-pad { grid-template-columns: repeat(15, minmax(0, 1fr)); } .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; height: 44px; } }   /* under 390 px 8 white keys would be < 44 px: the upper 1 ends the top row */
   .ton-k { height: 52px; border-radius: 10px; }
   .ton-k.flat { height: 44px; }
   .ton-k .tk-l { font-size: 20px; }
@@ -1347,6 +1347,11 @@ html:not(.is-phone) #peekBtn { display: none; }
   #chordText { height: 104px; }
   #gridNone .ctl { flex-wrap: wrap; }
   .barline { flex-wrap: wrap; }
+}
+/* phone in landscape: the Ear column is narrow, so the upper 1 ends the top row (8 white keys would be < 44 px) */
+@media (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
+  .ton-pad { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+  .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; height: 44px; }
 }
 /* phone in landscape: the lanes take the left column at full height, the controls and panels the right one */
 @media (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
@@ -16280,7 +16285,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       grid.textContent = '';
       T.DEGREES.forEach((d, i) => {
         const w = words[i], cls = w === 'not yet' ? 'out' : w === 'working it out' ? 'work' : w;
-        const el = h('div', { class: 'tm-t ' + cls, title: label(d) + ': ' + w }, h('b', { text: label(d) }), h('span', { text: w }));
+        const el = h('div', { class: 'tm-t ' + cls, title: label(d) + ': ' + w }, h('b', { text: label(d) }), h('span', w === 'working it out' ? { text: w, 'data-s': 'working' } : { text: w }));
         el.style.setProperty('--dc', colourOf(d));
         grid.append(el);
       });
