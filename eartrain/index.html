@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7VAoURjz+QtpkqXy3Bqm1cJOyQJMU44b/HcB+tgKsQ0='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k8lTU2aep4nX3VR+rSsAJzhxAh5irKwWL5Kf1/SlQXU='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -32,6 +32,7 @@
   --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px);
   color-scheme: light;
 }
+html.ios-short { --sa-b: 0px; }   /* iPhone Home Screen app drawn short of the screen: no home-indicator inset (main.js fitStandalone) */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111317; --panel: #1a1d23; --field: #14161b; --ink: #e3e5ea; --muted: #9aa1ad; --faint: #7f8693;
@@ -79,7 +80,7 @@ kbd { font: 11px/1 var(--font-mono); color: var(--faint); border: 1px solid var(
 .tabs button.running::after { content: ""; position: absolute; top: 6px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .etm-top .tabs { width: 430px; margin-left: auto; }
 .etm-bottom { display: none; padding: 6px 8px calc(6px + var(--sa-b)); border-top: 1px solid var(--line); background: var(--panel); }
-.update-chip { position: fixed; right: 12px; bottom: calc(12px + var(--sa-b) - var(--ios-gap, 0px)); z-index: 30; }
+.update-chip { position: fixed; right: 12px; bottom: calc(12px + var(--sa-b)); z-index: 30; }
 h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 6px 0 0; text-transform: none; }
 .hint { color: var(--muted); font-size: 13px; margin: 0; }
 
@@ -231,7 +232,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .etm-bottom { display: block; }
   .etm-top { min-height: 44px; padding: 6px 12px; }
   .scr { padding: 10px 12px; gap: 10px; }
-  .etm-banner { bottom: calc(var(--sa-b) + 76px - var(--ios-gap, 0px)); }
+  .etm-banner { bottom: calc(var(--sa-b) + 76px); }
 }
 /* phone: the whole Play screen on one screen. 8 white keys in a row (the upper 1 after 7, as on a piano); Hands-free in the
    Replay row (Settings is a tab); the degree map in two rows of six */
@@ -242,12 +243,31 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .ton-k.hi .tk-k { display: none; }
   .ton-foot { display: none; }
   .ton-acts button { font-size: 14px; }
-  .ton-map .tm-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-  .ton-map .tm-t { padding: 3px 5px; border-left-width: 3px; }
-  .ton-map .tm-t b { font-size: 15px; }
-  .ton-map .tm-t span { font-size: 11px; }
+  .ton-map .tm-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  .ton-map .tm-t { padding: 2px 5px; border-left-width: 3px; gap: 0; }
+  .ton-map .tm-t b { font-size: 14px; }
+  .ton-map .tm-t span { font-size: 10.5px; }
   .ton-map .tm-t span[data-s] { font-size: 0; }
-  .ton-map .tm-t span[data-s]::after { content: attr(data-s); font-size: 11px; }
+  .ton-map .tm-t span[data-s]::after { content: attr(data-s); font-size: 10.5px; }
+  /* what matters most (Start, the note, the keys, Replay · Walk home · Next) stays big; the rest smaller and quieter */
+  .etm-top { min-height: 36px; padding: 4px 12px; }
+  .etm-title { font-size: 14px; }
+  .etm-stage-name { font-size: 17px; }
+  #earTonal.scr { display: flex; flex-direction: column; gap: 8px; min-height: 100%; }
+  .ton-card { gap: 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
+  .ton-stage { margin-top: auto; }   /* two zones: the title + band at the top, the note + keys + buttons together near the thumb */
+  .ton-k { height: 58px; } .ton-k.flat { height: 48px; } .ton-k.hi { height: 58px; }
+  .ton-acts button { height: 50px; }
+  .ton-warm { font-size: 12.5px; gap: 4px; }
+  button.tw { padding: 2px 9px; }
+  .ton-stage { min-height: 80px; gap: 14px; }
+  .ton-ring-box { width: 76px; height: 76px; }
+  .ton-big { font-size: 34px; }
+  .ton-stage[data-phase="idle"] .ton-line, .ton-stage[data-phase="paused"] .ton-line { font-size: 14px; }
+  .etm-status:empty { display: none; }
+  .ton-note { font-size: 13px; padding: 2px 0 2px 8px; }
+  .ton-map { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); gap: 4px; }
+  .tm-h, .tm-next { font-size: 12px; }
 }
 /* a phone under 390 px: 8 white keys would be under 44 px wide, so the upper 1 sits at the end of the top row */
 @media (max-width: 389px) {
@@ -845,28 +865,56 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return 'working it out';
   }
 
-  // weight of a degree in the weak draw: (1 − p) + confusion weight (asked and missed 0.15 each, picked wrongly 0.05 each,
-  // capped at 0.6), never below 0.02
+  // weight of a degree in the weak draw: (1 − p) + confusion weight (asked and missed 0.25 each, picked wrongly 0.1 each,
+  // capped at 0.9), never below 0.02. 2026-12-11 (the owner: "notes I get wrong should come more"): was 0.15 / 0.05 / 0.6.
   function weightOf(s, ctx, deg) {
     let cw = 0;
     for (const k of Object.keys(s.confusions || {})) {
       const [asked, got] = k.split('>');
-      if (asked === deg) cw += 0.15 * s.confusions[k];
-      if (got === deg) cw += 0.05 * s.confusions[k];
+      if (asked === deg) cw += 0.25 * s.confusions[k];
+      if (got === deg) cw += 0.1 * s.confusions[k];
     }
-    return Math.max(0.02, (1 - pOf(s, ctx, deg)) + Math.min(0.6, cw));
+    return Math.max(0.02, (1 - pOf(s, ctx, deg)) + Math.min(0.9, cw));
   }
-  // pick(state, { ctx, rng, last: { deg, midi }, keyPc, range, recent }) → { deg, midi, why: 'weak' | 'flow' }
+  // partners(state, ctx, deg, set) → { other: count }: the degrees confused with deg either way (9 heard as 13 or 13 as 9),
+  // inside the set, while the pair is not yet solid (either p < 0.85)
+  const PAIR_SOLID = 0.85, CONTRAST_P = 0.7, PAIR_P = 0.35;
+  function partners(s, ctx, deg, set) {
+    const out = {};
+    for (const k of Object.keys(s.confusions || {})) {
+      const [a, b] = k.split('>'), c = s.confusions[k];
+      const o = a === deg ? b : b === deg ? a : null;
+      if (!o || o === deg || !set.includes(o) || !(c > 0)) continue;
+      if (Math.min(pOf(s, ctx, deg), pOf(s, ctx, o)) >= PAIR_SOLID) continue;
+      out[o] = (out[o] || 0) + c;
+    }
+    return out;
+  }
+  // pick(state, { ctx, rng, last: { deg, midi, pick }, keyPc, range, recent }) → { deg, midi, why }
   //   recent (added option): the last questions' midis, newest last, passed to pickMidi so every 10 cover an octave
+  //   why: 'contrast' — the last answer was wrong: the degree he heard it as comes next (70 %), so the two sound side by side
+  //        'pair'     — the last degree has a confusion partner not yet solid: the partner next (35 %), 9 and 13 back to back
+  //        'weak' (70 % of the rest, weightOf) · 'flow' (any degree of the set)
+  //   (2026-12-11, the owner: "notes I get wrong should come more, and the one I thought it was next to it")
   function pick(state, o) {
     const opt = o || {}, s = state || {}, R = opt.rng || Math.random, ctx = opt.ctx || 'drone', last = opt.last || null;
     const set = workingSet(s, ctx), lastDeg = last ? canon(last.deg) : null;
+    const lastPick = last && last.pick != null ? canon(last.pick) : null;
     const cands = set.length >= 3 && lastDeg ? set.filter((d) => d !== lastDeg) : set;
-    const weak = R() < 0.7;
-    const deg = weak ? weighted(R, cands, cands.map((d) => weightOf(s, ctx, d))) : cands[Math.min(cands.length - 1, Math.floor(R() * cands.length))];
+    let deg = null, why = null;
+    if (lastDeg && lastPick && lastPick !== lastDeg && set.includes(lastPick) && R() < CONTRAST_P) { deg = lastPick; why = 'contrast'; }
+    if (!deg && lastDeg) {
+      const ps = partners(s, ctx, lastDeg, set), ks = Object.keys(ps);
+      if (ks.length && R() < PAIR_P) { deg = weighted(R, ks, ks.map((k) => ps[k])); why = 'pair'; }
+    }
+    if (!deg) {
+      const weak = R() < 0.7;
+      deg = weak ? weighted(R, cands, cands.map((d) => weightOf(s, ctx, d))) : cands[Math.min(cands.length - 1, Math.floor(R() * cands.length))];
+      why = weak ? 'weak' : 'flow';
+    }
     const key = isNum(opt.keyPc) ? opt.keyPc : 10;
     const midi = pickMidi(key, deg, opt.range, { rng: R, last: last ? last.midi : null, recent: opt.recent });
-    return { deg, midi, why: weak ? 'weak' : 'flow' };
+    return { deg, midi, why };
   }
 
   // ---- event plans for SLP.earAudio ----
@@ -2684,6 +2732,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function record(pick) {
     const t = TON(), before = db.state.support, ctx = curCtx(), stamp = Date.now();
     const r = t.update(db.state, { ctx, deg: ses.q.deg, answer: pick, ms: ses.ms, walked: ses.walked, now: stamp });
+    if (ses.last) ses.last.pick = pick;   // the next pick: a wrong answer brings the degree he heard it as next
     db.state = r.state;
     save(true);
     pushHistory({ t: stamp, ctx, deg: ses.q.deg, answer: pick, ms: ses.ms == null ? null : Math.round(ses.ms), walked: !!ses.walked });
@@ -3840,20 +3889,18 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (E().key(e)) e.preventDefault();
   }
 
-  // An iPhone home-screen app (status bar black-translucent): WebKit lays the page out short by the status-bar height and
-  // leaves an empty band under the tabs (seen on the owner's iPhone, 2026-12-11). A home-screen app on an iPhone is
-  // always full screen, so size the app to the screen there. Not on an iPad (split view, Stage Manager) or in Safari.
+  // An iPhone Home Screen app (status bar black-translucent): iOS draws the page only 852 − 59 = 793 pt high (the status-bar
+  // height short), yet still reports a 34 pt home-indicator inset for a bottom edge the page never reaches. Seen on the owner's
+  // iPhone 2026-12-11: first an empty band under the tabs, then (sized to the screen) the tabs cut off. So when the page is
+  // short of the screen, drop the bottom inset (html.ios-short); the tabs then sit at the page's real bottom.
   function fitStandalone() {
-    const etm = $('#etm'), root = document.documentElement.style;
-    let gap = 0;
+    let short = false;
     if (navigator.standalone === true && Math.max(screen.width, screen.height) < 1000) {
       const portrait = matchMedia('(orientation: portrait)').matches;
       const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-      if (full > innerHeight + 1) gap = full - innerHeight;
+      short = innerHeight < full - 1;
     }
-    etm.style.bottom = gap ? 'auto' : '';
-    etm.style.height = gap ? innerHeight + gap + 'px' : '';
-    if (gap) root.setProperty('--ios-gap', gap + 'px'); else root.removeProperty('--ios-gap');
+    document.documentElement.classList.toggle('ios-short', short);
   }
 
   function init() {

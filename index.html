@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-teIMzjj8uPkma3eFFPXdylqHPVMww6vzzTvzqckyUZc=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jC9Wag+LGnnswuF0RSSo7QtudfxbAHQHJ/WzJ+JYDYs=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -6927,28 +6927,56 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return 'working it out';
   }
 
-  // weight of a degree in the weak draw: (1 − p) + confusion weight (asked and missed 0.15 each, picked wrongly 0.05 each,
-  // capped at 0.6), never below 0.02
+  // weight of a degree in the weak draw: (1 − p) + confusion weight (asked and missed 0.25 each, picked wrongly 0.1 each,
+  // capped at 0.9), never below 0.02. 2026-12-11 (the owner: "notes I get wrong should come more"): was 0.15 / 0.05 / 0.6.
   function weightOf(s, ctx, deg) {
     let cw = 0;
     for (const k of Object.keys(s.confusions || {})) {
       const [asked, got] = k.split('>');
-      if (asked === deg) cw += 0.15 * s.confusions[k];
-      if (got === deg) cw += 0.05 * s.confusions[k];
+      if (asked === deg) cw += 0.25 * s.confusions[k];
+      if (got === deg) cw += 0.1 * s.confusions[k];
     }
-    return Math.max(0.02, (1 - pOf(s, ctx, deg)) + Math.min(0.6, cw));
+    return Math.max(0.02, (1 - pOf(s, ctx, deg)) + Math.min(0.9, cw));
   }
-  // pick(state, { ctx, rng, last: { deg, midi }, keyPc, range, recent }) → { deg, midi, why: 'weak' | 'flow' }
+  // partners(state, ctx, deg, set) → { other: count }: the degrees confused with deg either way (9 heard as 13 or 13 as 9),
+  // inside the set, while the pair is not yet solid (either p < 0.85)
+  const PAIR_SOLID = 0.85, CONTRAST_P = 0.7, PAIR_P = 0.35;
+  function partners(s, ctx, deg, set) {
+    const out = {};
+    for (const k of Object.keys(s.confusions || {})) {
+      const [a, b] = k.split('>'), c = s.confusions[k];
+      const o = a === deg ? b : b === deg ? a : null;
+      if (!o || o === deg || !set.includes(o) || !(c > 0)) continue;
+      if (Math.min(pOf(s, ctx, deg), pOf(s, ctx, o)) >= PAIR_SOLID) continue;
+      out[o] = (out[o] || 0) + c;
+    }
+    return out;
+  }
+  // pick(state, { ctx, rng, last: { deg, midi, pick }, keyPc, range, recent }) → { deg, midi, why }
   //   recent (added option): the last questions' midis, newest last, passed to pickMidi so every 10 cover an octave
+  //   why: 'contrast' — the last answer was wrong: the degree he heard it as comes next (70 %), so the two sound side by side
+  //        'pair'     — the last degree has a confusion partner not yet solid: the partner next (35 %), 9 and 13 back to back
+  //        'weak' (70 % of the rest, weightOf) · 'flow' (any degree of the set)
+  //   (2026-12-11, the owner: "notes I get wrong should come more, and the one I thought it was next to it")
   function pick(state, o) {
     const opt = o || {}, s = state || {}, R = opt.rng || Math.random, ctx = opt.ctx || 'drone', last = opt.last || null;
     const set = workingSet(s, ctx), lastDeg = last ? canon(last.deg) : null;
+    const lastPick = last && last.pick != null ? canon(last.pick) : null;
     const cands = set.length >= 3 && lastDeg ? set.filter((d) => d !== lastDeg) : set;
-    const weak = R() < 0.7;
-    const deg = weak ? weighted(R, cands, cands.map((d) => weightOf(s, ctx, d))) : cands[Math.min(cands.length - 1, Math.floor(R() * cands.length))];
+    let deg = null, why = null;
+    if (lastDeg && lastPick && lastPick !== lastDeg && set.includes(lastPick) && R() < CONTRAST_P) { deg = lastPick; why = 'contrast'; }
+    if (!deg && lastDeg) {
+      const ps = partners(s, ctx, lastDeg, set), ks = Object.keys(ps);
+      if (ks.length && R() < PAIR_P) { deg = weighted(R, ks, ks.map((k) => ps[k])); why = 'pair'; }
+    }
+    if (!deg) {
+      const weak = R() < 0.7;
+      deg = weak ? weighted(R, cands, cands.map((d) => weightOf(s, ctx, d))) : cands[Math.min(cands.length - 1, Math.floor(R() * cands.length))];
+      why = weak ? 'weak' : 'flow';
+    }
     const key = isNum(opt.keyPc) ? opt.keyPc : 10;
     const midi = pickMidi(key, deg, opt.range, { rng: R, last: last ? last.midi : null, recent: opt.recent });
-    return { deg, midi, why: weak ? 'weak' : 'flow' };
+    return { deg, midi, why };
   }
 
   // ---- event plans for SLP.earAudio ----
@@ -15788,6 +15816,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function record(pick) {
     const t = TON(), before = db.state.support, ctx = curCtx(), stamp = Date.now();
     const r = t.update(db.state, { ctx, deg: ses.q.deg, answer: pick, ms: ses.ms, walked: ses.walked, now: stamp });
+    if (ses.last) ses.last.pick = pick;   // the next pick: a wrong answer brings the degree he heard it as next
     db.state = r.state;
     save(true);
     pushHistory({ t: stamp, ctx, deg: ses.q.deg, answer: pick, ms: ses.ms == null ? null : Math.round(ses.ms), walked: !!ses.walked });
