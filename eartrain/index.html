@@ -252,50 +252,54 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .etm-top { min-height: 36px; padding: 4px 12px; }
   .etm-title { font-size: 14px; }
   .etm-stage-name { font-size: 17px; }
-  #earTonal.scr { display: flex; flex-direction: column; gap: 8px; min-height: 100%; }
-  .ton-card { gap: 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
-  .ton-stage { margin-top: auto; }   /* two zones: the title + band at the top, the note + keys + buttons together near the thumb */
-  .ton-k { height: 58px; } .ton-k.flat { height: 48px; } .ton-k.hi { height: 58px; }
   .ton-acts button { height: 50px; }
   .ton-warm { font-size: 12.5px; gap: 4px; }
-  button.tw { padding: 2px 9px; }
-  .ton-stage { min-height: 80px; gap: 14px; }
   .ton-ring-box { width: 76px; height: 76px; }
   .ton-big { font-size: 34px; }
   .ton-stage[data-phase="idle"] .ton-line, .ton-stage[data-phase="paused"] .ton-line { font-size: 14px; }
-  .ton-note { font-size: 13px; padding: 2px 0 2px 8px; }
-  .ton-map { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); gap: 4px; }
   .tm-h, .tm-next { font-size: 12px; }
 }
-/* phone: the Play screen is LOCKED like a piece of hardware (the owner, 2026-12-12: nothing may jump because a message came).
-   Every part has a fixed slot with room for its longest text; a hidden part keeps its slot. Heights only here. */
+/* phone: the Play screen as a piece of hardware (the owner, 2026-12-12). Designed to HIS iPhone, measured from his screenshot:
+   screen 393 x 852, status bar 59, and iOS ends the page at 793. One grid of fixed slots, each with room for its longest
+   text; a hidden part keeps its slot, so nothing moves. The keys take all the height that is left.
+     head · band (5 equal switches) · DISPLAY (ring + text, then the messages) · keys · Replay row · degree map */
 @media (max-width: 699px), (pointer: coarse) {
-  #earTonal { --stage-h: 110px; --pad-h: 112px; }
-  #earTonal > *, .ton-card > * { flex: none; }
-  .ton-card { flex: 1 0 auto; }
-  /* The bottom inset (34 pt for the home bar) is mostly wasted, and the owner's iPhone asks for it under a page that ends 59 pt
-     above the home bar: it cut the map and made Play scroll (2026-12-12). 16 pt clears the home bar itself. CSS only: innerHeight
-     could not be trusted there. */
-  .etm-bottom { padding-bottom: max(6px, min(var(--sa-b), 16px)); }
-  #earTonal.scr { padding-top: 6px; padding-bottom: 6px; }
-  .ton-head { height: 44px; }
-  .ton-warm, .ton-warm[hidden] { display: flex !important; height: 44px; flex-wrap: nowrap; overflow: hidden; }
+  #earTonal.scr:not([hidden]) { --keys-min: 112px; display: grid; gap: 8px; padding: 8px 10px; height: 100%; min-height: min-content; align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px 44px 112px 56px minmax(var(--keys-min), 190px) 50px auto;
+    grid-template-areas: "head" "band" "stage" "msg" "keys" "acts" "map"; }
+  .ton-card { display: contents; }
+  .ton-head { grid-area: head; }
+  .ton-acts { grid-area: acts; }
+  .ton-map { grid-area: map; margin: 0; padding: 0; border: 0; gap: 4px; }
+  .tm-head { flex-wrap: nowrap; white-space: nowrap; height: 16px; }
+  /* the band: five switches of one size */
+  .ton-warm, .ton-warm[hidden] { grid-area: band; display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .ton-warm[hidden], .ton-note[hidden] { visibility: hidden; }
-  .ton-warm .tw, .ton-warm .tw.on, .ton-warm .tw.muted { font-weight: 500; flex: none; }   /* one weight: a lit word must not push the next ones */
+  .ton-warm .tw, .ton-warm .tw.on, .ton-warm .tw.muted { font-weight: 500; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 10px; }
   .ton-warm .tw-why { display: none; }
-  .ton-stage { height: var(--stage-h); min-height: 0; overflow: visible; }
+  /* the display: one frame behind the ring + text and the message lines */
+  #earTonal::before { content: ""; grid-row: 3 / span 2; grid-column: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .ton-stage { grid-area: stage; position: relative; margin: 0; height: auto; min-height: 0; padding: 8px 12px 0; gap: 14px; }
   .ton-text { height: 100%; grid-template-rows: minmax(0, 1fr) 28px; gap: 4px; align-items: center; }
   .ton-line, .ton-you { grid-row: 1; line-height: 1.25; }
   .ton-line { font-size: 17px; }
   .ton-you { gap: 4px; align-content: center; }
   .ton-sub, .ton-trail { grid-row: 2; min-height: 0; white-space: nowrap; flex-wrap: nowrap; }
-  .ton-pad, .ton-home { height: var(--pad-h); align-content: start; }
-  .ton-home button { height: var(--pad-h); }
-  .etm-status { height: 34px; line-height: 17px; overflow: hidden; }
-  .ton-note, .ton-note[hidden] { display: grid !important; height: 58px; align-content: start; overflow: hidden; line-height: 17px; }
+  .etm-status, .ton-note, .ton-note[hidden] { grid-area: msg; position: relative; display: grid !important; align-content: center; margin: 0 12px 6px; padding: 0; border: 0;
+    overflow: hidden; font-size: 12.5px; line-height: 16px; min-height: 0; }
+  .etm-status:not(:empty) + .ton-note { visibility: hidden; }   /* a message takes the note's place, then gives it back */
+  .ton-note { color: var(--muted); gap: 0; }
   .ton-note > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ton-map { margin-top: 0; }
-  .tm-head { flex-wrap: nowrap; white-space: nowrap; height: 16px; }
+  /* the keys fill their slot: flats a little shorter than the whites */
+  .ton-pad, .ton-home { grid-area: keys; height: 100%; min-height: 0; }
+  .ton-pad { grid-template-rows: minmax(44px, 45fr) minmax(48px, 55fr); }
+  .ton-k, .ton-k.flat, .ton-k.hi { height: auto; }
+  .ton-k .tk-l { font-size: 22px; } .ton-k.flat .tk-l { font-size: 17px; } .ton-k[data-deg="#4"] .tk-l { font-size: 14px; }
+  .ton-home button { height: 100%; }
+  /* the bottom inset (34 pt for the home bar) is mostly wasted, and this iPhone asks for it under a page that already ends
+     59 pt above the screen's edge: 16 pt clears the home bar itself. CSS only: innerHeight could not be trusted there */
+  .etm-bottom { padding-bottom: max(6px, min(var(--sa-b), 16px)); }
   /* an app, not a page: no text selection, no long-press menu, no zoom, no bounce */
   html { touch-action: pan-y; overscroll-behavior: none; }
   .etm { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -305,7 +309,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 /* a phone under 390 px: 8 white keys would be under 44 px wide, so the upper 1 sits at the end of the top row */
 @media (max-width: 389px) {
   .ton-pad { grid-template-columns: repeat(15, minmax(0, 1fr)); }
-  .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; height: 44px; }
+  .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; }
 }
 /* touch: 44 px targets, no key hints, 16 px fields (no zoom on focus) */
 @media (pointer: coarse) {
@@ -317,8 +321,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 }
 @media (pointer: fine) and (max-width: 520px) { .ton-acts kbd { display: none; } }
 @media (max-height: 700px) and (max-width: 699px) {
-  #earTonal { --stage-h: 96px; --pad-h: 98px; } .ton-ring-box { width: 78px; height: 78px; } .ton-big { font-size: 32px; }
-  .ton-k { height: 48px; } .ton-k.flat { height: 44px; }
+  #earTonal.scr:not([hidden]) { --keys-min: 98px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
