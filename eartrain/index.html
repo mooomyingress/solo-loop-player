@@ -264,10 +264,39 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .ton-ring-box { width: 76px; height: 76px; }
   .ton-big { font-size: 34px; }
   .ton-stage[data-phase="idle"] .ton-line, .ton-stage[data-phase="paused"] .ton-line { font-size: 14px; }
-  .etm-status:empty { display: none; }
   .ton-note { font-size: 13px; padding: 2px 0 2px 8px; }
   .ton-map { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); gap: 4px; }
   .tm-h, .tm-next { font-size: 12px; }
+}
+/* phone: the Play screen is LOCKED like a piece of hardware (the owner, 2026-12-12: nothing may jump because a message came).
+   Every part has a fixed slot with room for its longest text; a hidden part keeps its slot. Heights only here. */
+@media (max-width: 699px), (pointer: coarse) {
+  #earTonal { --stage-h: 110px; --pad-h: 112px; }
+  #earTonal > *, .ton-card > * { flex: none; }
+  .ton-card { flex: 1 0 auto; }
+  .ton-head { height: 44px; }
+  .ton-warm, .ton-warm[hidden] { display: flex !important; height: 44px; flex-wrap: nowrap; overflow: hidden; }
+  .ton-warm[hidden], .ton-note[hidden] { visibility: hidden; }
+  .ton-warm .tw, .ton-warm .tw.on, .ton-warm .tw.muted { font-weight: 500; flex: none; }   /* one weight: a lit word must not push the next ones */
+  .ton-warm .tw-why { display: none; }
+  .ton-stage { height: var(--stage-h); min-height: 0; overflow: visible; }
+  .ton-text { height: 100%; grid-template-rows: minmax(0, 1fr) 28px; gap: 4px; align-items: center; }
+  .ton-line, .ton-you { grid-row: 1; line-height: 1.25; }
+  .ton-line { font-size: 17px; }
+  .ton-you { gap: 4px; align-content: center; }
+  .ton-sub, .ton-trail { grid-row: 2; min-height: 0; white-space: nowrap; flex-wrap: nowrap; }
+  .ton-pad, .ton-home { height: var(--pad-h); align-content: start; }
+  .ton-home button { height: var(--pad-h); }
+  .etm-status { height: 34px; line-height: 17px; overflow: hidden; }
+  .ton-note, .ton-note[hidden] { display: grid !important; height: 58px; align-content: start; overflow: hidden; line-height: 17px; }
+  .ton-note > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ton-map { margin-top: 0; }
+  .tm-head { flex-wrap: nowrap; white-space: nowrap; height: 16px; }
+  /* an app, not a page: no text selection, no long-press menu, no zoom, no bounce */
+  html { touch-action: pan-y; overscroll-behavior: none; }
+  .etm { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .etm input { -webkit-user-select: text; user-select: text; }
+  .etm-main { overscroll-behavior: none; }
 }
 /* a phone under 390 px: 8 white keys would be under 44 px wide, so the upper 1 sits at the end of the top row */
 @media (max-width: 389px) {
@@ -284,7 +313,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 }
 @media (pointer: fine) and (max-width: 520px) { .ton-acts kbd { display: none; } }
 @media (max-height: 700px) and (max-width: 699px) {
-  .ton-stage { min-height: 84px; } .ton-ring-box { width: 78px; height: 78px; } .ton-big { font-size: 32px; }
+  #earTonal { --stage-h: 96px; --pad-h: 98px; } .ton-ring-box { width: 78px; height: 78px; } .ton-big { font-size: 32px; }
   .ton-k { height: 48px; } .ton-k.flat { height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
