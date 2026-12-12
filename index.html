@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jC9Wag+LGnnswuF0RSSo7QtudfxbAHQHJ/WzJ+JYDYs=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ztV9FbokFDtSIqjujjlrUpVB9Ni6i5yrQqsEAG4LIDM=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -14814,6 +14814,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *             60 ms; replaces a running bed with a 0.6 s cross-fade); tempo (bpm) gives the clock: beat 0 = t0, bar = bpb beats;
  *             ride = one bar of 'ride' events ({ t, vel, accent }, t in seconds from the bar line), looped bar after bar from
  *             t0, scheduled up to 12 s ahead (topped up every 400 ms; no timers needed for the drone itself); ride null = drone only
+ *             root: true = the lowest note in its own strong voice, heard on a phone speaker too; swell (s) = the root louder
+ *             at first, settled after swell (EarTrainMine, 2026-12-12)
  *   bed.stop(fade = 1.2)   fades the bed out and frees it   · bed.setRide(pattern | null) from the next bar line
  *   bed.on · bed.t0 · bed.beat (null without a tempo) · bed.bar · bed.midis · bed.now (ctx time)
  *   bed.nextBar(ahead) / bed.nextBeat(ahead) → the context time of the first bar line / beat ≥ now + ahead (no tempo: now + ahead)
@@ -14889,7 +14891,43 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
 
   // The Tonal ear's drone: soft organ, slow fade in, held (dur null) or for dur seconds. Returns the voice gain.
   const PAD = [1, 0.42, 0.2, 0.09];
-  function pad(bus, midis, t0, dur, fadeIn, vel, nodes) {
+  // root (EarTrainMine, 2026-12-12; the owner: "make the root much louder, on the iPhone speaker it's almost unheard"): the
+  // lowest note gets its own voice. A phone speaker plays next to nothing under ~300 Hz, so of the plain drone (root 55–104 Hz,
+  // octave, fifth) it gave mostly the FIFTH (3–8 dB over the root). ROOT = [harmonic, amp]: a strong low note, plus octaves of
+  // the root (2, 4, 8, 16) weighted around ROOT_HZ so they land where a phone can play them in every key, plus a little 3 and 6
+  // so the ear still hears one low note. No 5th harmonic: it is the major third and would colour the b3.
+  // swell (s): the root starts louder (the low part × ROOT_UP, the phone octaves × OCT_UP) and settles over the second half of
+  // swell: a new key says its 1 first. The settled level leaves the question notes clear on a phone (measured 2026-12-12:
+  // ROOT_OCT 0.05 held all the time was louder there than a low question note).
+  const ROOT = [[1, 0.075], [2, 0.045], [3, 0.014], [6, 0.007]], ROOT_HZ = 420, ROOT_OCT = 0.02, ROOT_UP = 1.5, OCT_UP = 3;
+  function rootVoice(dest, midi, t0, vel, swell, nodes, tStop) {
+    const level = (up) => {
+      const g = ctx.createGain();
+      if (swell > 0) {
+        g.gain.setValueAtTime(up, t0);
+        g.gain.setValueAtTime(up, t0 + swell / 2);
+        g.gain.linearRampToValueAtTime(1, t0 + swell);
+      }
+      g.connect(dest);
+      return g;
+    };
+    const lowG = level(ROOT_UP), octG = level(OCT_UP);
+    const f0 = hz(midi), parts = ROOT.map((x) => [x[0], x[1], lowG]);
+    for (const k of [2, 4, 8, 16]) {
+      const d = Math.abs(Math.log2(f0 * k / ROOT_HZ));
+      if (d < 1) parts.push([k, ROOT_OCT * Math.cos(d * Math.PI / 2), octG]);
+    }
+    for (const [k, a, g] of parts) {
+      for (const [d, share] of k === 1 ? [[1, 0.6], [1.0012, 0.4]] : [[1, 1]]) {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.frequency.value = f0 * k * d; og.gain.value = a * share * vel;
+        o.connect(og); og.connect(g);
+        o.start(t0); if (tStop) o.stop(tStop);
+        nodes.push(o);
+      }
+    }
+  }
+  function pad(bus, midis, t0, dur, fadeIn, vel, nodes, root, swell) {
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.5;
     const v = ctx.createGain(), fi = Math.max(0.02, fadeIn == null ? 2 : fadeIn), sum = PAD.reduce((a, b) => a + b, 0);
@@ -14898,8 +14936,9 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const tStop = dur ? t0 + Math.max(dur, fi) + 0.45 : null;
     if (dur) { v.gain.setValueAtTime(1, t0 + Math.max(dur, fi)); v.gain.linearRampToValueAtTime(0, t0 + Math.max(dur, fi) + 0.4); }
     lp.connect(v); v.connect(bus);
+    if (root && midis.length) { rootVoice(lp, Math.min(...midis), t0, vel, swell || 0, nodes, tStop); midis = midis.filter((m) => m !== Math.min(...midis)); }
     for (const m of midis) {
-      const f0 = hz(m), amp = 0.045 * vel / sum;
+      const f0 = hz(m), amp = 0.045 * vel / sum * (root ? 0.7 : 1);   // root: the octave and fifth step back 3 dB
       PAD.forEach((a, i) => {
         const pts = i === 0 ? [[1, 0.6], [1.0012, 0.4]] : [[1, 1]];
         for (const [d, share] of pts) {
@@ -14994,7 +15033,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       else if (e.kind === 'shell') for (const m of ms) piano(bus, m, t, dur, 0.10 * vel, nodes, 0.6);
       else if (e.kind === 'drone') for (const m of ms) organ(bus, m, t, dur, 0.05 * vel, nodes, 0.06);
       else if (e.kind === 'tick') tick(bus, t, !!e.accent, vel, nodes);
-      else if (e.kind === 'pad') pad(bus, ms, t, dur, e.fadeIn, vel, nodes);
+      else if (e.kind === 'pad') pad(bus, ms, t, dur, e.fadeIn, vel, nodes, !!e.root, e.swell || 0);
       else if (e.kind === 'ride') { ride(bus, t, vel, !!e.accent, nodes); end = Math.max(end, t + 1.2); continue; }
       else if (e.kind === 'rec' && e.buffer) { rec = recording(bus, e, t, nodes); end = Math.max(end, t + rec.dur); continue; }
       end = Math.max(end, t + dur);
@@ -15195,7 +15234,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     bus.connect(out);
     const t0 = o.at > 0 ? Math.max(ctx.currentTime + 0.02, o.at) : ctx.currentTime + LEAD;
     const padNodes = [], midis = (o.midis || []).slice();
-    if (midis.length) pad(bus, midis, t0, null, o.fadeIn == null ? (prev ? 0.8 : 2.5) : o.fadeIn, o.vel == null ? 1 : o.vel, padNodes);
+    if (midis.length) pad(bus, midis, t0, null, o.fadeIn == null ? (prev ? 0.8 : 2.5) : o.fadeIn, o.vel == null ? 1 : o.vel, padNodes, !!o.root, o.swell || 0);
     const beat = o.tempo > 0 ? 60 / o.tempo : null;
     bed = { ctx, bus, padNodes, rideNodes: [], t0, beat, bpb: Math.max(1, o.bpb || 4), midis, ride: o.ride && beat ? o.ride.slice() : null,
       rideBar: 0, rideNext: t0, hits: 0, timer: 0, band: null };
@@ -15487,6 +15526,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *                     warm: true     the band warm-up in Name it (SLP.tonal.warm / plan.band; SLP.earAudio.bed layers)
  *                     keep: true     the Keep the key exercise ('keep', ctx 'nodrone': tonic cue, no drone, Home checks)
  *                     stings: true   milestones get a sting (SLP.tonal.plan.sting over the bed) and onMilestone(ev) (banner)
+ *                     deepRoot: true the drone's root much louder + audible on a phone speaker, swelling when a key starts; and
+ *                                    one more bar of it before the first question in a new key (2026-12-12)
  *                     onMilestone({ id, text }) · settingsOpen() → bool (the settings are a screen of the host) ·
  *                     onRender() after each render (the host's own bits)
  *   getState() · setState(s)   the engine state (no prefs) for SLP.tonalSync; setState saves and renders (no push back)
@@ -15688,11 +15729,14 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     applyMutes();
     const T = TON(), tempo = ses.step ? null : ses.tempo;
     const midis = ses.ex === 'keep' ? [] : T.droneMidis(ses.keyPc);   // Keep the key: no drone (the ride keeps the time)
+    const root = has('deepRoot'), swell = root ? 2 * (tempo ? 240 / tempo : 3) : 0;   // two bars: the root says where home is
     ses.warmOn = warmable();
-    if (ses.warmOn) return A.bed.start({ out: out(), midis, tempo, bpb: 4, ride: null, at, band: bandOpts(ses.hands ? HF_LEVEL : ses.warm.level) });
+    if (ses.warmOn) return A.bed.start({ out: out(), midis, root, swell, tempo, bpb: 4, ride: null, at, band: bandOpts(ses.hands ? HF_LEVEL : ses.warm.level) });
     const ride = tempo && asks(ses.ex) ? T.plan.ride({ tempo, beats: 4, swing: 0.62 }) : null;
-    return A.bed.start({ out: out(), midis, tempo, bpb: 4, ride, at });
+    return A.bed.start({ out: out(), midis, root, swell, tempo, bpb: 4, ride, at });
   }
+  // the drone alone in a new key before its first question: 1 bar, with deepRoot 2 (the ear finds the new 1)
+  const keyBars = () => (has('deepRoot') ? 2 : 1);
   // plan.* results come as an array of events or { events, dur }
   function evDur(r) {
     const events = Array.isArray(r) ? r : (r && r.events) || [];
@@ -15955,7 +15999,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       startBed(T);
       status('New key: ' + TON().keyName(ses.keyPc) + '.');
       if (ses.ex === 'keep') { const qT = tonicCue(ses.step ? now() + 1.2 : T + (A.bed.bar || 3), 'key'); later(qT - 0.25, () => askAt(qT)); return; }
-      askAt(ses.step ? now() + 1.5 : T + (A.bed.bar || 3));
+      askAt(ses.step ? now() + 1.5 + 3 * (keyBars() - 1) : T + keyBars() * (A.bed.bar || 3));
       return;
     }
     ses.newKey = false;
@@ -16145,7 +16189,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         status('New key: ' + TON().keyName(ses.keyPc) + '.');
         ses.cycles = [];
         if (ses.ex === 'keep') { const qT = tonicCue(at + (A.bed.bar || 3), 'key'); later(qT - 0.3, () => planCycles(qT)); return; }
-        planCycles(at + (A.bed.bar || 3));
+        planCycles(at + keyBars() * (A.bed.bar || 3));
       });
     }
     if (!initial) return;
