@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8/9l85+V37JtIy1A5ztIQMcDDBGEaGRBs5te76WtZ5E='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m4BoyWzhGdel5jXo8mGmhzjNPrl8MnVzqj1uyvGSMwc='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EarTrainMine">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef0f3">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111317">
 <meta name="format-detection" content="telephone=no">
@@ -32,7 +32,6 @@
   --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px);
   color-scheme: light;
 }
-html.ios-short { --sa-b: 0px; }   /* iPhone Home Screen app drawn short of the screen: no home-indicator inset (main.js fitStandalone) */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111317; --panel: #1a1d23; --field: #14161b; --ink: #e3e5ea; --muted: #9aa1ad; --faint: #7f8693;
@@ -274,6 +273,11 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   #earTonal { --stage-h: 110px; --pad-h: 112px; }
   #earTonal > *, .ton-card > * { flex: none; }
   .ton-card { flex: 1 0 auto; }
+  /* The bottom inset (34 pt for the home bar) is mostly wasted, and the owner's iPhone asks for it under a page that ends 59 pt
+     above the home bar: it cut the map and made Play scroll (2026-12-12). 16 pt clears the home bar itself. CSS only: innerHeight
+     could not be trusted there. */
+  .etm-bottom { padding-bottom: max(6px, min(var(--sa-b), 16px)); }
+  #earTonal.scr { padding-top: 6px; padding-bottom: 6px; }
   .ton-head { height: 44px; }
   .ton-warm, .ton-warm[hidden] { display: flex !important; height: 44px; flex-wrap: nowrap; overflow: hidden; }
   .ton-warm[hidden], .ton-note[hidden] { visibility: hidden; }
@@ -3962,25 +3966,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (E().key(e)) e.preventDefault();
   }
 
-  // An iPhone Home Screen app (status bar black-translucent): iOS draws the page only 852 − 59 = 793 pt high (the status-bar
-  // height short), yet still reports a 34 pt home-indicator inset for a bottom edge the page never reaches. Seen on the owner's
-  // iPhone 2026-12-11: first an empty band under the tabs, then (sized to the screen) the tabs cut off. So when the page is
-  // short of the screen, drop the bottom inset (html.ios-short); the tabs then sit at the page's real bottom.
-  function fitStandalone() {
-    let short = false;
-    if (navigator.standalone === true && Math.max(screen.width, screen.height) < 1000) {
-      const portrait = matchMedia('(orientation: portrait)').matches;
-      const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-      short = innerHeight < full - 1;
-    }
-    document.documentElement.classList.toggle('ios-short', short);
-  }
-
   function init() {
     buildTabs();
-    fitStandalone();
-    addEventListener('resize', fitStandalone);
-    addEventListener('orientationchange', () => setTimeout(fitStandalone, 300));
     SLP.pwa.init({ ctx: () => ctx, status });
     E().init({ status, engine, song: () => ({ grid: { chords: ['Bb7'] } }), isActive: () => ui.screen === 'play',
       warm: true, keep: true, stings: true, deepRoot: true,
