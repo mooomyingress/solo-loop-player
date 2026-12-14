@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I53lBGm1IGFmGFmGUZn5mV/YZMDAKZOz7IxsSya5bmg=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-66mCP2ZIZJOA/XsTLOTkS7oupg7S+nNYMKFJty9t/RA=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -359,6 +359,10 @@ html:not(.is-phone).solo-on .gut.wave .free-ind { display: none; }
   padding: 4px 8px; min-height: 34px; min-width: 0;
 }
 #play { min-width: 72px; justify-content: center; }
+#playHere { padding: 0; aspect-ratio: 1; justify-content: center; flex: none; }
+#playHere svg { width: 15px; height: 15px; }
+#playHere svg.glyph { width: 11px; height: 11px; }
+#playHere .ln { stroke: var(--head); }
 .time { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .time #now { color: var(--ink); }
 /* the musical position at the playhead ("Chorus 2 · Bar 7 · Bb7"); fixed width so the controls after it never move */
@@ -394,6 +398,7 @@ html.is-phone #rateOut .to { display: none; }
 .bar.practice > .card.subloop { flex-shrink: 1; }
 html:not(.is-phone) #optBtn { display: none; }
 @media (max-width: 1400px) { .bar.transport .durw, .bar.transport .lw-s { display: none; } }
+@media (max-width: 1300px) { html:not(.is-phone) .bar.transport { gap: 5px; } html:not(.is-phone) .bar.transport #rate { width: 76px; } } /* room for the square button */
 /* Sub-loop card (shape of one pass): a card of its own between the transport and the options row. Radiogroup like Gap;
    the Window segment exists only while a fixed length is set. Start / Lead-in / Lead-out open inline under "Options". */
 .sl-t { font-size: 9.5px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); user-select: none; white-space: nowrap; }
@@ -1038,30 +1043,33 @@ html:not(.is-phone) #peekBtn { display: none; }
   .gut .free-ind { position: absolute; left: 8px; top: 92px; z-index: 2; padding: 0 8px; background: var(--panel); pointer-events: none; }
   .cv-empty { font-size: 14px; line-height: 1.4; }
 
-  /* transport: Play · To start · Loop | time + position ; speed presets + slider ; Trade + practice text + engine */
+  /* transport: Play · from the playhead (2026-12-15, his ask: one tap, a phone has no Shift) · To start · Loop | time + position ; speed presets + slider ; Trade + practice text + engine */
   .bar.transport {
-    grid-area: transport; display: grid; grid-template-columns: 76px 50px 50px minmax(0, 1fr); grid-template-rows: 48px 44px 44px;
+    grid-area: transport; display: grid; grid-template-columns: 70px 44px 47px 47px minmax(0, 1fr); grid-template-rows: 48px 44px 44px;
     column-gap: 5px; row-gap: 3px; padding: 4px 6px; border-radius: 10px; align-items: center;
   }
   .bar.transport > .sep, .bar.transport label[for="rate"] { display: none; }
-  #play { grid-row: 1; grid-column: 1; height: 48px; min-width: 0; font-size: 17px; border-radius: 10px; gap: 8px; }
-  #play svg.glyph { width: 14px; height: 14px; }
+  #play { grid-row: 1; grid-column: 1; height: 48px; min-width: 0; padding: 0 2px; font-size: 16px; border-radius: 10px; gap: 5px; }
+  #playHere { grid-row: 1; grid-column: 2; width: 44px; height: 48px; aspect-ratio: auto; border-radius: 10px; }
+  #playHere svg { width: 19px; height: 19px; }
+  #playHere svg.glyph { width: 17px; height: 17px; }
+  #play svg.glyph { width: 12px; height: 12px; flex: none; }
   #toStart, #loopToggle { grid-row: 1; height: 48px; padding: 0 2px; flex-direction: column; justify-content: center; gap: 2px; font-size: 11.5px; border-radius: 10px; }
-  #toStart { grid-column: 2; } #loopToggle { grid-column: 3; }
+  #toStart { grid-column: 3; } #loopToggle { grid-column: 4; }
   #toStart .ic, #loopToggle .ic { margin: 0; width: 18px; height: 18px; }
-  .bar.transport .time { grid-row: 1; grid-column: 4; align-self: start; margin: 3px 0 0 6px; font-size: 0; }
+  .bar.transport .time { grid-row: 1; grid-column: 5; align-self: start; margin: 3px 0 0 6px; font-size: 0; }
   .bar.transport .time #now { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
   .bar.transport .time #dur { display: none; }
   /* the readout line under the time: position in the form, then the engine status (ui-phone.js builds #phReadout) */
-  .bar.transport #phReadout { grid-row: 1; grid-column: 4; align-self: end; display: flex; min-width: 0; margin: 0 0 4px 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-  #phReadout .pos { flex: 0 1 auto; min-width: 0; width: auto; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: inherit; color: inherit; }
+  .bar.transport #phReadout { grid-row: 1; grid-column: 5; align-self: end; display: flex; min-width: 0; margin: 0 0 4px 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  #phReadout .pos { flex: none; max-width: 100%; width: auto; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: inherit; color: inherit; }
   #phReadout .pos.outside { color: var(--faint); }
-  #phReadout .engine { flex: none; font-size: inherit; color: var(--muted); }
+  #phReadout .engine { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: inherit; color: var(--muted); }
   #phReadout .engine:not(:empty)::before { content: " · "; white-space: pre; }
-  .bar.transport .presets { grid-row: 2; grid-column: 1 / span 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .bar.transport .presets { grid-row: 2; grid-column: 1 / -1; width: 186px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
   .bar.transport .presets button { padding: 0; gap: 0; justify-content: center; font-size: 14px; font-variant-numeric: tabular-nums; }
   .bar.transport .presets button::after { content: "%"; color: var(--muted); font-size: 12px; margin-left: 1px; }
-  .bar.transport .grp:not(.presets) { grid-row: 2; grid-column: 4; display: flex; gap: 6px; padding-left: 4px; min-width: 0; }
+  .bar.transport .grp:not(.presets) { grid-row: 2; grid-column: 1 / -1; margin-left: 191px; display: flex; gap: 6px; padding-left: 4px; min-width: 0; }
   #rate { flex: 1 1 auto; width: auto; min-width: 0; }
   #rateOut { min-width: 2.9em; font-size: 15px; font-weight: 600; }
   /* row 3 (2026-11-28, Dropout added the same day): Ladder (first, right under the speed) · Trade · Dropout, the three splits
@@ -1575,6 +1583,7 @@ html:not(.is-phone) #peekBtn { display: none; }
 
   <section class="bar transport" aria-label="Transport">
     <button id="play" type="button" class="primary" title="Play / pause (Space). A looped phrase starts again from its beginning; Shift-click (Shift+Space) resumes where it stopped"></button>
+    <button id="playHere" type="button" title="Play from the playhead (Shift+Space)" aria-label="Play from the playhead"></button>
     <button id="toStart" type="button" title="To the start of the current range (R)"><svg class="ic" aria-hidden="true"><use href="#i-tostart"/></svg>To start</button>
     <button id="loopToggle" type="button" aria-pressed="true" title="Loop on / off (L)"><svg class="ic" aria-hidden="true"><use href="#i-loop"/></svg>Loop</button>
     <span class="time mono"><span id="now">0:00.000</span><span class="durw"> / <span id="dur">-:--</span></span></span>
@@ -12467,9 +12476,10 @@ SLP.data.solo = {"about":"Wynton Kelly's solo, both hands, everything struck tog
 
   const STAR_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.95 4.1 4.45.55-3.28 3.08.84 4.42L8 11.6l-3.96 2.15.84-4.42L1.6 6.25l4.45-.55z"/></svg>';
   const PLAY_SVG = '<svg class="glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.8v8.4L9 5z"/></svg>';
+  const HERE_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="ln" d="M3.2 2v12" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M6.4 3.2v9.6L14 8z" fill="currentColor"/></svg>'; // the playhead's line, then play
   const PAUSE_SVG = '<svg class="glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1h2.4v8H1.5zM6.1 1h2.4v8H6.1z"/></svg>';
 
-  SLP.ui = { $, $$, h, ic, label, fmt, fmtLen, parseTime, armed, status, ask, download, cssVar, prefs, STAR_SVG, PLAY_SVG, PAUSE_SVG };
+  SLP.ui = { $, $$, h, ic, label, fmt, fmtLen, parseTime, armed, status, ask, download, cssVar, prefs, STAR_SVG, PLAY_SVG, PAUSE_SVG, HERE_SVG };
 })();
 // ---- app/ui-wave.js ----
 /* SLP.wave — the four canvases: overview, bar strip, zoom waveform, phrase lane.
@@ -14442,6 +14452,9 @@ SLP.data.solo = {"about":"Wynton Kelly's solo, both hands, everything struck tog
     const html = (playing ? U.PAUSE_SVG : U.PLAY_SVG) + (playing ? 'Pause' : 'Play');
     if (play.dataset.html !== html) { play.innerHTML = html; play.dataset.html = html; }
     play.disabled = !v.hasAudio;
+    const here = $('#playHere'); // one tap "from the playhead" (as Shift+Space); while it plays, pause
+    if (here.dataset.on !== String(playing)) { here.dataset.on = String(playing); here.innerHTML = playing ? U.PAUSE_SVG : U.HERE_SVG; here.title = playing ? 'Pause (the playhead stays here)' : 'Play from the playhead (Shift+Space)'; here.setAttribute('aria-label', playing ? 'Pause' : 'Play from the playhead'); }
+    here.disabled = !v.hasAudio;
     $('#toStart').disabled = !v.hasAudio;
     const lt = $('#loopToggle');
     lt.setAttribute('aria-pressed', String(v.song.loopOn));
@@ -14460,11 +14473,12 @@ SLP.data.solo = {"about":"Wynton Kelly's solo, both hands, everything struck tog
   // the musical position next to the time; written only when the text changes (called every frame)
   let lastPos = null;
   function pos(p) {
-    const k = p.text + '|' + p.outside;
+    const txt = SLP.phone && SLP.phone.on && p.short ? p.short : p.text; // a phone has room for the bar and the chord
+    const k = txt + '|' + p.text + '|' + p.outside;
     if (k === lastPos) return;
     lastPos = k;
     const el = $('#posOut');
-    el.textContent = p.text;
+    el.textContent = txt;
     el.classList.toggle('outside', !!p.outside);
     el.title = p.text ? (p.outside ? p.text + ': outside the form range (no chords, no chorus number there)' : p.text) + ' (Grid tab: bar grid, chord chart, form)'
       : 'Where the playhead is in the form: chorus · bar · chord (needs a bar grid: Grid tab)';
@@ -20410,7 +20424,7 @@ SLP.data.solo = {"about":"Wynton Kelly's solo, both hands, everything struck tog
     if (!g || t == null || !isFinite(t)) return { text: '', outside: false };
     const c = GH.chordAt(g, t);
     const text = (c.formChorus ? 'Chorus ' + c.formChorus + ' · ' : '') + 'Bar ' + c.barInChorus + (c.current ? ' · ' + c.current : '');
-    return { text, outside: !c.inForm };
+    return { text, short: text.replace(/^Chorus \d+ · /, ''), outside: !c.inForm };
   }
   function onFrame(M) {
     const tNow = M.playhead != null ? M.playhead : loop().a;
@@ -20693,6 +20707,7 @@ SLP.data.solo = {"about":"Wynton Kelly's solo, both hands, everything struck tog
     E.play();
   }
   $('#play').addEventListener('click', (e) => playPause(e.shiftKey));
+  $('#playHere').addEventListener('click', () => playPause(true)); // as Shift+Space
   $('#toStart').addEventListener('click', () => { if (needAudio()) E.restart(); });
   $('#loopToggle').addEventListener('click', () => { const v = !song().loopOn; S.setLoopOn(v); E.setLoopOn(v); });
   $('#rate').addEventListener('input', (e) => rateUser(Number(e.target.value) / 100));
