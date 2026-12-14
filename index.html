@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ztV9FbokFDtSIqjujjlrUpVB9Ni6i5yrQqsEAG4LIDM=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I53lBGm1IGFmGFmGUZn5mV/YZMDAKZOz7IxsSya5bmg=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -43,6 +43,8 @@
   --phrase-mid: rgba(14, 127, 116, 0.30);
   --on-phrase: #ffffff;
   --star: #b07f22;
+  --solo-note: #8fd3c8; --solo-ink: #06332d; --solo-left: #b9c6da; --solo-left-ink: #1d2a3d; --solo-as: #c3bbf3; --solo-as-ink: #241a63; --solo-as-soft: rgba(112, 96, 214, 0.13); --solo-as-text: #5a49c2;
+  --solo-now: #f0a63a; --solo-now-ink: #3a2100; --key-white: #fbfaf6; --key-black: #2b2d33; --key-line: #9a9ca3;
   --head: #d4442b;
   --head-soft: rgba(212, 68, 43, 0.55);
   --wave: #a7adb9;
@@ -81,6 +83,8 @@
     --phrase-mid: rgba(63, 191, 174, 0.34);
     --on-phrase: #08201d;
     --star: #d8a84a;
+    --solo-note: #4bb5a6; --solo-ink: #04231f; --solo-left: #7288a8; --solo-left-ink: #0a1220; --solo-as: #a598ee; --solo-as-ink: #1b1250; --solo-as-soft: rgba(150, 134, 240, 0.16); --solo-as-text: #b9aefa;
+    --solo-now: #f2ad45; --solo-now-ink: #2c1900; --key-white: #d9d8d3; --key-black: #1b1d22; --key-line: #77797f;
     --head: #ff7b5e;
     --head-soft: rgba(255, 123, 94, 0.55);
     --wave: #4c5364;
@@ -116,6 +120,8 @@
   --phrase-mid: rgba(63, 191, 174, 0.34);
   --on-phrase: #08201d;
   --star: #d8a84a;
+  --solo-note: #4bb5a6; --solo-ink: #04231f; --solo-left: #7288a8; --solo-left-ink: #0a1220; --solo-as: #a598ee; --solo-as-ink: #1b1250; --solo-as-soft: rgba(150, 134, 240, 0.16); --solo-as-text: #b9aefa;
+  --solo-now: #f2ad45; --solo-now-ink: #2c1900; --key-white: #d9d8d3; --key-black: #1b1d22; --key-line: #77797f;
   --head: #ff7b5e;
   --head-soft: rgba(255, 123, 94, 0.55);
   --wave: #4c5364;
@@ -293,6 +299,40 @@ label.lbl .ic { margin: 0; }
 .sp-when { color: var(--faint); font-size: 12px; }
 .audioname.hint { color: var(--warn); }
 kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong); border-radius: 3px; padding: 0 4px; background: var(--field); }
+
+/* the Solo section (2026-12-13, Mac only): keyboard + lane of the soloist's notes, above the waveform, which shrinks to its
+   smallest useful height. html.solo-on: open · html.solo-fold: one line · neither: not there (a phone, a song without notes) */
+.solo { display: none; }
+html:not(.is-phone).solo-on .app { grid-template-rows: auto minmax(252px, 1fr) 152px auto auto minmax(0, 372px) auto; }
+@media (min-height: 741px) { html:not(.is-phone).solo-on .app { grid-template-rows: auto minmax(min(36vh, 390px), 1fr) 152px auto auto minmax(0, 372px) auto; } }
+html:not(.is-phone).solo-fold .app { grid-template-rows: auto auto minmax(254px, 1fr) auto auto minmax(0, 372px) auto; }
+html:not(.is-phone).solo-on .solo, html:not(.is-phone).solo-fold .solo { display: grid; grid-template-rows: 28px; position: relative; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+html:not(.is-phone).solo-on .solo { grid-template-rows: 28px 58px minmax(0, 1fr); }
+html.solo-fold .solo-keys, html.solo-fold .solo-lane, html.solo-fold #soloShow, html.solo-fold #soloLeft, html.solo-fold #soloLabels, html.solo-fold .solo .lbl { display: none; }
+html:not(.is-phone).solo-on .lanes { grid-template-rows: 30px 21px minmax(40px, 1fr) 27px; }
+html:not(.is-phone).solo-on .gut.wave { gap: 2px; }
+html:not(.is-phone).solo-on .gut.wave button { font-size: 11px; height: 18px; line-height: 16px; min-height: 0; }
+html:not(.is-phone).solo-on .gut.wave .free-ind { display: none; }
+.solo-head { display: flex; align-items: center; gap: 8px; padding: 0 6px; min-width: 0; }
+.solo-head button { height: 20px; }
+#soloFold { font-weight: 600; padding: 0 8px 0 5px; gap: 5px; border-color: transparent; background: transparent; }
+#soloFold svg { width: 9px; height: 9px; transition: transform 0.12s; }
+#soloFold[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.solo-what { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.solo-keys, .solo-lane { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); border-top: 1px solid var(--line); min-height: 0; }
+.solo .gut { border-right: 1px solid var(--line); color: var(--muted); font-size: 11px; display: flex; align-items: center; padding: 0 6px; }
+.solo .cv { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.solo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#soloEmpty { top: 34px; }
+.solo-pop { position: absolute; z-index: 30; width: max-content; max-width: 440px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px; padding: 9px 11px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); display: grid; gap: 8px; }
+.solo-pop .sp-t { font-weight: 600; }
+.solo-pop .sp-m { color: var(--muted); font-size: 12px; }
+.solo-pop .sp-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.solo-pop .sp-n { color: var(--muted); font-size: 11px; margin-left: 6px; font-weight: 400; }
+.solo-pop button.on { border-color: var(--solo-as-text); background: var(--solo-as-soft); font-weight: 600; }
+.solo-pop .sp-in { width: 74px; height: 24px; padding: 0 6px; }
+.solo-pop .sp-err { color: var(--warn); font-size: 12px; }
+.solo-pop .sp-c { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; justify-self: start; }
 
 /* waveform lanes */
 .lanes { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); grid-template-rows: 44px 23px minmax(150px, 1fr) 31px; min-height: 0; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -619,7 +659,12 @@ html:not(.is-phone) #peekBtn { display: none; }
 .chords-l select { width: 58px; height: 22px; font-size: 11.5px; padding: 0 2px; }
 #snapSeg > button { padding: 0 7px; }
 /* short windows: smaller pictures and no step legend, so the Phrase tab needs no scrolling at 1100x700 */
+/* a very short window with the Solo section open: the Next phrase line gives its room to the phrase list (fold Solo to have it) */
+@media (max-height: 740px) { html:not(.is-phone).solo-on .phrases .adv-line { display: none; } }
 @media (max-height: 820px) {
+  html:not(.is-phone).solo-on .app { grid-template-rows: auto minmax(max(184px, calc(100vh - 524px)), 1fr) 116px auto auto minmax(0, 372px) auto; }
+  html:not(.is-phone).solo-on .solo { grid-template-rows: 25px 38px minmax(0, 1fr); }
+  html:not(.is-phone).solo-on .lanes { grid-template-rows: 22px 20px minmax(38px, 1fr) 24px; }
   .pic-box.ph { height: 76px; }
   .pic-box.lp { height: 64px; }
   .steplegend { display: none; }
@@ -973,7 +1018,10 @@ html:not(.is-phone) #peekBtn { display: none; }
   .lanes .row-phr { grid-row: 5; grid-column: 1; }
   .lanes .row-ov, .lanes .row-bars, .lanes .row-wave, .lanes .row-phr { border-top: 0; }
   .lanes .row-bars, .lanes .row-wave, .lanes .row-phr { border-top: 1px solid var(--line); }
-  .lanes canvas { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  /* a long press never selects words (2026-12-15, his screenshot: Play with the blue handles and Copy / Look Up / Translate);
+     text fields keep it: iOS does not let you type in a field whose text cannot be selected */
+  html.is-phone body, html.is-phone body *:not(input):not(textarea):not([contenteditable]) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  html.is-phone input, html.is-phone textarea { -webkit-user-select: text; user-select: text; }
   .gut.wave button { height: 44px; min-width: 44px; padding: 0 9px; font-size: 14px; }
   .lanes .gut.wave { gap: 6px; padding: 0 2px; }
   /* Loop | Phrase as one two-segment toggle; the phrase steppers as icon buttons (accessible names on the buttons) */
@@ -1490,6 +1538,21 @@ html:not(.is-phone) #peekBtn { display: none; }
       <div class="menu phone-menu" id="phoneMenu" role="menu" aria-label="Menu" hidden></div>
     </div>
   </header>
+
+  <section class="solo" id="solo" aria-label="Solo notes">
+    <div class="solo-head">
+      <button type="button" id="soloFold" aria-expanded="true" aria-controls="cvSolo"><svg class="glyph" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5h7L5 7.5z"/></svg>Solo</button>
+      <span class="solo-what" id="soloWhat"></span>
+      <span class="spacer"></span>
+      <span class="lbl" id="soloLabL">Labels</span>
+      <span class="seg" id="soloLabels" role="radiogroup" aria-labelledby="soloLabL"><button type="button" role="radio" aria-checked="true" data-v="degrees" title="The note's place in the chord (or in the chord it is played as)">Degrees</button><button type="button" role="radio" aria-checked="false" data-v="names" title="The note's name">Names</button></span>
+      <button type="button" id="soloLeft" aria-pressed="true" title="Show or hide the left hand (grey-blue). Which hand plays a note is an estimate: click a note to move it">Left hand</button>
+      <button type="button" id="soloShow" aria-pressed="false" title="Show or hide the notes (V). Hold V: a peek, hidden again when you let go">Show notes</button>
+    </div>
+    <div class="solo-keys"><div class="gut">Keys</div><div class="cv"><canvas id="cvKeys" role="img" aria-label="Keyboard: the notes sounding now"></canvas></div></div>
+    <div class="solo-lane"><div class="gut">Notes</div><div class="cv"><canvas id="cvSolo" role="img" aria-label="The solo's notes. Click a chord: what the solo plays over it. Click a note: correct it."></canvas><div class="cv-empty" id="soloEmpty" hidden></div></div></div>
+    <div class="solo-pop" id="soloPop" role="dialog" aria-label="Solo note settings" hidden></div>
+  </section>
 
   <section class="lanes" aria-label="Waveforms">
     <div class="gut">Track</div>
@@ -4253,6 +4316,7 @@ SLP.data = SLP.data || {};
 SLP.data.song = {"title":"Freddie Freeloader","artist":"Miles Davis","rate":0.7,"sourceDuration":586.4,"grid":null,"loops":[{"uuid":"958FA41D-4B8E-4ED8-8790-6A2A34E8069E","name":"chorus 1","a":44.63399092970521,"b":67.46700680272109,"phrases":[]},{"uuid":"1918B680-C6A1-4637-A9D1-3AE37C612865","name":"chorus 2","a":64.99555969238281,"b":90.30002267573695,"phrases":[]},{"uuid":"EFBC49D9-47AA-4ECA-B7A7-FC16429998B2","name":"chorus 3","a":87.48299319727892,"b":112.65860066762961,"phrases":[]},{"uuid":"1BD9C48D-AC10-43CA-A27B-55FC6C243433","name":"chorus 4","a":109.9590022675737,"b":135.17197278911564,"phrases":[]},{"uuid":"FFFA770D-9228-4950-B950-6574E98B57BB","name":"the whole solo","a":44.651995464852604,"b":135.17197278911564,"phrases":[]}],"template":{"version":1,"trackData":[{"reTuneParams":{"linePanMode":0,"filePanMode":1,"stereoSeparationLowFreq":150,"stereoSeparationHighFreq":8000,"fileCCCFreq":3000,"fileCCCOctaves":2,"filePan":0,"lineGain":1,"fileGain":1,"lineMono":1,"linePan":0,"fileMono":0,"stereoSeparationPanWidth":0.30000001192092896,"stereoSeparationAttenuation":1,"fileCCCState":0,"stereoSeparationMute":1,"tempo":0,"stereoSeparationPanCenter":0.5,"stereoSeparationBypass":1,"pitch":0},"loopPositionA":44.651995464852604,"loopTrainerEndAction":0,"mediaEffects":{},"pitch":0,"stereoSeparationHighFreq":8000,"equalizerBypassed":1,"playbackDuration":586.4,"loopTrainerTempoEnabled":1,"filePanMode":1,"lastAccessedDate":815998356.643558,"lineGain":1,"albumTitle":"Kind of Blue (Legacy Edition)","version":0,"loopTrainerNumLoops":10,"persistentID":8863890,"loopTrainerEndTempo":0,"loopTrainerEndPitch":2,"persistentIDAsString":"8863890","fileGain":1,"tempo":-30,"loopPositionB":135.17197278911564,"reTuneEnabled":0,"loopTrainerStartPitch":-2,"bpm":128,"lyricsType":0,"stereoSeparationBypass":1,"stereoSeparationPanCenter":0.5,"playbackEndTime":586.4,"cachedAudioDataURL":"file:///var/mobile/Containers/Data/Application/E1C066D0-9F64-42FF-99E9-A657E2839293/Library/Private%20Documents/8863890.m4a","stereoSeparationPanWidth":0.30000001192092896,"audioFilePan":0,"lineMono":1,"lineEQ":{"bypass":1,"equalizerFilters":[]},"inputEffects":{},"stereoSeparationMute":1,"linePanMode":0,"loopTrainerRepeatStepAsNumber":1,"audioMarks":[{"changePlaybackParams":{"linePanMode":0,"filePanMode":1,"stereoSeparationLowFreq":150,"stereoSeparationHighFreq":8000,"fileCCCFreq":3000,"fileCCCOctaves":2,"filePan":0,"lineGain":1,"fileGain":1,"lineMono":1,"linePan":0,"fileMono":0,"stereoSeparationPanWidth":0.30000001192092896,"stereoSeparationAttenuation":1,"fileCCCState":0,"stereoSeparationMute":1,"tempo":0,"stereoSeparationPanCenter":0.5,"stereoSeparationBypass":1,"pitch":0},"delayTime":0,"loopTime":135.17197278911564,"time":109.9590022675737,"audioMarkType":1,"shortLabel":"4","uuid":"1BD9C48D-AC10-43CA-A27B-55FC6C243433","changeIncremental":0,"changeFlags":0,"label":"chorus 4","bpm":0,"changePeriod":0,"loopRepeatCount":0},{"changePlaybackParams":{"linePanMode":0,"filePanMode":1,"stereoSeparationLowFreq":150,"stereoSeparationHighFreq":8000,"fileCCCFreq":3000,"fileCCCOctaves":2,"filePan":0,"lineGain":1,"fileGain":1,"lineMono":1,"linePan":0,"fileMono":0,"stereoSeparationPanWidth":0.30000001192092896,"stereoSeparationAttenuation":1,"fileCCCState":0,"stereoSeparationMute":1,"tempo":0,"stereoSeparationPanCenter":0.5,"stereoSeparationBypass":1,"pitch":0},"delayTime":0,"loopTime":135.17197278911564,"time":44.651995464852604,"audioMarkType":1,"shortLabel":"Wh","uuid":"FFFA770D-9228-4950-B950-6574E98B57BB","changeIncremental":0,"changeFlags":0,"label":"the whole solo","bpm":0,"changePeriod":0,"loopRepeatCount":0},{"changePlaybackParams":{"linePanMode":0,"filePanMode":1,"stereoSeparationLowFreq":150,"stereoSeparationHighFreq":8000,"fileCCCFreq":3000,"fileCCCOctaves":2,"filePan":0,"lineGain":1,"fileGain":1,"lineMono":1,"linePan":0,"fileMono":0,"stereoSeparationPanWidth":0.30000001192092896,"stereoSeparationAttenuation":1,"fileCCCState":0,"stereoSeparationMute":1,"tempo":0,"stereoSeparationPanCenter":0.5,"stereoSeparationBypass":1,"pitch":0},"delayTime":0,"loopTime":112.65860066762961,"time":87.48299319727892,"audioMarkType":1,"shortLabel":"3","uuid":"EFBC49D9-47AA-4ECA-B7A7-FC16429998B2","changeIncremental":0,"changeFlags":0,"label":"chorus 3","bpm":0,"changePeriod":0,"loopRepeatCount":0},{"changePlaybackParams":{"linePanMode":0,"filePanMode":1,"stereoSeparationLowFreq":150,"stereoSeparationHighFreq":8000,"fileCCCFreq":3000,"fileCCCOctaves":2,"filePan":0,"lineGain":1,"fileGain":1,"lineMono":1,"linePan":0,"fileMono":0,"stereoSeparationPanWidth":0.30000001192092896,"stereoSeparationAttenuation":1,"fileCCCState":0,"stereoSeparationMute":1,"tempo":0,"stereoSeparationPanCenter":0.5,"stereoSeparationBypass":1,"pitch":0},"delayTime":0,"loopTime":67.46700680272109,"time":44.63399092970521,"audioMarkType":1,"uuid":"958FA41D-4B8E-4ED8-8790-6A2A34E8069E","changeIncremental":0,"changeFlags":0,"label":"chorus 1","bpm":0,"changePeriod":0,"loopRepeatCount":0},{"changePlaybackParams":{"linePanMode":0,"filePanMode":1,"stereoSeparationLowFreq":150,"stereoSeparationHighFreq":8000,"fileCCCFreq":3000,"fileCCCOctaves":2,"filePan":0,"lineGain":1,"fileGain":1,"lineMono":1,"linePan":0,"fileMono":0,"stereoSeparationPanWidth":0.30000001192092896,"stereoSeparationAttenuation":1,"fileCCCState":0,"stereoSeparationMute":1,"tempo":0,"stereoSeparationPanCenter":0.5,"stereoSeparationBypass":1,"pitch":0},"delayTime":0,"loopTime":90.30002267573695,"time":64.99555969238281,"audioMarkType":1,"shortLabel":"2","uuid":"1918B680-C6A1-4637-A9D1-3AE37C612865","changeIncremental":0,"changeFlags":0,"label":"chorus 2","bpm":0,"changePeriod":0,"loopRepeatCount":0}],"fileMono":0,"beatStart":-1,"loopTrainerPitchEnabled":0,"keyIndex":0,"dateAdded":815774448.470076,"linePan":0,"equalizerFilters":[],"stereoSeparationLowFreq":150,"artist":"Miles Davis","title":"Freddie Freeloader","playbackStartTime":0,"loopTrainerStartTempo":-50,"stereoSeparationAttenuation":1}]}};
 SLP.data.grid = {"beatsPerBar":4,"barsPerChorus":12,"firstBar":9,"bars":[37.2881,39.1776,41.0426,42.8991,44.7823,46.6439,48.5205,50.3788,52.239,54.1081,55.953,57.7998,59.6438,61.491,63.3444,65.1828,67.02,68.8856,70.7341,72.5854,74.4504,76.3076,78.1855,80.0274,81.8623,83.7447,85.624,87.5027,89.3613,91.2455,93.1306,95.0013,96.8795,98.7537,100.6223,102.5018,104.365,106.2209,108.0732,109.9376,111.843,113.7385,115.6155,117.497,119.364,121.2191,123.0905,124.9739,126.8255,128.6881,130.578,132.4169,134.3427,136.1869,138.0833],"chords":["Bb7","Bb7","Bb7","Bb7","Eb7","Eb7","Bb7","Bb7","F7","Eb7","Ab7","Ab7"],"form":{"start":4,"choruses":4},"bpm":128.63,"notes":"Bar lines = every 4th beat from SLP.beats.track over the whole track, unedited. Timing check: bar line minus the drum-cymbal attack (right channel, >5 kHz) median +4.3 ms, 54/55 within 20 ms, worst 58 ms (the trumpet entry at the end of the solo, where the beat intervals stay even, so the check rather than the beat is probably off). Bar phase: walking-bass root share is highest on the chosen beat 1 and the bass changes chord exactly on it (Eb7 bar 5, Bb7 bar 7, F7 bar 9, Eb7 bar 10, Ab7 bar 11); hi-hat and ride skip notes fall on 2 and 4. Chorus phase: the first beat of the track (0.37 s) is bar 1 of the head; counting 24 head bars lands on solo bar 1, and a separate 12-bar harmonic scan of each chorus window picks the same rotation in 9 of 10 windows from 0 to 224 s, including every head and solo chorus (the miss is a later solo, margin 0.005: no decision). Texture check (beats_texture_eval.py): the horns play until bar 12 beat 3 of the second head chorus and the piano-only texture starts on solo bar 1; the trumpet re-enters with a two-beat pickup on bar 12 beat 3 of chorus 4. Solo chorus downbeats 44.782, 67.020, 89.361, 111.843; solo ends 134.343. Mean 128.63 bpm; choruses 129.51, 128.91, 128.1, 128.0 bpm (slight slowing). Not checked by ear. Form range (2026-11): the 4 solo choruses, bar line index 4 (44.782 s) to index 52 (134.343 s); bar-line times unchanged."};
 SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,"end":44.693},{"t":44.7332,"strength":0.091,"end":44.768},{"t":45.1338,"strength":0.416,"end":45.517},{"t":45.2557,"strength":0.803,"end":45.517},{"t":45.4066,"strength":0.806,"end":45.517},{"t":45.5924,"strength":0.528,"end":45.697},{"t":45.7259,"strength":0.768,"end":46.312},{"t":46.0916,"strength":0.948,"end":46.312},{"t":46.1961,"strength":0.675,"end":46.312},{"t":47.1481,"strength":0.608,"end":47.421},{"t":47.479,"strength":0.779,"end":48.042},{"t":47.6067,"strength":0.3,"end":48.042},{"t":47.6938,"strength":0.3,"end":48.042},{"t":47.9898,"strength":0.555,"end":48.042},{"t":48.0479,"strength":0.466,"end":48.419},{"t":48.2104,"strength":0.4,"end":48.419},{"t":48.373,"strength":0.161,"end":48.419},{"t":48.4368,"strength":0.238,"end":48.46},{"t":48.6458,"strength":0.081,"end":48.669},{"t":48.9593,"strength":1,"end":48.982},{"t":49.3308,"strength":1,"end":49.766},{"t":49.4411,"strength":1,"end":49.766},{"t":49.801,"strength":1,"end":50.091},{"t":49.9229,"strength":0.973,"end":50.091},{"t":50.01,"strength":0.3,"end":50.091},{"t":50.3641,"strength":0.219,"end":50.387},{"t":50.8517,"strength":0.663,"end":51.148},{"t":51.1652,"strength":1,"end":51.612},{"t":51.2987,"strength":0.884,"end":51.612},{"t":51.6528,"strength":0.76,"end":51.821},{"t":51.8037,"strength":0.4,"end":51.827},{"t":52.1288,"strength":0.047,"end":52.152},{"t":52.5932,"strength":0.626,"end":52.698},{"t":52.7383,"strength":0.406,"end":52.965},{"t":53.0112,"strength":1,"end":53.336},{"t":53.1853,"strength":0.951,"end":53.336},{"t":53.2492,"strength":0.921,"end":53.336},{"t":53.5278,"strength":0.4,"end":53.557},{"t":53.6671,"strength":1,"end":54.068},{"t":53.789,"strength":1,"end":54.068},{"t":54.0967,"strength":0.608,"end":54.497},{"t":54.1896,"strength":0.59,"end":54.497},{"t":54.5785,"strength":0.436,"end":54.985},{"t":54.6714,"strength":0.427,"end":54.985},{"t":54.7817,"strength":0.4,"end":54.985},{"t":54.892,"strength":0.563,"end":54.985},{"t":55.0197,"strength":0.557,"end":55.043},{"t":55.368,"strength":0.733,"end":55.676},{"t":55.426,"strength":0.66,"end":55.676},{"t":55.4957,"strength":0.3,"end":55.676},{"t":55.7395,"strength":0.4,"end":55.763},{"t":55.8324,"strength":0.4,"end":55.856},{"t":55.9659,"strength":0.026,"end":55.989},{"t":56.3084,"strength":0.858,"end":56.442},{"t":56.4709,"strength":0.482,"end":56.575},{"t":56.6219,"strength":0.4,"end":56.709},{"t":56.7728,"strength":0.622,"end":57.057},{"t":56.9121,"strength":0.521,"end":57.057},{"t":57.1907,"strength":0.913,"end":57.33},{"t":57.3533,"strength":0.511,"end":57.585},{"t":57.6726,"strength":0.4,"end":57.783},{"t":57.8235,"strength":0.4,"end":57.847},{"t":57.9338,"strength":0.577,"end":58.096},{"t":58.6014,"strength":0.764,"end":58.932},{"t":58.7987,"strength":0.698,"end":58.932},{"t":59.0658,"strength":0.4,"end":59.176},{"t":59.2457,"strength":0.97,"end":59.478},{"t":59.5127,"strength":1,"end":59.995},{"t":59.7624,"strength":0.906,"end":59.995},{"t":59.9365,"strength":0.643,"end":59.995},{"t":60.012,"strength":0.934,"end":60.389},{"t":60.1803,"strength":0.859,"end":60.389},{"t":60.4415,"strength":0.438,"end":60.656},{"t":60.5983,"strength":0.4,"end":60.656},{"t":60.9059,"strength":0.4,"end":60.929},{"t":61.0395,"strength":1,"end":61.237},{"t":61.3761,"strength":1,"end":61.574},{"t":61.6025,"strength":0.4,"end":61.626},{"t":61.8231,"strength":0.4,"end":61.846},{"t":62.2701,"strength":0.513,"end":62.392},{"t":62.4559,"strength":0.126,"end":62.502},{"t":62.8854,"strength":1,"end":63.071},{"t":63.0886,"strength":0.444,"end":63.152},{"t":63.2105,"strength":1,"end":63.402},{"t":63.4369,"strength":1,"end":63.739},{"t":63.791,"strength":0.4,"end":64},{"t":64.1335,"strength":0.674,"end":64.25},{"t":64.2728,"strength":0.548,"end":64.54},{"t":64.6211,"strength":0.663,"end":64.795},{"t":65.0739,"strength":0.4,"end":65.202},{"t":65.5383,"strength":0.793,"end":65.753},{"t":65.6951,"strength":0.622,"end":65.753},{"t":65.8518,"strength":0.659,"end":65.927},{"t":65.9679,"strength":0.4,"end":66.067},{"t":66.1014,"strength":1,"end":66.281},{"t":66.4149,"strength":0.809,"end":66.554},{"t":66.4787,"strength":0.628,"end":66.554},{"t":66.5774,"strength":0.62,"end":66.949},{"t":66.7632,"strength":0.766,"end":66.949},{"t":66.9257,"strength":0.3,"end":66.949},{"t":67.036,"strength":0.705,"end":67.239}],"phrases":[{"a":45.104,"b":46.342},{"a":47.118,"b":48.449},{"a":48.929,"b":50.121},{"a":50.822,"b":51.857},{"a":52.563,"b":55.886},{"a":56.278,"b":58.126},{"a":58.571,"b":62.422},{"a":62.855,"b":64.825},{"a":65.508,"b":67.269}]},"chorus 2":{"onsets":[{"t":65.0739,"strength":0.3,"end":65.492},{"t":65.399,"strength":0.194,"end":65.492},{"t":65.5383,"strength":0.899,"end":65.834},{"t":65.6951,"strength":0.795,"end":65.834},{"t":65.8518,"strength":0.828,"end":65.939},{"t":65.9679,"strength":0.545,"end":66.299},{"t":66.1014,"strength":1,"end":66.299},{"t":66.4149,"strength":0.943,"end":66.572},{"t":66.4787,"strength":0.759,"end":66.572},{"t":66.5774,"strength":0.741,"end":66.961},{"t":66.7632,"strength":0.878,"end":66.961},{"t":66.9257,"strength":0.3,"end":66.961},{"t":67.036,"strength":0.781,"end":67.245},{"t":67.8429,"strength":0.3,"end":67.959},{"t":67.9764,"strength":0.466,"end":68.22},{"t":68.1099,"strength":0.4,"end":68.22},{"t":68.3712,"strength":0.608,"end":68.592},{"t":68.4524,"strength":0.74,"end":68.592},{"t":68.5569,"strength":0.4,"end":68.592},{"t":68.615,"strength":0.4,"end":68.644},{"t":69.3754,"strength":0.7,"end":69.515},{"t":69.5438,"strength":0.778,"end":69.625},{"t":69.6715,"strength":0.541,"end":70.037},{"t":69.8398,"strength":0.962,"end":70.037},{"t":69.9849,"strength":0.784,"end":70.037},{"t":70.101,"strength":1,"end":70.554},{"t":70.2868,"strength":0.916,"end":70.554},{"t":70.5829,"strength":0.785,"end":71.216},{"t":70.7802,"strength":0.756,"end":71.216},{"t":70.9312,"strength":0.909,"end":71.216},{"t":70.995,"strength":0.824,"end":71.216},{"t":71.0705,"strength":0.966,"end":71.216},{"t":71.1808,"strength":0.3,"end":71.216},{"t":71.2446,"strength":0.4,"end":71.378},{"t":71.4594,"strength":0.842,"end":71.483},{"t":71.5755,"strength":0.654,"end":71.68},{"t":71.6336,"strength":0.511,"end":71.68},{"t":71.6916,"strength":0.4,"end":71.744},{"t":72.0225,"strength":0.469,"end":72.069},{"t":72.127,"strength":0.734,"end":72.237},{"t":72.185,"strength":0.573,"end":72.237},{"t":73.3518,"strength":0.541,"end":73.375},{"t":73.555,"strength":0.996,"end":74.739},{"t":73.7001,"strength":1,"end":74.739},{"t":73.8395,"strength":1,"end":74.739},{"t":74.002,"strength":1,"end":74.739},{"t":74.1587,"strength":1,"end":74.739},{"t":74.3039,"strength":1,"end":74.739},{"t":74.449,"strength":0.868,"end":74.739},{"t":74.5941,"strength":0.942,"end":74.739},{"t":74.7799,"strength":0.538,"end":74.902},{"t":75.401,"strength":0.4,"end":75.691},{"t":75.4997,"strength":0.4,"end":75.691},{"t":75.5926,"strength":0.4,"end":75.691},{"t":75.7203,"strength":0.4,"end":75.767},{"t":75.8944,"strength":0.4,"end":75.952},{"t":76.0337,"strength":0.95,"end":76.597},{"t":76.1847,"strength":1,"end":76.597},{"t":76.3588,"strength":1,"end":76.597},{"t":76.6549,"strength":1,"end":76.765},{"t":76.7826,"strength":0.624,"end":76.893},{"t":76.858,"strength":0.504,"end":76.893},{"t":76.9451,"strength":0.635,"end":76.986},{"t":77.0148,"strength":0.775,"end":77.241},{"t":77.1077,"strength":0.946,"end":77.241},{"t":77.2412,"strength":0.459,"end":77.264},{"t":77.5895,"strength":0.479,"end":77.706},{"t":77.7636,"strength":0.536,"end":77.816},{"t":78.6634,"strength":0.781,"end":78.745},{"t":78.7853,"strength":0.652,"end":78.884},{"t":78.8898,"strength":0.452,"end":78.983},{"t":78.9943,"strength":0.682,"end":79.215},{"t":79.1336,"strength":0.496,"end":79.215},{"t":79.2439,"strength":0.848,"end":79.459},{"t":79.3774,"strength":0.5,"end":79.459},{"t":79.4761,"strength":0.3,"end":79.586},{"t":79.6038,"strength":0.473,"end":79.702},{"t":79.7141,"strength":0.4,"end":79.819},{"t":79.9579,"strength":0.169,"end":79.999},{"t":80.0276,"strength":0.4,"end":80.312},{"t":80.1321,"strength":0.806,"end":80.312},{"t":81.2234,"strength":0.938,"end":81.519},{"t":81.3453,"strength":0.3,"end":81.519},{"t":81.415,"strength":0.907,"end":81.519},{"t":81.5427,"strength":0.468,"end":81.885},{"t":81.6994,"strength":0.979,"end":81.885},{"t":81.8968,"strength":0.969,"end":82.251},{"t":81.9664,"strength":0.941,"end":82.251},{"t":82.2799,"strength":0.3,"end":82.303},{"t":82.6979,"strength":0.4,"end":82.768},{"t":82.8024,"strength":0.97,"end":83.278},{"t":82.9823,"strength":0.891,"end":83.278},{"t":83.139,"strength":0.4,"end":83.278},{"t":83.6325,"strength":0.4,"end":83.656},{"t":83.7486,"strength":0.759,"end":84.155},{"t":84.1143,"strength":0.4,"end":84.155},{"t":84.2304,"strength":0.813,"end":84.764},{"t":84.5787,"strength":0.56,"end":84.764},{"t":85.0895,"strength":0.405,"end":85.136},{"t":85.1708,"strength":1,"end":85.664},{"t":85.4668,"strength":0.605,"end":85.664},{"t":85.6352,"strength":0.73,"end":85.664},{"t":85.9777,"strength":0.925,"end":86.256},{"t":86.0473,"strength":0.3,"end":86.256},{"t":86.5582,"strength":0.3,"end":86.785},{"t":86.8078,"strength":0.161,"end":86.831},{"t":86.8949,"strength":0.3,"end":87.4},{"t":87.0574,"strength":0.298,"end":87.4},{"t":87.1155,"strength":0.4,"end":87.4},{"t":87.3593,"strength":0.151,"end":87.4},{"t":87.4812,"strength":0.3,"end":88.091},{"t":87.8585,"strength":0.508,"end":88.091},{"t":87.9688,"strength":0.452,"end":88.091},{"t":88.1197,"strength":0.545,"end":88.671},{"t":88.2881,"strength":1,"end":88.671},{"t":88.468,"strength":0.925,"end":88.671},{"t":88.5609,"strength":0.3,"end":88.671},{"t":88.7641,"strength":0.3,"end":88.869},{"t":88.886,"strength":0.922,"end":89.199},{"t":89.0834,"strength":0.413,"end":89.199},{"t":89.3446,"strength":0.104,"end":89.42},{"t":89.8438,"strength":1,"end":90.146},{"t":89.9367,"strength":0.97,"end":90.146},{"t":90.0354,"strength":0.3,"end":90.146},{"t":90.1166,"strength":0.812,"end":90.146},{"t":90.1863,"strength":0.98,"end":90.506}],"phrases":[{"a":65.369,"b":67.275},{"a":67.813,"b":68.674},{"a":69.345,"b":72.267},{"a":73.322,"b":74.932},{"a":75.371,"b":77.846},{"a":78.633,"b":80.342},{"a":81.193,"b":82.281},{"a":82.668,"b":86.286},{"a":87.829,"b":89.229},{"a":89.814,"b":90.3}]},"chorus 3":{"onsets":[{"t":87.8585,"strength":0.53,"end":88.108},{"t":87.9688,"strength":0.48,"end":88.108},{"t":88.1197,"strength":0.578,"end":88.671},{"t":88.2881,"strength":1,"end":88.671},{"t":88.468,"strength":0.974,"end":88.671},{"t":88.5609,"strength":0.3,"end":88.671},{"t":88.7641,"strength":0.557,"end":88.869},{"t":88.886,"strength":0.922,"end":89.298},{"t":89.0834,"strength":0.466,"end":89.298},{"t":89.3446,"strength":0.14,"end":89.432},{"t":89.8438,"strength":1,"end":90.146},{"t":89.9367,"strength":0.987,"end":90.146},{"t":90.0354,"strength":0.922,"end":90.146},{"t":90.1166,"strength":0.837,"end":90.146},{"t":90.1863,"strength":0.98,"end":90.54},{"t":90.314,"strength":0.852,"end":90.54},{"t":90.6507,"strength":0.607,"end":90.732},{"t":90.7552,"strength":0.854,"end":90.778},{"t":91.2718,"strength":0.932,"end":91.562},{"t":91.6201,"strength":0.991,"end":91.8},{"t":91.742,"strength":0.805,"end":91.8},{"t":91.8059,"strength":0.172,"end":91.829},{"t":92.0787,"strength":0.4,"end":92.218},{"t":92.218,"strength":0.12,"end":92.241},{"t":92.5315,"strength":0.713,"end":92.653},{"t":92.6824,"strength":1,"end":92.938},{"t":93.0656,"strength":0.4,"end":93.089},{"t":93.4777,"strength":0.513,"end":93.565},{"t":93.6054,"strength":0.806,"end":93.838},{"t":93.6635,"strength":0.878,"end":93.838},{"t":93.7448,"strength":0.523,"end":93.838},{"t":93.8144,"strength":0.3,"end":93.838},{"t":93.9654,"strength":0.567,"end":94.07},{"t":94.0873,"strength":0.93,"end":94.534},{"t":94.4181,"strength":0.3,"end":94.534},{"t":94.5459,"strength":0.73,"end":94.865},{"t":94.7026,"strength":0.4,"end":94.865},{"t":94.8187,"strength":0.136,"end":94.865},{"t":94.9986,"strength":0.4,"end":95.138},{"t":95.3702,"strength":0.658,"end":95.446},{"t":95.4805,"strength":0.681,"end":95.927},{"t":95.6198,"strength":0.474,"end":95.927},{"t":95.9565,"strength":0.856,"end":96.165},{"t":96.2583,"strength":0.903,"end":96.659},{"t":96.4383,"strength":0.691,"end":96.659},{"t":96.7343,"strength":0.691,"end":97.35},{"t":96.9491,"strength":0.621,"end":97.35},{"t":97.0768,"strength":0.836,"end":97.35},{"t":97.3845,"strength":1,"end":98.133},{"t":97.4716,"strength":0.3,"end":98.133},{"t":97.6805,"strength":0.76,"end":98.133},{"t":97.8315,"strength":0.59,"end":98.133},{"t":97.9476,"strength":0.3,"end":98.133},{"t":98.1856,"strength":0.485,"end":98.267},{"t":98.3017,"strength":0.547,"end":98.737},{"t":98.412,"strength":0.298,"end":98.737},{"t":98.6442,"strength":0.4,"end":98.737},{"t":98.7777,"strength":0.651,"end":99.068},{"t":99.1028,"strength":0.743,"end":99.265},{"t":99.2305,"strength":0.3,"end":99.265},{"t":99.4395,"strength":0.11,"end":99.463},{"t":99.5149,"strength":0.837,"end":99.538},{"t":99.7181,"strength":0.82,"end":99.979},{"t":99.9735,"strength":0.3,"end":99.997},{"t":100.0838,"strength":0.4,"end":100.107},{"t":100.1709,"strength":0.437,"end":100.705},{"t":100.345,"strength":0.4,"end":100.705},{"t":100.4379,"strength":0.462,"end":100.705},{"t":100.6179,"strength":0.4,"end":100.705},{"t":100.734,"strength":0.406,"end":100.862},{"t":101.0939,"strength":0.449,"end":101.419},{"t":101.2332,"strength":0.3,"end":101.419},{"t":101.3087,"strength":0.321,"end":101.419},{"t":101.4538,"strength":0.154,"end":101.477},{"t":101.5641,"strength":0.019,"end":101.587},{"t":101.8892,"strength":0.826,"end":102.301},{"t":102.0633,"strength":0.4,"end":102.301},{"t":102.2375,"strength":0.194,"end":102.301},{"t":102.3536,"strength":0.544,"end":102.795},{"t":102.5219,"strength":0.4,"end":102.795},{"t":102.8528,"strength":0.43,"end":103.05},{"t":102.9805,"strength":0.3,"end":103.05},{"t":103.2417,"strength":0.295,"end":103.265},{"t":103.7758,"strength":0.188,"end":103.869},{"t":103.9267,"strength":0.985,"end":104.536},{"t":104.0951,"strength":0.986,"end":104.536},{"t":104.2518,"strength":0.909,"end":104.536},{"t":104.4027,"strength":0.724,"end":104.536},{"t":104.5595,"strength":1,"end":104.803},{"t":104.6988,"strength":0.99,"end":104.803},{"t":104.8439,"strength":0.739,"end":104.983},{"t":104.9252,"strength":0.3,"end":104.983},{"t":105.1864,"strength":0.582,"end":105.244},{"t":105.2909,"strength":0.623,"end":105.535},{"t":105.6334,"strength":0.456,"end":105.999},{"t":105.7901,"strength":0.4,"end":105.999},{"t":106.1094,"strength":0.413,"end":106.249},{"t":106.2777,"strength":0.45,"end":106.725},{"t":106.3764,"strength":0.735,"end":106.725},{"t":106.4925,"strength":0.528,"end":106.725},{"t":106.6028,"strength":0.4,"end":106.725},{"t":106.7131,"strength":0.201,"end":106.736},{"t":106.8756,"strength":0.615,"end":107.137},{"t":107.015,"strength":0.743,"end":107.137},{"t":107.1543,"strength":0.493,"end":107.236},{"t":107.3168,"strength":0.61,"end":107.416},{"t":107.4561,"strength":0.651,"end":108.251},{"t":107.6245,"strength":0.679,"end":108.251},{"t":107.7754,"strength":0.622,"end":108.251},{"t":107.8857,"strength":1,"end":108.251},{"t":108.1121,"strength":0.4,"end":108.251},{"t":108.2572,"strength":0.622,"end":108.385},{"t":108.5185,"strength":0.718,"end":108.844},{"t":108.8958,"strength":0.3,"end":109.645},{"t":109.3195,"strength":0.4,"end":109.645},{"t":109.5053,"strength":0.284,"end":109.645},{"t":109.604,"strength":0.281,"end":109.645},{"t":109.813,"strength":0.3,"end":109.941},{"t":110.2832,"strength":0.3,"end":110.399},{"t":110.4167,"strength":1,"end":110.736},{"t":110.7476,"strength":0.884,"end":111.148},{"t":110.8114,"strength":0.807,"end":111.148},{"t":110.9159,"strength":0.4,"end":111.148},{"t":111.2178,"strength":0.878,"end":111.34},{"t":111.3455,"strength":0.3,"end":111.496},{"t":111.4558,"strength":0.548,"end":111.496},{"t":111.5312,"strength":0.787,"end":111.554},{"t":111.688,"strength":0.944,"end":112.123},{"t":111.8447,"strength":0.737,"end":112.123},{"t":112.1059,"strength":0.214,"end":112.129},{"t":112.2046,"strength":0.641,"end":112.361},{"t":112.3323,"strength":0.3,"end":112.361}],"phrases":[{"a":87.829,"b":89.328},{"a":89.814,"b":90.808},{"a":91.242,"b":91.83},{"a":92.502,"b":93.119},{"a":93.448,"b":101.449},{"a":101.859,"b":103.08},{"a":103.746,"b":108.874},{"a":110.253,"b":112.391}]},"chorus 4":{"onsets":[{"t":110.2832,"strength":0.3,"end":110.399},{"t":110.4167,"strength":1,"end":111.154},{"t":110.7476,"strength":0.884,"end":111.154},{"t":110.8114,"strength":0.835,"end":111.154},{"t":110.9159,"strength":0.4,"end":111.154},{"t":111.2178,"strength":0.901,"end":111.34},{"t":111.3455,"strength":0.3,"end":111.496},{"t":111.4558,"strength":0.568,"end":111.496},{"t":111.5312,"strength":0.804,"end":111.554},{"t":111.688,"strength":0.96,"end":112.123},{"t":111.8447,"strength":0.751,"end":112.123},{"t":112.1059,"strength":0.224,"end":112.129},{"t":112.2046,"strength":0.649,"end":112.361},{"t":112.3323,"strength":0.3,"end":112.361},{"t":112.6922,"strength":0.861,"end":112.774},{"t":112.8025,"strength":0.871,"end":112.948},{"t":113.1799,"strength":0.817,"end":113.412},{"t":113.2611,"strength":0.738,"end":113.412},{"t":113.4527,"strength":0.138,"end":113.476},{"t":114.1029,"strength":0.921,"end":114.474},{"t":114.219,"strength":0.896,"end":114.474},{"t":114.4744,"strength":0.052,"end":114.498},{"t":114.5382,"strength":0.823,"end":114.689},{"t":114.695,"strength":0.204,"end":114.991},{"t":115.0607,"strength":0.261,"end":115.751},{"t":115.1478,"strength":0.987,"end":115.751},{"t":115.4902,"strength":0.914,"end":115.751},{"t":115.8327,"strength":0.659,"end":116.077},{"t":116.1114,"strength":1,"end":116.413},{"t":116.4481,"strength":0.926,"end":116.727},{"t":116.628,"strength":0.799,"end":116.727},{"t":116.7557,"strength":1,"end":117.023},{"t":116.9125,"strength":0.538,"end":117.023},{"t":117.0808,"strength":0.402,"end":117.191},{"t":117.1737,"strength":0.263,"end":117.197},{"t":117.493,"strength":0.068,"end":117.516},{"t":117.9806,"strength":0.645,"end":118.335},{"t":118.0851,"strength":0.999,"end":118.335},{"t":118.1663,"strength":0.906,"end":118.335},{"t":118.236,"strength":0.518,"end":118.335},{"t":118.3521,"strength":0.673,"end":118.497},{"t":118.4624,"strength":0.3,"end":118.497},{"t":118.5553,"strength":0.761,"end":118.753},{"t":118.6772,"strength":0.785,"end":118.753},{"t":118.7875,"strength":0.707,"end":119.014},{"t":118.9152,"strength":0.4,"end":119.014},{"t":119.0893,"strength":0.223,"end":119.113},{"t":119.2054,"strength":0.188,"end":119.229},{"t":119.6815,"strength":0.3,"end":119.861},{"t":119.8556,"strength":0.3,"end":119.879},{"t":120.2039,"strength":0.729,"end":120.297},{"t":120.32,"strength":0.665,"end":120.512},{"t":120.6451,"strength":0.4,"end":120.744},{"t":120.7438,"strength":1,"end":121.086},{"t":120.9121,"strength":0.539,"end":121.086},{"t":121.1037,"strength":0.515,"end":121.26},{"t":121.3127,"strength":0.4,"end":121.371},{"t":121.4288,"strength":0.494,"end":121.684},{"t":121.5274,"strength":0.4,"end":121.684},{"t":121.5855,"strength":0.712,"end":121.684},{"t":122.0209,"strength":0.3,"end":122.352},{"t":122.1602,"strength":0.709,"end":122.352},{"t":122.3692,"strength":0.117,"end":122.392},{"t":122.5027,"strength":0.4,"end":122.59},{"t":122.6188,"strength":0.546,"end":122.851},{"t":123.0483,"strength":0.237,"end":123.083},{"t":123.1064,"strength":0.257,"end":123.182},{"t":123.3154,"strength":0.4,"end":123.339},{"t":123.5882,"strength":0.419,"end":123.699},{"t":123.7159,"strength":0.407,"end":123.832},{"t":124.0352,"strength":0.735,"end":124.447},{"t":124.517,"strength":0.318,"end":124.848},{"t":124.6215,"strength":0.292,"end":124.848},{"t":124.755,"strength":0.163,"end":124.848},{"t":124.8653,"strength":0.104,"end":124.889},{"t":125.44,"strength":0.8,"end":125.713},{"t":125.6141,"strength":0.769,"end":125.713},{"t":125.7477,"strength":0.514,"end":126.166},{"t":125.8812,"strength":1,"end":126.166},{"t":126.2063,"strength":0.961,"end":126.63},{"t":126.392,"strength":1,"end":126.63},{"t":126.572,"strength":0.79,"end":126.63},{"t":126.6997,"strength":1,"end":126.949},{"t":126.8042,"strength":0.3,"end":126.949},{"t":126.9783,"strength":0.897,"end":127.257},{"t":127.3034,"strength":1,"end":127.57},{"t":127.5762,"strength":0.252,"end":127.599},{"t":127.7504,"strength":1,"end":127.774},{"t":127.8607,"strength":0.821,"end":127.959},{"t":128.0987,"strength":1,"end":128.279},{"t":128.2438,"strength":0.715,"end":128.279},{"t":128.3019,"strength":0.594,"end":128.54},{"t":128.3657,"strength":0.53,"end":128.54},{"t":128.5747,"strength":0.476,"end":128.824},{"t":128.7605,"strength":0.4,"end":128.824},{"t":128.8533,"strength":0.4,"end":128.877},{"t":128.9578,"strength":0.4,"end":128.981},{"t":129.0507,"strength":0.616,"end":129.3},{"t":129.2132,"strength":0.62,"end":129.3},{"t":129.4803,"strength":0.685,"end":129.631},{"t":129.6138,"strength":0.31,"end":129.637},{"t":129.6893,"strength":0.4,"end":129.712},{"t":129.9795,"strength":0.4,"end":130.014},{"t":130.1014,"strength":1,"end":130.717},{"t":130.4033,"strength":0.3,"end":130.717},{"t":131.3146,"strength":0.579,"end":131.495},{"t":131.3959,"strength":0.471,"end":131.495},{"t":131.5236,"strength":0.906,"end":132.272},{"t":131.8545,"strength":0.528,"end":132.272},{"t":131.9648,"strength":0.3,"end":132.272},{"t":132.0925,"strength":0.3,"end":132.272},{"t":132.2667,"strength":0.61,"end":132.29},{"t":132.4989,"strength":0.538,"end":132.754},{"t":132.7717,"strength":0.358,"end":133.079},{"t":132.8704,"strength":0.206,"end":133.079},{"t":132.9575,"strength":0.294,"end":133.079},{"t":133.2303,"strength":0.3,"end":133.776},{"t":133.329,"strength":0.719,"end":133.776},{"t":133.6773,"strength":0.707,"end":133.776},{"t":133.7411,"strength":0.405,"end":133.776},{"t":133.863,"strength":0.986,"end":134.002},{"t":133.9966,"strength":0.465,"end":134.06},{"t":134.1127,"strength":0.4,"end":134.136},{"t":134.1765,"strength":0.8,"end":134.333},{"t":134.2636,"strength":0.592,"end":134.333},{"t":134.4551,"strength":0.009,"end":134.478}],"phrases":[{"a":110.253,"b":113.442},{"a":114.073,"b":114.719},{"a":115.031,"b":117.221},{"a":117.951,"b":119.044},{"a":120.174,"b":121.714},{"a":121.991,"b":122.881},{"a":123.558,"b":124.477},{"a":125.41,"b":130.747},{"a":131.285,"b":134.363}]},"the whole solo":{"onsets":[{"t":44.6694,"strength":0.07,"end":44.693},{"t":44.7332,"strength":0.09,"end":44.768},{"t":45.1338,"strength":0.416,"end":45.517},{"t":45.2557,"strength":0.803,"end":45.517},{"t":45.4066,"strength":0.806,"end":45.517},{"t":45.5924,"strength":0.527,"end":45.697},{"t":45.7259,"strength":0.768,"end":46.312},{"t":46.0916,"strength":0.948,"end":46.312},{"t":46.1961,"strength":0.675,"end":46.312},{"t":47.1481,"strength":0.608,"end":47.421},{"t":47.479,"strength":0.779,"end":48.042},{"t":47.6067,"strength":0.3,"end":48.042},{"t":47.6938,"strength":0.3,"end":48.042},{"t":47.9898,"strength":0.555,"end":48.042},{"t":48.0479,"strength":0.466,"end":48.419},{"t":48.2104,"strength":0.4,"end":48.419},{"t":48.373,"strength":0.161,"end":48.419},{"t":48.4368,"strength":0.238,"end":48.46},{"t":48.6458,"strength":0.081,"end":48.669},{"t":48.9593,"strength":1,"end":48.982},{"t":49.3308,"strength":1,"end":49.766},{"t":49.4411,"strength":1,"end":49.766},{"t":49.801,"strength":1,"end":50.091},{"t":49.9229,"strength":0.973,"end":50.091},{"t":50.01,"strength":0.3,"end":50.091},{"t":50.3641,"strength":0.219,"end":50.387},{"t":50.8517,"strength":0.663,"end":51.148},{"t":51.1652,"strength":1,"end":51.612},{"t":51.2987,"strength":0.884,"end":51.612},{"t":51.6528,"strength":0.76,"end":51.821},{"t":51.8037,"strength":0.4,"end":51.827},{"t":52.1288,"strength":0.047,"end":52.152},{"t":52.5932,"strength":0.626,"end":52.698},{"t":52.7383,"strength":0.406,"end":52.965},{"t":53.0112,"strength":1,"end":53.336},{"t":53.1853,"strength":0.951,"end":53.336},{"t":53.2492,"strength":0.921,"end":53.336},{"t":53.5278,"strength":0.4,"end":53.557},{"t":53.6671,"strength":1,"end":54.068},{"t":53.789,"strength":1,"end":54.068},{"t":54.0967,"strength":0.608,"end":54.497},{"t":54.1896,"strength":0.59,"end":54.497},{"t":54.5785,"strength":0.436,"end":54.985},{"t":54.6714,"strength":0.427,"end":54.985},{"t":54.7817,"strength":0.4,"end":54.985},{"t":54.892,"strength":0.563,"end":54.985},{"t":55.0197,"strength":0.3,"end":55.043},{"t":55.368,"strength":0.733,"end":55.676},{"t":55.426,"strength":0.66,"end":55.676},{"t":55.4957,"strength":0.3,"end":55.676},{"t":55.7395,"strength":0.4,"end":55.763},{"t":55.8324,"strength":0.4,"end":55.856},{"t":55.9659,"strength":0.026,"end":55.989},{"t":56.3084,"strength":0.858,"end":56.442},{"t":56.4709,"strength":0.482,"end":56.575},{"t":56.6219,"strength":0.4,"end":56.709},{"t":56.7728,"strength":0.622,"end":57.057},{"t":56.9121,"strength":0.521,"end":57.057},{"t":57.1907,"strength":0.913,"end":57.33},{"t":57.3533,"strength":0.511,"end":57.585},{"t":57.6726,"strength":0.4,"end":57.783},{"t":57.8235,"strength":0.4,"end":57.847},{"t":57.9338,"strength":0.577,"end":58.096},{"t":58.6014,"strength":0.764,"end":58.932},{"t":58.7987,"strength":0.698,"end":58.932},{"t":59.0658,"strength":0.4,"end":59.176},{"t":59.2457,"strength":0.97,"end":59.478},{"t":59.5127,"strength":1,"end":59.995},{"t":59.7624,"strength":0.906,"end":59.995},{"t":59.9365,"strength":0.3,"end":59.995},{"t":60.012,"strength":0.934,"end":60.389},{"t":60.1803,"strength":0.859,"end":60.389},{"t":60.4415,"strength":0.438,"end":60.656},{"t":60.5983,"strength":0.4,"end":60.656},{"t":60.9059,"strength":0.4,"end":60.929},{"t":61.0395,"strength":1,"end":61.237},{"t":61.3761,"strength":1,"end":61.574},{"t":61.6025,"strength":0.4,"end":61.626},{"t":61.8231,"strength":0.4,"end":61.846},{"t":62.2701,"strength":0.513,"end":62.392},{"t":62.4559,"strength":0.126,"end":62.502},{"t":62.8854,"strength":1,"end":63.071},{"t":63.0886,"strength":0.444,"end":63.152},{"t":63.2105,"strength":1,"end":63.402},{"t":63.4369,"strength":1,"end":63.739},{"t":63.791,"strength":0.4,"end":64},{"t":64.1335,"strength":0.678,"end":64.25},{"t":64.2728,"strength":0.554,"end":64.54},{"t":64.6211,"strength":0.675,"end":64.795},{"t":65.0739,"strength":0.3,"end":65.248},{"t":65.399,"strength":0.036,"end":65.422},{"t":65.5383,"strength":0.818,"end":65.8},{"t":65.6951,"strength":0.648,"end":65.8},{"t":65.8518,"strength":0.688,"end":65.927},{"t":65.9679,"strength":0.412,"end":66.067},{"t":66.1014,"strength":1,"end":66.287},{"t":66.4149,"strength":0.841,"end":66.554},{"t":66.4787,"strength":0.66,"end":66.554},{"t":66.5774,"strength":0.653,"end":66.949},{"t":66.7632,"strength":0.799,"end":66.949},{"t":66.9257,"strength":0.3,"end":66.949},{"t":67.036,"strength":0.725,"end":67.239},{"t":67.8429,"strength":0.3,"end":67.965},{"t":67.9764,"strength":0.48,"end":68.22},{"t":68.1099,"strength":0.4,"end":68.22},{"t":68.3712,"strength":0.616,"end":68.598},{"t":68.4524,"strength":0.747,"end":68.598},{"t":68.5569,"strength":0.4,"end":68.598},{"t":68.615,"strength":0.4,"end":68.644},{"t":69.3754,"strength":0.7,"end":69.515},{"t":69.5438,"strength":0.778,"end":69.625},{"t":69.6715,"strength":0.541,"end":70.037},{"t":69.8398,"strength":0.962,"end":70.037},{"t":69.9849,"strength":0.784,"end":70.037},{"t":70.101,"strength":1,"end":70.554},{"t":70.2868,"strength":0.916,"end":70.554},{"t":70.5829,"strength":0.785,"end":71.216},{"t":70.7802,"strength":0.756,"end":71.216},{"t":70.9312,"strength":0.909,"end":71.216},{"t":70.995,"strength":0.824,"end":71.216},{"t":71.0705,"strength":0.966,"end":71.216},{"t":71.1808,"strength":0.3,"end":71.216},{"t":71.2446,"strength":0.4,"end":71.378},{"t":71.4594,"strength":0.842,"end":71.483},{"t":71.5755,"strength":0.654,"end":71.68},{"t":71.6336,"strength":0.511,"end":71.68},{"t":71.6916,"strength":0.4,"end":71.744},{"t":72.0225,"strength":0.469,"end":72.069},{"t":72.127,"strength":0.734,"end":72.237},{"t":72.185,"strength":0.573,"end":72.237},{"t":73.3518,"strength":0.541,"end":73.375},{"t":73.555,"strength":0.996,"end":74.739},{"t":73.7001,"strength":1,"end":74.739},{"t":73.8395,"strength":1,"end":74.739},{"t":74.002,"strength":1,"end":74.739},{"t":74.1587,"strength":1,"end":74.739},{"t":74.3039,"strength":1,"end":74.739},{"t":74.449,"strength":0.868,"end":74.739},{"t":74.5941,"strength":0.942,"end":74.739},{"t":74.7799,"strength":0.538,"end":74.902},{"t":75.401,"strength":0.4,"end":75.691},{"t":75.4997,"strength":0.4,"end":75.691},{"t":75.5926,"strength":0.4,"end":75.691},{"t":75.7203,"strength":0.4,"end":75.767},{"t":75.8944,"strength":0.4,"end":75.952},{"t":76.0337,"strength":0.95,"end":76.597},{"t":76.1847,"strength":1,"end":76.597},{"t":76.3588,"strength":1,"end":76.597},{"t":76.6549,"strength":1,"end":76.765},{"t":76.7826,"strength":0.624,"end":76.893},{"t":76.858,"strength":0.504,"end":76.893},{"t":76.9451,"strength":0.635,"end":76.986},{"t":77.0148,"strength":0.775,"end":77.241},{"t":77.1077,"strength":0.946,"end":77.241},{"t":77.2412,"strength":0.459,"end":77.264},{"t":77.5895,"strength":0.479,"end":77.706},{"t":77.7636,"strength":0.536,"end":77.816},{"t":78.6634,"strength":0.781,"end":78.745},{"t":78.7853,"strength":0.652,"end":78.884},{"t":78.8898,"strength":0.452,"end":78.983},{"t":78.9943,"strength":0.682,"end":79.215},{"t":79.1336,"strength":0.496,"end":79.215},{"t":79.2439,"strength":0.848,"end":79.459},{"t":79.3774,"strength":0.5,"end":79.459},{"t":79.4761,"strength":0.3,"end":79.586},{"t":79.6038,"strength":0.473,"end":79.702},{"t":79.7141,"strength":0.4,"end":79.819},{"t":79.9579,"strength":0.169,"end":79.999},{"t":80.0276,"strength":0.4,"end":80.312},{"t":80.1321,"strength":0.806,"end":80.312},{"t":81.2234,"strength":0.938,"end":81.519},{"t":81.3453,"strength":0.3,"end":81.519},{"t":81.415,"strength":0.907,"end":81.519},{"t":81.5427,"strength":0.468,"end":81.885},{"t":81.6994,"strength":0.979,"end":81.885},{"t":81.8968,"strength":0.969,"end":82.251},{"t":81.9664,"strength":0.941,"end":82.251},{"t":82.2799,"strength":1,"end":82.303},{"t":82.6979,"strength":0.4,"end":82.768},{"t":82.8024,"strength":0.97,"end":83.278},{"t":82.9823,"strength":0.891,"end":83.278},{"t":83.139,"strength":0.4,"end":83.278},{"t":83.6325,"strength":0.4,"end":83.656},{"t":83.7486,"strength":0.759,"end":84.155},{"t":84.1143,"strength":0.4,"end":84.155},{"t":84.2304,"strength":0.813,"end":84.764},{"t":84.5787,"strength":0.56,"end":84.764},{"t":85.0895,"strength":0.405,"end":85.136},{"t":85.1708,"strength":1,"end":85.664},{"t":85.4668,"strength":0.605,"end":85.664},{"t":85.6352,"strength":0.73,"end":85.664},{"t":85.9777,"strength":0.924,"end":86.239},{"t":86.0473,"strength":0.3,"end":86.239},{"t":86.5582,"strength":0.3,"end":86.785},{"t":86.8078,"strength":0.156,"end":86.831},{"t":86.8949,"strength":0.3,"end":87.464},{"t":87.0574,"strength":0.295,"end":87.464},{"t":87.1155,"strength":0.4,"end":87.464},{"t":87.3593,"strength":0.153,"end":87.464},{"t":87.4812,"strength":0.3,"end":88.108},{"t":87.8585,"strength":0.517,"end":88.108},{"t":87.9688,"strength":0.464,"end":88.108},{"t":88.1197,"strength":0.561,"end":88.671},{"t":88.2881,"strength":1,"end":88.671},{"t":88.468,"strength":0.949,"end":88.671},{"t":88.5609,"strength":0.3,"end":88.671},{"t":88.7641,"strength":0.527,"end":88.869},{"t":88.886,"strength":0.922,"end":89.24},{"t":89.0834,"strength":0.444,"end":89.24},{"t":89.3446,"strength":0.131,"end":89.432},{"t":89.8438,"strength":1,"end":90.146},{"t":89.9367,"strength":0.999,"end":90.146},{"t":90.0354,"strength":0.933,"end":90.146},{"t":90.1166,"strength":0.847,"end":90.146},{"t":90.1863,"strength":0.98,"end":90.569},{"t":90.314,"strength":0.86,"end":90.569},{"t":90.6507,"strength":0.611,"end":90.732},{"t":90.7552,"strength":0.854,"end":90.778},{"t":91.2718,"strength":0.933,"end":91.562},{"t":91.6201,"strength":0.991,"end":91.8},{"t":91.742,"strength":0.805,"end":91.8},{"t":91.8059,"strength":0.172,"end":91.829},{"t":92.0787,"strength":0.4,"end":92.218},{"t":92.218,"strength":0.12,"end":92.241},{"t":92.5315,"strength":0.713,"end":92.653},{"t":92.6824,"strength":1,"end":92.938},{"t":93.0656,"strength":0.4,"end":93.089},{"t":93.4777,"strength":0.513,"end":93.565},{"t":93.6054,"strength":0.806,"end":93.838},{"t":93.6635,"strength":0.878,"end":93.838},{"t":93.7448,"strength":0.523,"end":93.838},{"t":93.8144,"strength":0.3,"end":93.838},{"t":93.9654,"strength":0.567,"end":94.07},{"t":94.0873,"strength":0.93,"end":94.534},{"t":94.4181,"strength":0.3,"end":94.534},{"t":94.5459,"strength":0.73,"end":94.865},{"t":94.7026,"strength":0.4,"end":94.865},{"t":94.8187,"strength":0.136,"end":94.865},{"t":94.9986,"strength":0.4,"end":95.138},{"t":95.3702,"strength":0.658,"end":95.446},{"t":95.4805,"strength":0.681,"end":95.927},{"t":95.6198,"strength":0.474,"end":95.927},{"t":95.9565,"strength":0.856,"end":96.165},{"t":96.2583,"strength":0.903,"end":96.659},{"t":96.4383,"strength":0.691,"end":96.659},{"t":96.7343,"strength":0.691,"end":97.35},{"t":96.9491,"strength":0.621,"end":97.35},{"t":97.0768,"strength":0.836,"end":97.35},{"t":97.3845,"strength":1,"end":98.133},{"t":97.4716,"strength":0.3,"end":98.133},{"t":97.6805,"strength":0.76,"end":98.133},{"t":97.8315,"strength":0.59,"end":98.133},{"t":97.9476,"strength":0.3,"end":98.133},{"t":98.1856,"strength":0.485,"end":98.267},{"t":98.3017,"strength":0.547,"end":98.737},{"t":98.412,"strength":0.298,"end":98.737},{"t":98.6442,"strength":0.4,"end":98.737},{"t":98.7777,"strength":0.651,"end":99.068},{"t":99.1028,"strength":0.743,"end":99.265},{"t":99.2305,"strength":0.3,"end":99.265},{"t":99.4395,"strength":0.11,"end":99.463},{"t":99.5149,"strength":0.3,"end":99.538},{"t":99.7181,"strength":0.82,"end":99.979},{"t":99.9735,"strength":0.3,"end":99.997},{"t":100.1709,"strength":0.437,"end":100.705},{"t":100.345,"strength":0.4,"end":100.705},{"t":100.4379,"strength":0.462,"end":100.705},{"t":100.6179,"strength":0.4,"end":100.705},{"t":100.734,"strength":0.406,"end":100.862},{"t":101.0939,"strength":0.449,"end":101.419},{"t":101.2332,"strength":0.3,"end":101.419},{"t":101.3087,"strength":0.321,"end":101.419},{"t":101.4538,"strength":0.154,"end":101.477},{"t":101.5641,"strength":0.019,"end":101.587},{"t":101.8892,"strength":0.826,"end":102.301},{"t":102.0633,"strength":0.4,"end":102.301},{"t":102.2375,"strength":0.194,"end":102.301},{"t":102.3536,"strength":0.544,"end":102.795},{"t":102.5219,"strength":0.4,"end":102.795},{"t":102.8528,"strength":0.43,"end":103.05},{"t":102.9805,"strength":0.3,"end":103.05},{"t":103.2417,"strength":0.295,"end":103.265},{"t":103.7758,"strength":0.188,"end":103.869},{"t":103.9267,"strength":0.985,"end":104.536},{"t":104.0951,"strength":0.986,"end":104.536},{"t":104.2518,"strength":0.909,"end":104.536},{"t":104.4027,"strength":0.724,"end":104.536},{"t":104.5595,"strength":1,"end":104.803},{"t":104.6988,"strength":0.99,"end":104.803},{"t":104.8439,"strength":0.739,"end":104.983},{"t":104.9252,"strength":0.3,"end":104.983},{"t":105.1864,"strength":0.582,"end":105.244},{"t":105.2909,"strength":0.623,"end":105.535},{"t":105.6334,"strength":0.456,"end":105.999},{"t":105.7901,"strength":0.4,"end":105.999},{"t":106.1094,"strength":0.413,"end":106.249},{"t":106.2777,"strength":0.45,"end":106.725},{"t":106.3764,"strength":0.735,"end":106.725},{"t":106.4925,"strength":0.528,"end":106.725},{"t":106.6028,"strength":0.4,"end":106.725},{"t":106.7131,"strength":0.201,"end":106.736},{"t":106.8756,"strength":0.615,"end":107.137},{"t":107.015,"strength":0.743,"end":107.137},{"t":107.1543,"strength":0.493,"end":107.236},{"t":107.3168,"strength":0.61,"end":107.416},{"t":107.4561,"strength":0.651,"end":108.251},{"t":107.6245,"strength":0.679,"end":108.251},{"t":107.7754,"strength":0.622,"end":108.251},{"t":107.8857,"strength":1,"end":108.251},{"t":108.1121,"strength":0.4,"end":108.251},{"t":108.2572,"strength":0.622,"end":108.385},{"t":108.5185,"strength":0.718,"end":108.844},{"t":108.8958,"strength":0.3,"end":109.668},{"t":109.3195,"strength":0.4,"end":109.668},{"t":109.5053,"strength":0.288,"end":109.668},{"t":109.604,"strength":0.286,"end":109.668},{"t":109.813,"strength":0.3,"end":109.941},{"t":110.2832,"strength":0.3,"end":110.399},{"t":110.4167,"strength":1,"end":111.154},{"t":110.7476,"strength":0.884,"end":111.154},{"t":110.8114,"strength":0.836,"end":111.154},{"t":110.9159,"strength":0.4,"end":111.154},{"t":111.2178,"strength":0.901,"end":111.34},{"t":111.3455,"strength":0.3,"end":111.496},{"t":111.4558,"strength":0.568,"end":111.496},{"t":111.5312,"strength":0.804,"end":111.554},{"t":111.688,"strength":0.96,"end":112.141},{"t":111.8447,"strength":0.751,"end":112.141},{"t":112.1059,"strength":0.226,"end":112.141},{"t":112.2046,"strength":0.651,"end":112.361},{"t":112.3323,"strength":0.3,"end":112.361},{"t":112.6922,"strength":0.867,"end":112.774},{"t":112.8025,"strength":0.876,"end":112.948},{"t":113.1799,"strength":0.821,"end":113.412},{"t":113.2611,"strength":0.741,"end":113.412},{"t":113.4527,"strength":0.14,"end":113.476},{"t":114.1029,"strength":0.921,"end":114.474},{"t":114.219,"strength":0.896,"end":114.474},{"t":114.4744,"strength":0.052,"end":114.498},{"t":114.5382,"strength":0.823,"end":114.689},{"t":114.695,"strength":0.204,"end":114.991},{"t":115.0607,"strength":0.261,"end":115.751},{"t":115.1478,"strength":0.987,"end":115.751},{"t":115.4902,"strength":0.914,"end":115.751},{"t":115.8327,"strength":0.659,"end":116.077},{"t":116.1114,"strength":1,"end":116.413},{"t":116.4481,"strength":0.926,"end":116.727},{"t":116.628,"strength":0.799,"end":116.727},{"t":116.7557,"strength":1,"end":117.023},{"t":116.9125,"strength":0.538,"end":117.023},{"t":117.0808,"strength":0.402,"end":117.191},{"t":117.1737,"strength":0.263,"end":117.197},{"t":117.493,"strength":0.068,"end":117.516},{"t":117.9806,"strength":0.645,"end":118.335},{"t":118.0851,"strength":0.999,"end":118.335},{"t":118.1663,"strength":0.906,"end":118.335},{"t":118.236,"strength":0.518,"end":118.335},{"t":118.3521,"strength":0.673,"end":118.497},{"t":118.4624,"strength":0.3,"end":118.497},{"t":118.5553,"strength":0.761,"end":118.753},{"t":118.6772,"strength":0.785,"end":118.753},{"t":118.7875,"strength":0.707,"end":119.014},{"t":118.9152,"strength":0.4,"end":119.014},{"t":119.0893,"strength":0.223,"end":119.113},{"t":119.2054,"strength":0.188,"end":119.229},{"t":119.6815,"strength":0.3,"end":119.861},{"t":119.8556,"strength":0.3,"end":119.879},{"t":120.2039,"strength":0.729,"end":120.297},{"t":120.32,"strength":0.665,"end":120.512},{"t":120.6451,"strength":0.4,"end":120.744},{"t":120.7438,"strength":1,"end":121.086},{"t":120.9121,"strength":0.539,"end":121.086},{"t":121.1037,"strength":0.515,"end":121.26},{"t":121.3127,"strength":0.4,"end":121.371},{"t":121.4288,"strength":0.494,"end":121.684},{"t":121.5274,"strength":0.4,"end":121.684},{"t":121.5855,"strength":0.712,"end":121.684},{"t":122.0209,"strength":0.3,"end":122.352},{"t":122.1602,"strength":0.709,"end":122.352},{"t":122.3692,"strength":0.117,"end":122.392},{"t":122.5027,"strength":0.4,"end":122.59},{"t":122.6188,"strength":0.546,"end":122.851},{"t":123.0483,"strength":0.237,"end":123.083},{"t":123.1064,"strength":0.257,"end":123.182},{"t":123.3154,"strength":0.4,"end":123.339},{"t":123.5882,"strength":0.419,"end":123.699},{"t":123.7159,"strength":0.407,"end":123.832},{"t":124.0352,"strength":0.735,"end":124.447},{"t":124.517,"strength":0.318,"end":124.848},{"t":124.6215,"strength":0.292,"end":124.848},{"t":124.755,"strength":0.163,"end":124.848},{"t":124.8653,"strength":0.104,"end":124.889},{"t":125.44,"strength":0.8,"end":125.713},{"t":125.6141,"strength":0.769,"end":125.713},{"t":125.7477,"strength":0.514,"end":126.166},{"t":125.8812,"strength":1,"end":126.166},{"t":126.2063,"strength":0.961,"end":126.63},{"t":126.392,"strength":1,"end":126.63},{"t":126.572,"strength":0.79,"end":126.63},{"t":126.6997,"strength":1,"end":126.949},{"t":126.8042,"strength":0.3,"end":126.949},{"t":126.9783,"strength":0.897,"end":127.257},{"t":127.3034,"strength":1,"end":127.57},{"t":127.5762,"strength":0.252,"end":127.599},{"t":127.7504,"strength":1,"end":127.774},{"t":127.8607,"strength":0.821,"end":127.959},{"t":128.0987,"strength":1,"end":128.279},{"t":128.2438,"strength":0.715,"end":128.279},{"t":128.3019,"strength":0.594,"end":128.54},{"t":128.3657,"strength":0.53,"end":128.54},{"t":128.5747,"strength":0.476,"end":128.824},{"t":128.7605,"strength":0.4,"end":128.824},{"t":128.8533,"strength":0.4,"end":128.877},{"t":128.9578,"strength":0.4,"end":128.981},{"t":129.0507,"strength":0.616,"end":129.3},{"t":129.2132,"strength":0.62,"end":129.3},{"t":129.4803,"strength":0.685,"end":129.631},{"t":129.6138,"strength":0.31,"end":129.637},{"t":129.6893,"strength":0.4,"end":129.712},{"t":129.9795,"strength":0.4,"end":130.014},{"t":130.1014,"strength":1,"end":130.717},{"t":130.4033,"strength":0.3,"end":130.717},{"t":131.3146,"strength":0.579,"end":131.495},{"t":131.3959,"strength":0.471,"end":131.495},{"t":131.5236,"strength":0.906,"end":132.272},{"t":131.8545,"strength":0.528,"end":132.272},{"t":131.9648,"strength":0.3,"end":132.272},{"t":132.0925,"strength":0.3,"end":132.272},{"t":132.2667,"strength":0.61,"end":132.29},{"t":132.4989,"strength":0.538,"end":132.754},{"t":132.7717,"strength":0.358,"end":133.079},{"t":132.8704,"strength":0.206,"end":133.079},{"t":132.9575,"strength":0.294,"end":133.079},{"t":133.2303,"strength":0.3,"end":133.776},{"t":133.329,"strength":0.719,"end":133.776},{"t":133.6773,"strength":0.707,"end":133.776},{"t":133.7411,"strength":0.405,"end":133.776},{"t":133.863,"strength":0.986,"end":134.002},{"t":133.9966,"strength":0.465,"end":134.06},{"t":134.1127,"strength":0.4,"end":134.136},{"t":134.1765,"strength":0.8,"end":134.333},{"t":134.2636,"strength":0.592,"end":134.333},{"t":134.4551,"strength":0.009,"end":134.478}],"phrases":[{"a":45.104,"b":46.342},{"a":47.118,"b":48.449},{"a":48.929,"b":50.121},{"a":50.822,"b":51.857},{"a":52.563,"b":55.886},{"a":56.278,"b":58.126},{"a":58.571,"b":62.422},{"a":62.855,"b":64.825},{"a":65.508,"b":67.269},{"a":67.813,"b":68.674},{"a":69.345,"b":72.267},{"a":73.322,"b":74.932},{"a":75.371,"b":77.846},{"a":78.633,"b":80.342},{"a":81.193,"b":82.333},{"a":82.668,"b":86.269},{"a":87.829,"b":89.27},{"a":89.814,"b":90.808},{"a":91.242,"b":91.83},{"a":92.502,"b":93.119},{"a":93.448,"b":99.295},{"a":99.485,"b":101.449},{"a":101.859,"b":103.08},{"a":103.746,"b":108.874},{"a":110.253,"b":113.442},{"a":114.073,"b":114.719},{"a":115.031,"b":117.221},{"a":117.951,"b":119.044},{"a":120.174,"b":121.714},{"a":121.991,"b":122.881},{"a":123.558,"b":124.477},{"a":125.41,"b":130.747},{"a":131.285,"b":134.363}]}}};
+SLP.data.solo = {"about":"Wynton Kelly's solo, both hands, everything struck together, taken from the recording only (tools/solo/write_notes.py): the piano separated by the app, twelve hearings of a piano-only model put to a vote, the app's attack times. Rows: midi, start, end (song seconds), grace, unsure, left hand. No published transcription. Which hand is an estimate. Corrections live in the song (solo.fix).","player":"Kelly","start":44.7823,"end":134.3427,"choruses":4,"notes":[[56,44.669,45.276,0,0,1],[62,44.669,45.051,0,0,1],[65,45.134,45.203,0,0,0],[67,45.256,45.372,0,0,0],[68,45.407,45.482,0,0,0],[64,45.592,45.652,0,0,0],[65,45.726,46.083,0,0,0],[70,46.092,46.28,0,0,0],[67,47.148,47.391,0,0,0],[65,47.479,47.8,0,0,0],[58,48.048,48.422,0,0,0],[50,48.516,48.938,0,0,1],[56,48.516,48.765,0,1,1],[78,49.021,49.081,1,0,0],[79,49.021,49.244,0,0,0],[78,49.331,49.391,0,0,0],[77,49.48,49.55,0,0,0],[82,49.801,50.059,0,0,0],[56,50.364,50.772,0,0,1],[60,50.364,50.472,0,0,1],[63,50.364,50.968,0,0,1],[76,50.852,51.1,0,0,0],[77,51.165,51.262,0,0,0],[74,51.299,51.584,0,0,0],[70,51.653,51.713,0,0,0],[46,52.129,52.219,0,0,1],[55,52.129,52.216,0,0,1],[61,52.129,52.235,0,0,1],[70,52.593,52.673,0,0,0],[75,52.738,52.798,0,0,0],[84,53.042,53.141,0,0,0],[82,53.185,53.295,0,0,0],[73,53.528,53.588,0,0,0],[78,53.667,53.758,0,0,0],[79,53.789,54.045,0,0,0],[75,54.097,54.157,0,0,0],[73,54.578,54.639,0,0,0],[75,54.671,54.793,0,0,0],[73,54.782,54.889,0,0,0],[70,54.892,54.957,0,0,0],[68,55.054,55.142,0,0,0],[61,55.368,55.464,0,1,1],[65,55.368,55.443,0,0,0],[56,55.832,55.933,0,0,1],[62,55.832,56.04,0,0,1],[70,56.308,56.402,0,0,0],[73,56.471,56.552,0,0,0],[74,56.622,56.682,0,0,0],[75,56.773,56.833,0,0,0],[74,56.912,56.991,0,0,0],[70,57.191,57.283,0,0,0],[65,57.353,57.539,0,0,0],[63,57.673,57.744,0,0,0],[62,57.824,57.898,0,0,0],[65,57.934,58.038,0,0,0],[65,58.601,58.692,0,0,0],[70,58.799,58.948,0,0,0],[56,59.066,59.174,0,0,1],[74,59.066,59.141,0,0,0],[65,59.246,59.414,0,0,0],[77,59.246,59.435,0,0,0],[63,59.513,59.993,0,0,1],[67,59.513,59.65,0,0,0],[79,59.513,59.664,0,0,0],[68,59.762,59.932,0,0,0],[80,59.762,59.95,0,0,0],[81,60.012,60.115,0,0,0],[77,60.18,60.353,0,0,0],[57,60.441,60.591,0,1,1],[63,60.441,60.591,0,1,1],[75,60.441,60.524,0,0,0],[74,60.598,60.782,0,0,0],[72,60.906,60.966,0,0,0],[78,61.039,61.118,0,0,0],[61,61.376,61.526,0,1,1],[79,61.376,61.501,0,0,0],[73,61.602,61.805,0,0,0],[72,61.823,61.89,0,0,0],[70,61.995,62.22,0,0,0],[55,62.27,62.476,0,0,1],[65,62.27,62.336,0,0,0],[61,62.456,62.543,0,0,0],[55,62.778,62.849,0,0,1],[78,62.885,63.031,0,0,0],[79,63.211,63.309,0,0,0],[60,63.437,63.523,0,0,1],[77,63.437,63.69,0,0,0],[74,63.791,64.029,0,0,0],[70,64.133,64.227,0,0,0],[65,64.273,64.499,0,0,0],[65,64.621,64.727,0,0,0],[54,65.074,65.821,0,0,1],[60,65.074,65.134,0,0,1],[65,65.538,65.598,0,0,0],[66,65.695,65.77,0,0,0],[70,65.852,65.912,0,0,0],[74,65.968,66.032,0,0,0],[65,66.101,66.19,0,0,0],[77,66.101,66.194,0,0,0],[70,66.415,66.475,0,0,0],[80,66.415,66.491,0,0,0],[82,66.415,66.51,0,0,0],[73,66.577,66.686,0,0,0],[86,66.577,66.949,0,0,0],[84,66.654,66.714,0,0,0],[74,66.702,66.938,0,0,0],[70,67.036,67.194,0,0,0],[82,67.036,67.224,0,0,0],[65,67.843,67.903,0,0,0],[73,67.976,68.092,0,0,0],[74,68.11,68.306,0,0,0],[65,68.371,68.437,0,0,0],[73,68.452,68.526,0,0,0],[74,68.557,68.818,0,0,0],[65,69.375,69.435,0,0,0],[70,69.544,69.604,0,0,0],[74,69.671,69.756,0,0,0],[65,69.84,69.926,0,0,0],[77,69.84,69.951,0,0,0],[70,70.141,70.201,0,0,0],[80,70.141,70.206,0,0,0],[82,70.141,70.275,0,0,0],[84,70.335,70.399,0,0,0],[86,70.335,70.526,0,0,0],[75,70.583,70.643,0,0,0],[87,70.583,70.717,0,0,0],[74,70.78,70.846,0,0,0],[86,70.78,70.909,0,0,0],[82,70.931,71.029,0,0,0],[77,71.07,71.155,0,0,0],[75,71.245,71.42,0,0,0],[73,71.5,71.56,0,0,0],[77,71.5,71.644,0,0,0],[74,71.576,71.644,0,0,0],[70,71.692,71.957,0,0,0],[65,72.022,72.082,0,0,0],[68,72.127,72.206,0,0,0],[50,72.581,72.687,0,0,1],[56,72.581,72.672,0,0,1],[60,72.581,72.654,0,0,1],[56,73.397,73.457,0,0,1],[62,73.397,73.488,0,0,1],[67,73.397,73.457,0,0,1],[70,73.397,73.457,0,0,0],[77,73.555,73.624,0,0,0],[78,73.7,73.763,0,0,0],[79,73.84,73.9,0,0,0],[80,74.002,74.092,0,0,0],[81,74.159,74.223,0,0,0],[82,74.304,74.407,0,0,0],[78,74.492,74.576,0,0,0],[79,74.594,74.721,0,0,0],[73,74.78,74.892,0,0,0],[74,75.401,75.461,0,0,0],[75,75.5,75.595,0,0,0],[74,75.593,75.66,0,0,0],[72,75.72,75.825,0,0,0],[73,75.894,75.954,0,0,0],[77,76.034,76.112,0,0,0],[81,76.185,76.273,0,0,0],[84,76.359,76.571,0,0,0],[85,76.655,76.763,0,0,0],[87,76.655,76.72,0,0,0],[82,76.858,76.918,0,0,0],[85,76.945,77.028,0,0,0],[82,77.015,77.111,0,0,0],[77,77.108,77.168,0,0,0],[75,77.241,77.52,0,0,0],[73,77.59,77.681,0,0,0],[70,77.764,78.052,0,0,0],[56,78.2,78.273,0,0,1],[62,78.2,78.268,0,0,1],[70,78.663,78.723,0,0,0],[73,78.785,78.845,0,0,0],[74,78.89,78.95,0,0,0],[75,79.025,79.104,0,0,0],[74,79.134,79.194,0,0,0],[70,79.244,79.349,0,0,0],[67,79.377,79.437,0,0,0],[66,79.476,79.571,0,0,0],[65,79.604,79.664,0,0,0],[63,79.714,79.799,0,0,0],[60,79.833,79.893,0,0,0],[61,79.958,80.018,1,0,0],[62,80.028,80.099,0,0,0],[65,80.132,80.195,0,0,0],[65,81.223,81.31,0,0,0],[70,81.415,81.481,0,0,0],[74,81.543,81.625,0,0,0],[65,81.699,81.767,0,0,0],[77,81.699,81.781,0,0,0],[68,81.897,82.139,0,0,0],[80,81.897,81.985,0,0,0],[69,82.335,82.398,0,0,0],[79,82.335,82.403,0,0,0],[81,82.335,82.468,0,0,0],[72,82.698,82.758,0,0,0],[65,82.802,82.909,0,0,0],[77,82.802,83.101,0,0,0],[57,83.139,83.233,0,0,1],[63,83.139,83.673,0,0,1],[72,83.632,83.699,0,0,0],[66,83.749,83.886,0,0,0],[74,83.749,83.885,0,0,0],[78,83.749,83.993,0,0,0],[67,84.23,84.564,0,0,0],[75,84.23,84.29,0,0,0],[79,84.23,84.507,0,0,0],[55,84.579,84.639,0,0,1],[61,84.579,84.655,0,0,1],[73,84.579,84.698,0,0,0],[75,84.579,84.649,0,0,0],[65,85.09,85.15,0,0,0],[54,85.171,85.251,0,0,1],[60,85.171,85.255,0,0,1],[77,85.171,85.256,0,0,0],[74,85.467,85.596,0,0,0],[70,85.679,85.745,0,0,0],[66,85.978,86.263,0,0,0],[66,86.558,86.886,0,0,0],[54,86.895,87.463,0,0,1],[60,86.895,87.211,0,0,1],[56,87.481,88.386,0,0,1],[62,87.481,88.408,0,0,1],[67,87.859,87.924,0,0,0],[68,87.969,88.042,0,0,0],[72,88.12,88.218,0,0,0],[77,88.288,88.386,0,0,0],[82,88.468,88.643,0,0,0],[56,88.764,88.824,0,0,1],[62,88.764,88.836,0,0,1],[70,88.764,88.829,0,0,0],[82,88.764,88.833,0,0,0],[73,88.886,89.061,0,0,0],[85,88.886,89.469,0,0,0],[84,89.03,89.091,0,0,0],[86,89.03,89.758,0,1,0],[74,89.083,89.763,0,0,0],[56,89.345,89.409,0,0,1],[62,89.345,89.412,0,0,1],[82,89.844,90.109,0,0,0],[56,90.186,90.246,0,0,1],[62,90.186,90.249,0,0,1],[77,90.186,90.281,0,0,0],[75,90.314,90.397,0,0,0],[70,90.651,90.711,0,0,0],[73,90.791,90.93,0,0,0],[79,90.791,91.243,0,0,0],[74,90.947,91.183,0,0,0],[70,91.272,91.332,0,0,0],[70,91.62,91.754,0,0,0],[57,92.079,92.146,0,1,1],[63,92.079,92.194,0,0,1],[67,92.079,92.139,0,0,0],[63,92.531,92.591,0,0,0],[65,92.531,92.591,0,0,0],[68,92.682,92.756,0,0,0],[56,93.123,93.183,0,0,1],[60,93.123,93.183,0,0,1],[62,93.123,93.203,0,0,1],[65,93.478,93.538,0,0,0],[68,93.605,93.738,0,0,0],[57,93.965,94.025,0,0,1],[63,93.965,94.025,0,0,1],[65,93.965,94.025,0,0,0],[70,94.087,94.334,0,0,0],[63,94.418,94.542,0,0,0],[65,94.418,94.478,0,0,0],[73,94.546,94.662,0,0,0],[74,94.703,94.944,0,0,0],[56,94.999,95.073,0,0,1],[62,94.999,95.104,0,0,1],[67,94.999,95.059,0,0,0],[70,95.37,95.43,0,0,0],[44,95.481,95.541,0,0,1],[75,95.481,95.559,0,0,0],[74,95.62,95.897,0,0,0],[62,95.957,96.017,0,0,0],[70,95.957,96.144,0,0,0],[55,96.258,96.328,0,0,1],[56,96.258,96.35,0,0,1],[62,96.258,96.414,0,0,1],[70,96.258,96.388,0,0,0],[73,96.438,96.634,0,0,0],[61,96.734,96.794,0,0,1],[75,96.734,96.853,0,0,0],[75,96.949,97.022,0,0,0],[76,97.077,97.137,0,0,0],[82,97.385,97.481,0,0,0],[56,97.68,97.774,0,0,1],[61,97.68,97.77,0,0,1],[76,97.68,97.772,0,0,0],[75,97.875,98.199,0,0,0],[70,98.186,98.246,0,0,0],[73,98.302,98.659,0,0,0],[55,98.644,98.704,0,0,1],[61,98.644,98.704,0,0,1],[70,98.644,98.714,0,0,0],[75,98.778,99.029,0,0,0],[73,99.103,99.215,0,0,0],[70,99.277,99.462,0,0,0],[55,99.559,99.619,0,0,1],[58,99.559,99.619,0,0,1],[61,99.559,99.628,0,0,1],[68,99.559,99.671,1,0,0],[70,99.599,99.659,0,0,0],[65,99.718,99.902,0,0,0],[62,100.084,100.144,0,0,0],[63,100.171,100.264,0,0,0],[70,100.171,100.24,0,0,0],[58,100.345,100.405,0,0,0],[61,100.438,100.498,0,0,0],[70,100.438,100.561,0,0,0],[62,100.503,100.609,0,0,0],[58,100.618,100.678,0,0,0],[58,100.734,100.794,0,0,0],[58,101.094,101.624,0,0,0],[53,101.599,101.663,0,0,1],[64,101.889,101.988,0,0,0],[70,101.889,101.999,0,0,0],[63,102.063,102.205,0,0,0],[58,102.237,102.297,0,0,0],[61,102.354,102.414,0,0,0],[70,102.354,102.485,0,0,0],[62,102.418,102.505,0,0,0],[58,102.522,102.76,0,0,0],[58,102.853,102.969,0,0,0],[70,102.853,103.112,0,0,0],[53,103.294,103.354,0,0,1],[58,103.294,103.364,0,0,1],[62,103.294,103.354,0,0,1],[58,103.776,103.836,0,0,1],[62,103.776,103.836,0,0,1],[74,103.776,103.836,0,0,0],[65,103.927,103.995,0,0,0],[77,103.927,104.022,0,0,0],[51,104.095,104.184,0,0,1],[67,104.095,104.159,0,0,0],[77,104.095,104.178,0,0,0],[68,104.252,104.39,0,0,0],[69,104.252,104.335,0,0,0],[77,104.252,104.32,0,0,0],[69,104.403,104.5,0,0,0],[77,104.559,104.684,0,0,0],[69,104.699,104.776,0,0,0],[68,104.844,104.989,0,0,0],[65,105.186,105.246,0,0,0],[67,105.291,105.504,0,0,0],[63,105.633,105.711,0,0,0],[62,105.79,105.974,0,0,0],[55,106.109,106.197,0,0,1],[60,106.109,106.198,0,0,1],[61,106.109,106.169,0,0,0],[64,106.278,106.36,0,0,0],[65,106.376,106.478,0,0,0],[64,106.493,106.579,0,0,0],[60,106.603,106.709,0,0,0],[61,106.713,106.775,0,0,0],[65,106.876,106.95,0,0,0],[69,107.015,107.078,0,0,0],[72,107.154,107.245,0,0,0],[73,107.317,107.387,0,0,0],[74,107.456,107.533,0,0,0],[75,107.624,107.716,0,0,0],[76,107.775,107.854,0,0,0],[77,107.934,108.018,0,0,0],[74,108.112,108.216,0,0,0],[54,108.257,108.34,0,0,1],[60,108.257,108.34,0,0,1],[65,108.257,108.328,0,0,1],[70,108.257,108.317,0,0,0],[54,108.551,108.638,0,0,1],[60,108.551,108.611,0,0,1],[65,108.551,108.611,0,0,1],[70,108.551,108.659,0,0,0],[54,108.896,109.664,0,0,1],[60,108.896,109.711,0,0,1],[65,108.896,109.687,0,0,1],[70,108.896,109.474,0,0,0],[54,109.813,109.876,0,0,1],[58,109.813,109.875,0,0,1],[60,109.813,109.886,0,0,1],[65,109.813,109.873,0,0,1],[54,110.283,110.353,0,0,1],[60,110.283,110.343,0,0,1],[65,110.283,110.343,0,0,1],[82,110.327,110.387,0,0,0],[54,110.417,110.659,0,0,1],[60,110.417,110.673,0,0,1],[65,110.417,110.647,0,0,1],[77,110.417,110.498,0,0,0],[89,110.417,110.614,0,0,0],[54,110.748,110.826,0,0,1],[60,110.748,110.837,0,0,1],[65,110.748,110.808,0,0,1],[76,110.748,110.817,0,0,0],[86,110.748,110.808,0,0,0],[88,110.748,110.85,0,0,0],[54,110.916,111.069,0,0,1],[60,110.916,111.122,0,0,1],[65,110.916,111.102,0,0,1],[75,110.916,111.127,0,0,0],[87,110.916,110.976,0,1,0],[54,111.218,111.282,0,0,1],[60,111.218,111.286,0,0,1],[65,111.218,111.278,0,0,1],[73,111.218,111.303,0,0,0],[77,111.218,111.283,0,1,0],[85,111.218,111.303,0,0,0],[54,111.384,111.444,0,0,1],[70,111.384,111.472,0,0,0],[54,111.574,111.634,0,0,1],[60,111.574,111.659,0,0,1],[77,111.574,111.752,0,0,0],[68,111.688,111.752,0,0,0],[80,111.688,111.775,0,0,0],[62,111.845,111.934,0,0,1],[67,111.845,111.919,0,0,1],[70,111.845,111.919,0,0,0],[82,111.845,111.907,0,0,0],[56,112.205,112.272,0,0,1],[62,112.205,112.288,0,0,1],[67,112.205,112.265,0,0,1],[70,112.205,112.32,0,0,0],[82,112.205,112.325,0,0,0],[79,112.692,112.752,0,0,0],[57,112.802,113.065,0,0,1],[63,112.802,113.21,0,0,1],[68,112.802,112.865,0,0,1],[73,112.802,113.15,0,0,0],[85,112.802,112.862,0,0,0],[79,113.18,113.259,0,0,0],[56,113.261,113.349,0,0,1],[60,113.261,113.351,0,0,1],[62,113.261,113.4,0,0,1],[70,113.261,113.506,0,0,0],[82,113.261,113.91,0,0,0],[53,113.74,113.888,0,1,1],[77,114.103,114.163,0,0,0],[55,114.219,114.437,0,1,1],[56,114.219,114.373,0,0,1],[62,114.219,114.44,0,0,1],[70,114.219,114.442,0,0,0],[82,114.219,114.443,0,0,0],[57,114.538,114.605,0,0,1],[63,114.538,114.625,0,0,1],[68,114.538,114.63,0,0,0],[70,114.538,114.602,0,0,0],[80,114.538,114.634,0,0,0],[57,114.695,114.921,0,0,1],[63,114.695,114.959,0,0,1],[65,114.763,114.996,0,0,0],[77,114.763,115.006,0,0,0],[57,115.061,115.121,0,0,1],[63,115.061,115.121,0,0,1],[57,115.148,115.424,0,0,1],[60,115.148,115.249,0,0,1],[63,115.148,115.315,0,0,1],[68,115.148,115.211,0,0,0],[80,115.148,115.234,0,0,0],[56,115.49,115.635,0,0,1],[60,115.49,115.603,0,0,1],[62,115.49,115.65,0,0,1],[67,115.49,115.55,0,0,1],[70,115.49,115.678,0,0,0],[77,115.49,115.695,0,0,0],[82,115.49,115.718,0,0,0],[75,115.833,115.925,0,0,0],[88,115.833,116.022,0,0,0],[76,115.935,116.019,0,0,0],[75,116.111,116.323,0,0,0],[82,116.111,116.373,0,0,0],[87,116.111,116.328,0,0,0],[73,116.448,116.508,0,0,0],[85,116.448,116.537,0,0,0],[70,116.628,116.688,0,0,0],[82,116.628,116.695,0,0,0],[80,116.756,116.858,0,0,0],[76,116.912,116.974,0,0,0],[75,117.081,117.141,0,0,0],[50,117.493,117.576,0,1,1],[56,117.493,117.561,0,0,1],[62,117.493,117.571,0,0,1],[75,117.981,118.047,0,0,0],[77,118.085,118.168,1,0,0],[75,118.166,118.233,0,0,0],[72,118.236,118.296,0,0,0],[56,118.3,118.36,0,0,1],[62,118.3,118.365,0,0,1],[68,118.352,118.439,0,0,0],[67,118.462,118.522,0,0,0],[65,118.555,118.669,0,0,0],[70,118.677,118.737,0,0,0],[71,118.787,118.847,0,0,0],[72,118.915,118.993,0,0,0],[64,119.129,119.189,0,0,0],[55,119.205,119.302,0,0,0],[61,119.681,119.749,0,0,0],[65,119.856,120.091,0,0,0],[69,120.204,120.264,0,0,0],[72,120.32,120.672,0,0,0],[61,120.645,120.707,0,0,0],[69,120.645,120.707,0,0,0],[70,120.744,121.024,0,0,0],[73,120.83,121.058,0,0,0],[55,121.104,121.169,0,0,1],[61,121.104,121.239,0,0,1],[72,121.104,121.228,0,0,0],[73,121.313,121.373,0,0,0],[75,121.429,121.497,0,0,0],[73,121.527,121.587,0,0,0],[70,121.585,121.645,0,0,0],[68,121.726,121.958,0,0,0],[55,122.021,122.085,0,0,1],[61,122.021,122.081,0,0,1],[65,122.021,122.104,0,0,0],[63,122.16,122.448,0,0,0],[70,122.16,122.369,0,0,0],[58,122.503,122.563,0,0,0],[61,122.619,122.707,0,0,0],[70,122.619,123.455,0,0,0],[62,122.74,123.404,0,0,0],[50,123.106,123.166,0,0,1],[55,123.106,123.166,0,0,1],[62,123.473,123.534,0,0,0],[63,123.588,123.656,0,0,0],[70,123.588,123.648,0,0,0],[64,123.716,123.798,0,0,0],[65,124.035,124.161,0,0,0],[70,124.035,124.917,0,0,0],[62,124.517,124.71,0,0,0],[53,124.967,125.027,0,0,1],[65,125.44,125.524,0,0,0],[70,125.614,125.678,0,0,0],[74,125.748,125.852,0,0,0],[65,125.93,125.99,0,0,0],[77,125.93,126.006,0,0,0],[58,126.206,126.332,0,0,1],[66,126.206,126.334,0,0,0],[78,126.206,126.383,0,0,0],[67,126.428,126.499,0,0,0],[79,126.428,126.592,0,0,0],[57,126.7,126.85,0,1,1],[63,126.7,126.775,0,0,1],[68,126.7,126.855,0,0,0],[80,126.7,126.898,0,0,0],[69,126.978,127.197,0,0,0],[81,126.978,127.194,0,0,0],[67,127.303,127.477,0,0,0],[79,127.303,127.377,0,0,0],[78,127.786,128.009,0,0,0],[77,128.099,128.193,0,0,0],[75,128.302,128.362,0,0,0],[61,128.575,128.674,0,0,1],[74,128.575,128.68,0,0,0],[73,128.761,128.834,0,0,0],[74,128.853,128.949,0,0,0],[73,128.958,129.021,0,0,0],[65,129.051,129.143,0,0,0],[70,129.213,129.414,0,0,0],[61,129.48,129.557,0,0,0],[73,129.48,129.606,0,0,0],[75,129.563,129.623,0,0,0],[72,129.689,129.866,0,0,0],[65,129.98,130.04,0,0,0],[77,130.101,130.162,0,0,0],[54,130.442,131.423,0,0,1],[60,130.442,131.371,0,0,1],[66,130.442,131.051,0,0,0],[65,131.315,131.38,1,0,0],[63,131.396,131.456,0,0,0],[65,131.524,131.785,0,0,0],[60,131.855,132.013,0,0,0],[63,131.855,132.197,0,0,0],[56,132.312,133.262,0,0,1],[62,132.312,132.808,0,0,1],[65,133.23,133.328,0,0,0],[73,133.382,133.442,0,0,0],[77,133.382,133.784,0,0,0],[74,133.46,133.573,0,0,0],[80,133.863,133.923,0,0,0],[82,133.863,133.923,0,0,0]]};
 })();
 // ---- dsp/fft.js ----
 // Shared FFT and window helpers (same radix-2 FFT as src/workers/pv-worker.js).
@@ -7310,6 +7374,130 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     plan: { question, reveal, ride, colour, band, sting, tonicCue, homeCheck },
   };
 })();
+// ---- dsp/solo.js ----
+/* SLP.soloNotes — the soloist's notes for the Solo lane (2026-12-13, Mac only). Pure: no DOM, no audio; runs under jsc.
+ *
+ * Data (data/freddie-solo.json → SLP.data.solo), FROM THE RECORDING ONLY (his rule; tools/solo/listen.py):
+ *   { player, start, end, choruses, notes: [[midi, t, end, grace, unsure, left], …] }, t / end: song seconds. A note played up to
+ *   EARLY beat before a chord change belongs to the new chord.
+ * The owner's part (song.solo, SLP.store.setSolo; undoable, synced with the practice section):
+ *   fix: [{ t, of, midi } | { t, of, skip: true }]   (t: the note's start; + hand: 'L' | 'R' when he moved it to the other hand) a note corrected by ear, or not played at all
+ *   as:  [{ ch, a, b, chord }]   "played as": the solo's chord over beats [a, b) of chorus ch (0 = every chorus); it changes
+ *        the degrees in the Solo lane only, never the chart, the click, the drills
+ *
+ *   covers(data, song)            the data belongs to this song: by the length of its audio, or its title while that is unknown
+ *   laneGrid(data, grid, seed)    → the grid the lane counts in: the song's own (the seed's when it has none), with the solo's
+ *                                 choruses as its form, found from data.start (the song's own form range does not matter)
+ *   notes(data, laneGrid, solo)   → [{ id, ch, beat, of, midi, t, end, grace, unsure, skip, fixed, bp, be }] by time (bp / be: grid
+ *                                 beats; beat: from the chorus' first beat, for the chord)
+ *   place(grid, bp)               → { ch, beat, bar } of a grid beat position inside the form, or null (bar: 1…barsPerChorus)
+ *   posOf(grid, ch, beat)         → the grid beat position
+ *   bandChord(grid, ch, beat)     the chart's chord there · bandRun(grid, beat) → [a, b): the whole bars around it with that chord
+ *   playedAs(solo, ch, beat)      → the region holding it (one chorus before every chorus) | null
+ *   setAs(solo, region) / clearAs(solo, ch, a, b) → the new `as` list (what it overlaps in the same scope is cut)
+ *   degree(chord, midi)           → { short, full } ('♭3' / '♯9/♭3') | null
+ *   suggest(list, band)           → [{ chord, hits, of }]: triads that fit clearly better than the band's chord (≥ 4 notes, ≥ 75 %)
+ *   pretty('Bb7') → 'B♭7'
+ */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  const GH = SLP.beats.gridHelpers, T = SLP.theory;
+  const EARLY = 0.12, EPS = 1e-6, mod = (x, m) => ((x % m) + m) % m;
+  const pretty = (s) => String(s == null ? '' : s).replace(/([A-G])b/g, '$1♭').replace(/([A-G])#/g, '$1♯').replace(/b(?=\d)/g, '♭').replace(/#(?=\d)/g, '♯');
+  const beatsPerChorus = (g) => g.barsPerChorus * g.beatsPerBar;
+
+  function covers(data, song) {
+    if (!data || !song) return false;
+    const d = song.duration || 0;
+    return d ? Math.abs(d - 586.45) < 1 : /freddie/i.test(song.title || '');
+  }
+  function laneGrid(data, grid, seed) {
+    const g = grid && Array.isArray(grid.bars) && grid.bars.length > 4 ? grid : seed;
+    if (!g) return null;
+    let k = 0;
+    g.bars.forEach((t, i) => { if (Math.abs(t - data.start) < Math.abs(g.bars[k] - data.start)) k = i; });
+    return Object.assign({}, g, { form: { start: k, choruses: data.choruses }, chords: g.chords && g.chords.some(Boolean) ? g.chords : (seed || g).chords });
+  }
+  const posOf = (g, ch, beat) => (g.form.start + (ch - 1) * g.barsPerChorus) * g.beatsPerBar + beat;
+  function place(g, bp) {
+    const n = beatsPerChorus(g), x = bp - g.form.start * g.beatsPerBar, ch = Math.floor(x / n + EPS) + 1;
+    if (x < -EPS || (g.form.choruses && ch > g.form.choruses)) return null;
+    const beat = Math.max(0, x - (ch - 1) * n);
+    return { ch, beat, bar: Math.floor(beat / g.beatsPerBar + EPS) + 1 };
+  }
+  const key = (t, of) => Number(t).toFixed(3) + ':' + of;
+
+  function notes(data, g, solo) {
+    const fix = new Map(((solo && solo.fix) || []).map((f) => [key(f.t, f.of), f])), n = beatsPerChorus(g);
+    return data.notes.map(([midi, t, end, grace, unsure, left]) => {
+      const id = key(t, midi), f = fix.get(id), bp = GH.beatPos(g, t);
+      const pl = place(g, Math.max(bp + EARLY, posOf(g, 1, 0))) || { ch: g.form.choruses, beat: n - EARLY };
+      return { id, ch: pl.ch, beat: pl.beat, of: midi, midi: f && !f.skip ? f.midi : midi, t, end, grace: !!grace, unsure: !!unsure && !f,
+        skip: !!(f && f.skip), fixed: !!f, left: f && f.hand ? f.hand === 'L' : !!left, bp, be: GH.beatPos(g, end) };
+    }).sort((x, y) => x.t - y.t || x.midi - y.midi);
+  }
+
+  function bandChord(g, ch, beat) {
+    const bpb = g.beatsPerBar, bar = Math.min(g.barsPerChorus - 1, Math.max(0, Math.floor(beat / bpb + EPS)));
+    const parts = GH.chordParts((g.chords || [])[bar], bpb), x = beat - bar * bpb;
+    let c = '';
+    for (const p of parts) if (x >= p.beat - EPS) c = p.chord;
+    return c;
+  }
+  function bandRun(g, beat) {
+    const bpb = g.beatsPerBar, bar = Math.floor(beat / bpb + EPS), cell = (k) => (g.chords || [])[k], c = cell(bar);
+    let lo = bar, hi = bar;
+    while (lo > 0 && cell(lo - 1) === c) lo--;
+    while (hi < g.barsPerChorus - 1 && cell(hi + 1) === c) hi++;
+    return [lo * bpb, (hi + 1) * bpb];
+  }
+
+  function playedAs(solo, ch, beat) {
+    const hit = (c) => ((solo && solo.as) || []).find((r) => r.ch === c && beat >= r.a - EPS && beat < r.b - EPS);
+    return hit(ch) || hit(0) || null;
+  }
+  // cut [a, b) out of the regions of one scope (ch; 0 = every chorus)
+  function clearAs(solo, ch, a, b) {
+    const out = [];
+    for (const r of (solo && solo.as) || []) {
+      if (r.ch !== ch || r.b <= a + EPS || r.a >= b - EPS) { out.push(r); continue; }
+      if (r.a < a - EPS) out.push(Object.assign({}, r, { b: a }));
+      if (r.b > b + EPS) out.push(Object.assign({}, r, { a: b }));
+    }
+    return out;
+  }
+  function setAs(solo, r) {
+    return clearAs(solo, r.ch, r.a, r.b).concat([{ ch: r.ch, a: r.a, b: r.b, chord: r.chord }]).sort((x, y) => x.ch - y.ch || x.a - y.a);
+  }
+
+  function degree(chord, midi) {
+    const c = T.parseChord(chord);
+    if (!c) return null;
+    const st = mod(midi - c.root, 12);
+    let full = T.degreeLabel(c, st);
+    // over a plain major triad (an arpeggio he plays, not a written-out chord) the colours are named as over a blues chord
+    if (c.quality === 'maj' && st === 8) full = 'b13';
+    const short = st === 3 ? 'b3' : st === 6 && c.quality === 'min' ? 'b5' : T.shortLabel(full);
+    return { short: pretty(short), full: pretty(full) };
+  }
+
+  function suggest(list, band) {
+    const ns = list.filter((n) => !n.skip && !n.grace && !n.left); // the left hand plays the band's chord
+    if (ns.length < 4) return [];
+    const count = (root, tones) => ns.filter((n) => tones.includes(mod(n.midi - root, 12))).length;
+    const bc = T.parseChord(band), base = bc ? count(bc.root, bc.tones) : 0, out = [];
+    for (let r = 0; r < 12; r++) {
+      for (const [q, tones] of [['', [0, 4, 7]], ['m', [0, 3, 7]]]) {
+        const hits = count(r, tones);
+        if (hits >= 0.75 * ns.length && hits >= base + 2 && count(r, [0]) > 0) out.push({ chord: T.pcName(r) + q, hits, of: ns.length });
+      }
+    }
+    return out.sort((x, y) => y.hits - x.hits).slice(0, 2);
+  }
+
+  SLP.soloNotes = { covers, laneGrid, notes, place, posOf, bandChord, bandRun, playedAs, setAs, clearAs, degree, suggest, pretty, beatsPerChorus };
+})();
 // ---- app/anytune.js ----
 /* SLP.anytune — Anytune Pro+ `.atcfg` import/export (lifted from v1, behaviour-identical).
  *
@@ -7638,6 +7826,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
  *                practice.fit: 'off' | 'bar' | 'beat'; click: 'off' | 'all' | 'backbeat' | 'downbeat';
  *                clickVolume 0…1 (0.5); clickAccent (true). Saved states and backups without these
  *                fields load with the defaults (fit off, leadOut 0, click off).
+ * Solo lane      song.solo = { fix: [{t, of, midi|skip}], as: [{ch, a, b, chord}] } (2026-12-13, normSolo; SLP.soloNotes says what
+ *                they mean; undoable, synced in the practice section as practice.v.solo). setSolo(patch, {label, key}) → changed?
  * Trade          TRADE_PRESETS [{id, label, set}] · tradeOn(practice?) (derived: Gap / Click / When / Count-in match the
  *                default preset) · toggleTrade() → on? · applyTrade(id) (applies it, makes it the default) · one undo
  *                step each. practice.tradeDefault (preset id, 'backbeat'), practice.tradeRestore (values for OFF, or null).
@@ -7991,6 +8181,20 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return list.filter((o) => ok(o) || (o && typeof o === 'object' && ok(o.t)));
   }
 
+  // The Solo lane's own data: notes corrected by ear and the "played as" stretches (beats from the chorus' first beat; ch 0 =
+  // every chorus). Anything that cannot be read is dropped.
+  function normSolo(v) {
+    const o = v && typeof v === 'object' ? v : {}, int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+    const r3 = (x) => Math.round(x * 1000) / 1000;
+    const fix = (Array.isArray(o.fix) ? o.fix : []).filter((f) => f && typeof f.t === 'number' && f.t >= 0 && f.t <= MAX_T && int(f.of, 0, 127)
+      && (f.skip === true || int(f.midi, 0, 127))).slice(0, 4000)
+      .map((f) => (f.skip === true ? { t: r3(f.t), of: f.of, skip: true } : { t: r3(f.t), of: f.of, midi: f.midi, ...(f.hand === 'L' || f.hand === 'R' ? { hand: f.hand } : {}) }))
+      .sort((x, y) => x.t - y.t || x.of - y.of);
+    const as = (Array.isArray(o.as) ? o.as : []).filter((r) => r && int(r.ch, 0, 200) && typeof r.a === 'number' && typeof r.b === 'number' && r.a >= 0 && r.b > r.a && r.b < 2000
+      && typeof r.chord === 'string' && /^[A-G][#b]?[A-Za-z0-9#+°øΔ-]{0,8}$/.test(r.chord)).slice(0, 1000)
+      .map((r) => ({ ch: r.ch, a: r3(r.a), b: r3(r.b), chord: r.chord })).sort((x, y) => x.ch - y.ch || x.a - y.a);
+    return { fix, as };
+  }
   function normSong(s) {
     if (!s || typeof s !== 'object') return null;
     const duration = Math.min(MAX_T, Math.max(0, num(s.duration, 0)));
@@ -8007,7 +8211,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       audioName: String(s.audioName || ''), duration, sourceDuration: Math.min(MAX_T, Math.max(0, num(s.sourceDuration, 0))),
       template: s.template && typeof s.template === 'object' ? s.template : null,
       rate: Math.min(1.1, Math.max(0.4, num(s.rate, 1))), loopOn: s.loopOn !== false,
-      activeLoopId, activePhraseIds: ap, activeSavedId: as, practice: normPractice(s.practice), drills: normDrills(s.drills), tuning: normTuning(s.tuning), grid: normGrid(s.grid), loops,
+      activeLoopId, activePhraseIds: ap, activeSavedId: as, practice: normPractice(s.practice), drills: normDrills(s.drills), tuning: normTuning(s.tuning), solo: normSolo(s.solo), grid: normGrid(s.grid), loops,
       // sync (2026-11): identity, per-section stamps + loop tombstones, the other device's audio file name (hint only)
       uuid: typeof s.uuid === 'string' && s.uuid ? s.uuid.slice(0, 80) : null, sync: normSyncMeta(s.sync), audioHint: normHint(s.audioHint),
     };
@@ -8251,7 +8455,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   function secFp(s, k) {
     // the practice section also carries the ear drill settings (song.drills, DRILLS-SPEC.md) and the tuning (song.tuning)
     return k === 'meta' ? canon([s.title, s.artist, s.sourceDuration]) : k === 'speed' ? String(s.rate)
-      : k === 'practice' ? canon([s.practice, s.drills || null, s.tuning || null]) : canon(s.grid);
+      : k === 'practice' ? canon([s.practice, s.drills || null, s.tuning || null, s.solo || null]) : canon(s.grid);
   }
   const loopFp = (l) => canon(loopValue(l));
   const loopSig = (v) => canon(Object.assign({}, v, { phrases: (v.phrases || []).map((p) => Object.assign({}, p, { id: undefined })),
@@ -8348,7 +8552,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     return { app: 'solo-loop-player', format: 1, uuid: s.uuid,
       audio: { name: s.audioName || h.name || '', duration: s.duration || h.duration || 0 },
       meta: { t: s.sync.meta, v: clone(metaValue(s)) }, speed: { t: s.sync.speed, v: s.rate },
-      practice: { t: s.sync.practice, v: Object.assign(clone(s.practice), { drills: clone(s.drills || normDrills(null)), tuning: clone(s.tuning || normTuning(null)) }) }, grid: { t: s.sync.grid, v: s.grid ? clone(s.grid) : null },
+      practice: { t: s.sync.practice, v: Object.assign(clone(s.practice), { drills: clone(s.drills || normDrills(null)), tuning: clone(s.tuning || normTuning(null)), solo: clone(s.solo || normSolo(null)) }) }, grid: { t: s.sync.grid, v: s.grid ? clone(s.grid) : null },
       loops: s.loops.map((l) => ({ sid: l.sid, t: l.updatedAt, v: clone(loopValue(l)) })).sort((x, y) => pos(x) - pos(y) || (x.sid < y.sid ? -1 : 1)),
       deleted: s.sync.tombs.map((x) => ({ sid: x.sid, deletedAt: x.deletedAt })).sort((x, y) => (x.sid < y.sid ? -1 : 1)) };
   }
@@ -8365,7 +8569,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       s.sourceDuration = Math.min(MAX_T, Math.max(0, num(m.sourceDuration, 0)));
       s.template = m.template && typeof m.template === 'object' ? m.template : null;
     } else if (k === 'speed') s.rate = Math.min(1.1, Math.max(0.4, num(v, s.rate)));
-    else if (k === 'practice') { s.practice = normPractice(v); s.drills = normDrills(v && v.drills); s.tuning = normTuning(v && v.tuning); }
+    else if (k === 'practice') { s.practice = normPractice(v); s.drills = normDrills(v && v.drills); s.tuning = normTuning(v && v.tuning);
+      if (v && v.solo) s.solo = normSolo(v.solo); else if (!s.solo) s.solo = normSolo(null); } // a device with an older version does not send it: kept
     else if (k === 'grid') s.grid = normGrid(v);
   }
   const byPos = (x, y) => x.pos - y.pos || (x.sid < y.sid ? -1 : x.sid > y.sid ? 1 : 0);
@@ -8385,7 +8590,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       const d = JSON.parse(entry.snap.json);
       for (const u of units) {
         if (u === 'meta') { d.title = s.title; d.artist = s.artist; d.sourceDuration = s.sourceDuration; entry.snap.template = s.template; }
-        else if (u === 'practice') { d.practice = clone(s.practice); d.drills = clone(s.drills); d.tuning = clone(s.tuning); }
+        else if (u === 'practice') { d.practice = clone(s.practice); d.drills = clone(s.drills); d.tuning = clone(s.tuning); d.solo = clone(s.solo); }
         else if (u === 'grid') d.grid = s.grid ? clone(s.grid) : null;
         else if (u.sid) {
           const i = d.loops.findIndex((l) => l.sid === u.sid), L = cur.get(u.sid);
@@ -8990,6 +9195,15 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     changed('practice', { tuning: true });
     return true;
   }
+  // Solo lane: corrected notes and "played as" stretches. One undo step each; {key} joins a drag into one.
+  function setSolo(patch, opts) {
+    const s = song(), cur = s.solo || normSolo(null), next = normSolo(Object.assign({}, cur, patch || {}));
+    if (canon(next) === canon(cur)) return false;
+    record((opts && opts.label) || 'solo lane', opts && opts.key);
+    s.solo = next;
+    changed('practice', { solo: true });
+    return true;
+  }
   // Tuning, detected after decoding (songId: the song whose audio was analysed). Not an undo step and not a change within
   // 2 cents of what is stored (no sync churn: two devices decoding the same file agree). Manual songs keep their cents and
   // only learn the new detected value (what Auto would return to).
@@ -9176,7 +9390,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     get state() { return state; },
     song, loop, phraseRange,
     addSong, renameSong, removeSong, setActive, updateSong, setRate, setLoopOn,
-    selectLoop, addLoop, duplicateLoop, removeLoop, updateLoop,
+    selectLoop, addLoop, duplicateLoop, removeLoop, updateLoop, setSolo,
     setPhrases, addPhrase, updatePhrase, splitPhrase, mergePhrase, removePhrase, starPhrase, renamePhrase, setActivePhrases, setPhraseShift, setLanding, normLanding,
     addSaved, renameSaved, starSaved, updateSaved, removeSaved, setActiveSaved, normSaved, setMarked, marked,
     setPractice, setGrid, setDrills, defaultDrills, normDrills, setTuning, autoTuning, defaultTuning, normTuning,
@@ -12941,7 +13155,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
   const waveScale = () => { const [t0, t1] = view(); return (t1 - t0) / cv.wave.getBoundingClientRect().width; };
 
   // Wheel / trackpad: pan (horizontal), zoom (pinch = ctrlKey, or vertical). Axis locked per gesture (150 ms gap).
-  function onWheel(e, overview) {
+  // `at`: the time under the pointer, when the gesture comes from another strip on this time axis (the Solo lane)
+  function onWheel(e, overview, at) {
     e.preventDefault();
     const now = performance.now();
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
@@ -12956,6 +13171,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (!delta) return;
     const factor = Math.exp(delta * (e.ctrlKey ? 0.01 : 0.004));
     if (overview) { const [t0, t1] = view(); zoomAt((t0 + t1) / 2, factor); }
+    else if (at != null) zoomAt(at, factor);
     else zoomAt(tOf(e.currentTarget === cv.wave ? 'wave' : e.currentTarget === cv.bars ? 'bars' : 'phr', e.clientX), factor);
   }
 
@@ -13210,7 +13426,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       }
     });
     // double-click on empty waveform space: back to the automatic (Loop / Phrase) view
-    cv.wave.addEventListener('dblclick', (e) => { if (performance.now() - touch.at < 800) return; if (!waveHit(e) && free) { setFree(null); if (on.autoView) on.autoView(); } });
+    cv.wave.addEventListener('dblclick', (e) => { if (performance.now() - touch.at < 800) return; if (!waveHit(e)) SLP.wave.auto(); });
     function panFromDrag(e, c) {
       const w = c.getBoundingClientRect().width, span = drag.v0[1] - drag.v0[0];
       const dt = -(e.clientX - drag.x) / w * span;
@@ -13331,6 +13547,8 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
 
   SLP.wave = {
     init, invalidate, requestPaint, view, stats, setFree, panBy, zoomAt, setEditHandles,
+    wheel: (e, at) => onWheel(e, false, at), // from the Solo lane: same gestures, same view
+    auto() { if (!free) return; setFree(null); if (on.autoView) on.autoView(); },
     mark(span) { markSpan = span && isFinite(span.a) && isFinite(span.b) && span.b > span.a ? { a: span.a, b: span.b } : null; requestPaint(); },
     get marked() { return markSpan ? Object.assign({}, markSpan) : null; },
     get free() { return !!free; },
@@ -13727,6 +13945,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     ['Y', 'trade on / off (preset: Trade ▾)'],
     ['O', 'dropout on / off: the music drops out now and then, or (Mode: Peeks) mostly the fill with short peeks (settings: Dropout ▾)'],
     ['U', 'band only on / off: the recording plays just its bass and drums while it is on'],
+    ['V', 'solo notes: show / hide · hold V: a peek while it is held'],
     ['P (hold)', 'peek: the whole recording comes back while you hold it (with Band only or Dropout on)'],
     ['−  =', 'length: shorter / longer fixed'], [',  .', 'slide window 1 beat (Shift: ½) · a saved sub-loop: move it'],
     ['⌘Z', 'undo'], ['⇧⌘Z', 'redo'],
@@ -17510,6 +17729,464 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
         bar: ses.bar ? Object.assign({}, ses.bar) : null, mode: ses.on ? mode() : null, recPos: A.recPos };
     } };
 })();
+// ---- app/ui-solo.js ----
+/* SLP.solo — the Solo section above the waveform (2026-12-13, Mac only): a keyboard showing what sounds now, and a lane of
+ * the soloist's notes (piano roll) with the degree of each over the chord.
+ *
+ *   init({ song, loop, model, seek, repaint, relayout })   once, from main.js
+ *   render()        data / settings / size changed: shown or not, words, buttons, then a repaint
+ *   paint(M)        every frame of the waveform's loop (M = the page's model); also after a seek
+ *   keyDown() / keyUp()   key V: shows / hides the notes; held (≥ HOLD ms) it is a peek, hidden again when it comes up
+ *   view() → { b0, px, still, shown, notes } · hits() (tests)
+ *
+ * His rules: the notes start HIDDEN (he learns by ear; the answer comes when he asks for it); the lane scrolls past a fixed
+ * line for a chorus and stands still when a phrase (a range up to STILL beats) loops; everything the piano plays (octaves, 7ths,
+ * chords; the left hand too, with its own colour and switch: 2026-12-13, "i see it trying to be monophonic"); degrees, never a
+ * staff. "Played as" (song.solo.as) changes the degrees HERE only: the chart, the click and the drills keep the band's chord.
+ * A scroll or a zoom, here or on the waveform (2026-12-13, his ask), puts both on ONE time window, lined up to the pixel
+ * (SLP.wave's free view: V.time); double-click on empty space / Loop / Phrase / Z: back to the moving chorus.
+ * x is in grid beats (even, so the swing shows against the ticks), in seconds while the view is the waveform's; notes sit where he plays them (data/freddie-solo.json).
+ * On a phone, and for a song without solo data, the section does not exist (html classes solo-on / solo-fold / neither).
+ */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const U = SLP.ui, $ = U.$, h = U.h, N = SLP.soloNotes, S = SLP.store, GH = SLP.beats.gridHelpers, T = SLP.theory;
+
+  const HOLD = 350, STILL = 17, BEAT = 76, LINE = 0.24, TOP = 34, LOW = 43, HIGH = 96, STRUCK = 0.2, EDGE = 5;
+  let G = null; // the lane's grid (SLP.soloNotes.laneGrid): the song's bars, the solo's choruses
+  let api = null, cv = null, colors = null, list = [], strikes = new Map(), on = false, shown = false, peekAt = 0;
+  let V = { b0: 0, px: BEAT, still: false, W: 0, H: 0 }, last = null, pop = null, drag = null, keysStamp = '';
+  const black = (m) => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
+  const signs = N.pretty, noteName = (m) => signs(T.pcName(m)) + (Math.floor(m / 12) - 1);
+  const solo = () => api.song().solo || { fix: [], as: [] };
+  const open = () => U.prefs.get('soloOpen') !== false;
+  const names = () => U.prefs.get('soloLabels') === 'names';
+  const leftOn = () => U.prefs.get('soloLeft') !== false;
+  const visible = () => on && open();
+
+  function readColors() {
+    const c = {}, v = (n) => U.cssVar('--' + n);
+    for (const n of ['ink', 'muted', 'faint', 'line', 'line-strong', 'panel', 'field', 'head', 'solo-note', 'solo-ink', 'solo-left', 'solo-left-ink', 'solo-as', 'solo-as-ink', 'solo-as-soft', 'solo-as-text', 'solo-now', 'solo-now-ink', 'key-white', 'key-black', 'key-line']) c[n] = v(n);
+    c.ui = getComputedStyle(document.body).fontFamily;
+    colors = c;
+  }
+
+  function init(a) {
+    api = a;
+    cv = { keys: $('#cvKeys'), lane: $('#cvSolo') };
+    shown = !!U.prefs.get('soloNotes');
+    $('#soloFold').addEventListener('click', () => { U.prefs.set('soloOpen', !open()); closePop(); render(); api.relayout(); });
+    $('#soloShow').addEventListener('click', () => show(!shown));
+    $('#soloLeft').addEventListener('click', () => { U.prefs.set('soloLeft', !leftOn()); keysStamp = ''; render(); });
+    for (const b of U.$$('#soloLabels button')) b.addEventListener('click', () => { U.prefs.set('soloLabels', b.dataset.v); render(); });
+    cv.lane.addEventListener('pointerdown', down);
+    cv.lane.addEventListener('pointermove', move);
+    cv.lane.addEventListener('pointerup', up);
+    cv.lane.addEventListener('pointercancel', () => { drag = null; api.repaint(); });
+    cv.lane.addEventListener('wheel', (e) => { if (!last) return; closePop(); takeView(); SLP.wave.wheel(e, GH.timeOfBeat(G, bpAt(e.clientX - cv.lane.getBoundingClientRect().left))); }, { passive: false });
+    cv.lane.addEventListener('contextmenu', (e) => e.preventDefault());
+    cv.lane.addEventListener('dblclick', (e) => { if (last && hit(e).kind === 'time') SLP.wave.auto(); });
+    // a pinch or a sideways swipe beside the lane never zooms the page or leaves it
+    $('#solo').addEventListener('wheel', (e) => { if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.preventDefault(); }, { passive: false });
+    cv.lane.addEventListener('pointerleave', () => { if (!drag) cv.lane.title = ''; });
+    document.addEventListener('pointerdown', (e) => { if (pop && !$('#soloPop').contains(e.target) && e.target !== cv.lane) closePop(); }, true);
+    document.addEventListener('keydown', (e) => { if (pop && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closePop(); } }, true);
+    window.addEventListener('blur', () => keyUp());
+    new ResizeObserver(() => { keysStamp = ''; if (on) api.repaint(); }).observe(cv.lane.parentNode);
+    const recolor = () => { colors = null; keysStamp = ''; if (on) api.repaint(); };
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor); } catch (e) { /* old browser */ }
+    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  // ---------- shown / hidden ----------
+  function show(v, quiet) {
+    if (v === shown) return;
+    shown = v;
+    U.prefs.set('soloNotes', v);
+    if (!v && pop && pop.kind === 'note') closePop();
+    render();
+    if (!quiet) U.status(v ? 'Solo notes shown. V hides them; hold V for a peek when they are hidden.' : 'Solo notes hidden.');
+  }
+  function keyDown() {
+    if (!on) return;
+    if (!open()) { U.prefs.set('soloOpen', true); api.relayout(); }
+    if (shown) { show(false); return; }
+    peekAt = performance.now();
+    show(true, true);
+  }
+  function keyUp() {
+    if (!peekAt) return;
+    const held = performance.now() - peekAt;
+    peekAt = 0;
+    if (held >= HOLD) show(false, true);
+    else U.status('Solo notes shown. V hides them; hold V for a peek when they are hidden.');
+  }
+
+  function render() {
+    if (!api) return;
+    const s = api.song(), phone = !!(SLP.phone && SLP.phone.on), data = SLP.data && SLP.data.solo;
+    const was = on;
+    G = !phone && N.covers(data, s) ? N.laneGrid(data, s.grid, SLP.data.grid) : null;
+    on = !!G;
+    const cl = document.documentElement.classList;
+    cl.toggle('solo-on', visible());
+    cl.toggle('solo-fold', on && !open());
+    if (!on) { if (pop) closePop(); if (was) api.relayout(); return; }
+    list = N.notes(data, G, s.solo).filter((n) => !n.left || leftOn());
+    strikes = new Map();
+    for (const n of list) if (!n.skip) { const k = n.t + (n.left ? 'L' : 'R'); if (!strikes.has(k)) strikes.set(k, []); strikes.get(k).push(n); }
+    $('#soloWhat').textContent = data.player + ' · heard from the recording';
+    $('#soloLeft').setAttribute('aria-pressed', String(leftOn()));
+    $('#soloFold').setAttribute('aria-expanded', String(open()));
+    $('#soloFold').title = open() ? 'Fold the Solo section away' : 'Open the Solo section';
+    const b = $('#soloShow');
+    b.setAttribute('aria-pressed', String(shown));
+    U.label(b, shown ? 'Hide notes' : 'Show notes');
+    for (const x of U.$$('#soloLabels button')) x.setAttribute('aria-checked', String((x.dataset.v === 'names') === names()));
+    if (pop && pop.kind === 'note') { const n = list.find((x) => x.id === pop.id); if (n) notePop(n, pop.x); else closePop(); }
+    if (!was) api.relayout();
+    api.repaint();
+  }
+
+  // ---------- geometry ----------
+  function fit(c) {
+    const r = c.parentNode.getBoundingClientRect(), k = window.devicePixelRatio || 1, w = Math.round(r.width * k), q = Math.round(r.height * k);
+    if (c.width !== w || c.height !== q) { c.width = w; c.height = q; }
+    const g = c.getContext('2d');
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.clearRect(0, 0, r.width, r.height);
+    return { g, w: r.width, h: r.height };
+  }
+  const X = (bp) => (V.time ? (GH.timeOfBeat(G, bp) - V.time.t0) * V.time.pps : (bp - V.b0) * V.px);
+  const bpAt = (x) => (V.time ? GH.beatPos(G, V.time.t0 + x / V.time.pps) : V.b0 + x / V.px);
+  // a gesture that starts on the lane starts from what the lane shows: the waveform joins it
+  function takeView() { if (!SLP.wave.free) { SLP.wave.setFree([GH.timeOfBeat(G, V.b0), GH.timeOfBeat(G, V.b1)]); layout(last, V.W, V.H); } }
+  function layout(M, w, hh) {
+    const g = G, now = GH.beatPos(g, M.playhead != null ? M.playhead : M.loop.a);
+    let still = false, b0 = now - w * LINE / BEAT, px = BEAT, time = null;
+    if (SLP.wave.free) {
+      const v = SLP.wave.view();
+      time = { t0: v[0], pps: w / (v[1] - v[0]) };
+      b0 = GH.beatPos(g, v[0]); px = w / (GH.beatPos(g, v[1]) - b0);
+    } else if (M.range) {
+      const p = M.play ? [Math.min(M.play.start, M.range.a), Math.max(M.play.end, M.range.b)] : [M.range.a, M.range.b];
+      const a = GH.beatPos(g, p[0]) - 0.6, z = GH.beatPos(g, p[1]) + 0.5;
+      if (z - a <= STILL) { still = true; px = Math.min(180, w / (z - a)); b0 = a - (w / px - (z - a)) / 2; V.span = [GH.beatPos(g, p[0]), GH.beatPos(g, p[1])]; }
+    }
+    const b1 = b0 + w / px;
+    // pitch range: the whole chorus while it scrolls; a still phrase uses its own notes, at least an octave and a half
+    const ns = still ? list.filter((n) => n.be > b0 && n.bp < b1) : list, mm = (ns.length ? ns : list).map((n) => n.midi);
+    let lo = Math.min(...mm) - 1, hi = Math.max(...mm) + 1;
+    while (hi - lo < 18) { if (lo > LOW) lo--; if (hi - lo < 18) hi++; }
+    const top = TOP + 9, row = (hh - top - 9) / (hi - lo);
+    V = { b0, px, b1, time, still, span: still ? V.span : null, now, lo, hi, top, row, W: w, H: hh };
+  }
+  const Y = (m) => V.top + (V.hi - m) * V.row;
+  const asAt = (n) => N.playedAs(preview(), n.ch, n.beat);
+  function chordFor(n) { const r = asAt(n); return { chord: r ? r.chord : N.bandChord(G, n.ch, n.beat), as: !!r }; }
+  function labelFor(n) { if (names()) return signs(T.pcName(n.midi)); const c = chordFor(n), d = N.degree(c.chord, n.midi); return d ? d.short : signs(T.pcName(n.midi)); }
+  // the "played as" list with the edge being dragged where the pointer has it
+  function preview() {
+    if (!drag || drag.kind !== 'edge' || !drag.r) return solo();
+    return { fix: solo().fix, as: solo().as.map((r) => (r === drag.from ? drag.r : r)) };
+  }
+  // the stretches on screen: [{ r, ch, x0, x1 }]
+  function regions() {
+    const g = G, out = [], src = preview().as;
+    for (let ch = 1; ch <= (g.form.choruses || 1); ch++) {
+      for (const r of src) {
+        if (r.ch && r.ch !== ch) continue;
+        const x0 = X(N.posOf(g, ch, r.a)), x1 = X(N.posOf(g, ch, r.b));
+        if (x1 > 0 && x0 < V.W) out.push({ r, ch, x0, x1 });
+      }
+    }
+    return out;
+  }
+
+  // ---------- drawing ----------
+  function box(g, x, y, w, q, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, q, r); else g.rect(x, y, w, q); }
+
+  function paint(M) {
+    if (!visible() || !M || !G) return;
+    last = M;
+    if (!colors) readColors();
+    const { g, w, h: hh } = fit(cv.lane);
+    if (w < 40 || hh < 60) return;
+    layout(M, w, hh);
+    const c = colors, grid = G, bpb = grid.beatsPerBar;
+    const t = M.playhead != null ? M.playhead : M.loop.a;
+    // the past is dimmer, as in the video he sent
+    const xn = X(V.now);
+    g.fillStyle = c.field; g.fillRect(0, 0, w, hh);
+    // B flat lines: the song's home note, one per octave
+    g.lineWidth = 1; g.strokeStyle = c.line;
+    for (let m = V.lo; m <= V.hi; m++) if (((m % 12) + 12) % 12 === 10) { g.beginPath(); g.moveTo(0, Math.round(Y(m)) + 0.5); g.lineTo(w, Math.round(Y(m)) + 0.5); g.stroke(); }
+    const regs = regions();
+    for (const q of regs) { g.fillStyle = c['solo-as-soft']; g.fillRect(q.x0, 0, q.x1 - q.x0, hh); g.fillStyle = c['solo-as']; g.fillRect(q.x0, 0, 2, hh); g.fillRect(q.x1 - 2, 0, 2, hh); }
+    // bars, beats, chords
+    g.textBaseline = 'alphabetic';
+    for (let b = Math.floor(V.b0); b <= V.b1 + 1; b++) {
+      const bar = ((b % bpb) + bpb) % bpb === 0;
+      if (V.px < 8 && (!bar || (V.px * bpb < 10 && (b / bpb - grid.form.start) % grid.barsPerChorus))) continue; // zoomed far out: bar lines, then choruses
+      const x = Math.round(X(b)) + 0.5;
+      g.strokeStyle = bar ? c['line-strong'] : c.line;
+      g.beginPath(); g.moveTo(x, bar ? 0 : TOP - 7); g.lineTo(x, bar ? hh : TOP); g.stroke();
+    }
+    const chordTags = [];
+    let textEnd = -1e9; // zoomed out: a word only where it has room
+    const p0 = Math.floor(V.b0 / bpb) - 1, p1 = Math.ceil(V.b1 / bpb) + 1;
+    for (let k = p0; k <= p1; k++) {
+      const bp = k * bpb, pl = N.place(grid, bp);
+      if (!pl) continue;
+      const parts = GH.chordParts((grid.chords || [])[pl.bar - 1], bpb);
+      parts.forEach((p, i) => {
+        const x = X(bp + p.beat), x2 = X(bp + (parts[i + 1] ? parts[i + 1].beat : bpb)), r = N.playedAs(preview(), pl.ch, pl.beat + p.beat);
+        if (x2 < 0 || x > w) return;
+        g.font = '600 14px ' + c.ui; g.fillStyle = r ? c.muted : c.ink;
+        if (x + 6 < textEnd + 4) { chordTags.push({ x0: x, x1: x2, ch: pl.ch, beat: pl.beat + p.beat, text: x }); return; }
+        const txt = signs(p.chord);
+        g.fillText(txt, x + 6, 16);
+        let end = x + 6 + g.measureText(txt).width;
+        if (r) { g.fillStyle = c['solo-as-text']; g.fillText('played ' + signs(r.chord), end + 6, 16); end += 6 + g.measureText('played ' + signs(r.chord)).width; }
+        if (!i) { g.font = '11px ' + c.ui; g.fillStyle = c.faint; g.fillText('bar ' + pl.bar, x + 6, 29); end = Math.max(end, x + 6 + g.measureText('bar ' + pl.bar).width); }
+        textEnd = end;
+        chordTags.push({ x0: x, x1: x2, ch: pl.ch, beat: pl.beat + p.beat, text: end });
+      });
+    }
+    V.tags = chordTags;
+    const active = [], any = list.some((n) => n.be > V.b0 && n.bp < V.b1);
+    for (const n of list) if (!n.skip && t >= n.t - 0.004 && t < n.end) active.push(n);
+    V.boxes = []; V.stems = 0;
+    const small = Math.min(1, V.px / 44); // zoomed out: shorter notes, a degree only where it fits
+    const q0 = Math.max(11, Math.min(17, Math.round(V.row * 2.2)));
+    if (shown) {
+      // keys of one hand struck together: a stem joins them (an octave reads as one thing)
+      for (const ns of strikes.values()) {
+        if (ns.length < 2) continue;
+        const x = X(ns[0].bp), ys = ns.map((n) => Y(n.midi));
+        if (x < -4 || x > w + 4) continue;
+        V.stems++;
+        g.globalAlpha = t >= Math.max(...ns.map((n) => n.end)) ? 0.4 : 0.9;
+        g.fillStyle = ns[0].left ? c['solo-left'] : chordFor(ns[0]).as ? c['solo-as'] : c['solo-note'];
+        g.fillRect(x, Math.min(...ys), 3, Math.max(...ys) - Math.min(...ys));
+        g.globalAlpha = 1;
+      }
+      for (const n of list) {
+        const x = X(n.bp), x2 = X(n.be);
+        if (x2 < -30 || x > w + 30) continue;
+        const y = Y(n.midi), q = n.grace ? 9 : q0, wd = Math.max(3, (n.grace ? 6 : 19) * small, x2 - x - 2), past = t >= n.end, act = active.includes(n), ch = chordFor(n);
+        V.boxes.push({ n, x0: x, x1: x + wd, y0: y - q / 2, y1: y + q / 2 });
+        if (n.skip) { g.globalAlpha = 0.5; g.setLineDash([3, 3]); g.strokeStyle = c.muted; box(g, x + 0.5, y - q / 2, wd, q, 4); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; continue; }
+        g.globalAlpha = past ? 0.42 : 1;
+        g.fillStyle = n.left ? c['solo-left'] : ch.as ? c['solo-as'] : c['solo-note'];
+        if (n.unsure) { // heard, but not clearly: an outline
+          g.save(); g.globalAlpha *= 0.28; box(g, x, y - q / 2, wd, q, 4); g.fill(); g.restore();
+          g.strokeStyle = g.fillStyle; g.lineWidth = 1.5; g.setLineDash([4, 3]); box(g, x + 0.75, y - q / 2 + 0.75, wd - 1.5, q - 1.5, 4); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+        } else { box(g, x, y - q / 2, wd, q, 4); g.fill(); g.strokeStyle = c.field; box(g, x, y - q / 2, wd, q, 4); g.stroke(); }
+        if (act) { g.fillStyle = c['solo-now']; box(g, x, y - q / 2, Math.max(8, Math.min(wd, xn - x)), q, 4); g.fill(); }
+        if (pop && pop.kind === 'note' && pop.id === n.id) { g.strokeStyle = c.ink; g.lineWidth = 2; box(g, x - 1, y - q / 2 - 1, wd + 2, q + 2, 5); g.stroke(); g.lineWidth = 1; }
+        if (!n.grace) {
+          const lab = labelFor(n);
+          g.font = '600 ' + (q < 14 || (lab.length > 2 && wd < 24) ? 10 : 12) + 'px ' + c.ui;
+          if (past) g.globalAlpha = 0.85; // a played note dims, its degree stays readable
+          g.fillStyle = act ? c['solo-now-ink'] : past || n.unsure ? c.ink : n.left ? c['solo-left-ink'] : ch.as ? c['solo-as-ink'] : c['solo-ink'];
+          const tw = g.measureText(lab).width;
+          if (small === 1 || wd > tw + 1) g.fillText(lab, wd > tw + 8 ? x + 4 : x + (wd - tw) / 2, y + (q < 14 ? 3.5 : 4));
+        }
+        g.globalAlpha = 1;
+      }
+    }
+    // a looped phrase: what lies outside it is only context
+    if (V.still && V.span) { g.fillStyle = c.field; g.globalAlpha = 0.66; const s0 = X(V.span[0] - 0.08), s1 = X(V.span[1] + 0.08); if (s0 > 0) g.fillRect(0, TOP, s0, hh); if (s1 < w) g.fillRect(s1, TOP, w - s1, hh); g.globalAlpha = 1; }
+    // the line
+    g.strokeStyle = c.head; g.fillStyle = c.head; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(xn, 0); g.lineTo(xn, hh); g.stroke();
+    g.beginPath(); g.moveTo(xn - 6, 0); g.lineTo(xn + 6, 0); g.lineTo(xn, 8); g.fill();
+    g.lineWidth = 1;
+    const msg = !any ? ((V.time ? V.b1 < list[0].bp || V.b0 > list[list.length - 1].bp : t < list[0].t || t > list[list.length - 1].t) ? 'Kelly’s solo is ' + U.fmt(SLP.data.solo.start).slice(0, 4) + '–' + U.fmt(SLP.data.solo.end).slice(0, 4) : '') : shown ? '' : 'Notes hidden. V shows them · hold V for a peek';
+    const em = $('#soloEmpty');
+    if (em.dataset.t !== msg) { em.dataset.t = msg; em.textContent = ''; if (msg) em.append(h('span', { text: msg })); em.hidden = !msg; }
+    keyboard(active, t);
+  }
+
+  function keyboard(active, t) {
+    const nx = shown ? list.find((n) => n.t > t && !n.grace && !n.skip) : null, near = nx && nx.bp - V.now < 4 ? list.filter((n) => n.t === nx.t && !n.skip) : [];
+    const st = (shown ? active.map((n) => n.midi + (t - n.t < STRUCK ? '!' : '')).join() + '|' + near.map((n) => n.midi).join() : '-') + names() + JSON.stringify(preview().as) + (shown && active[0] ? active[0].id : '');
+    if (st === keysStamp) return;
+    keysStamp = st;
+    const { g, w, h: hh } = fit(cv.keys), c = colors;
+    if (w < 40) return;
+    const whites = []; for (let m = LOW; m <= HIGH; m++) if (!black(m)) whites.push(m);
+    const kw = w / whites.length, bw = kw * 0.58, bh = hh * 0.6, xw = new Map(whites.map((m, i) => [m, i * kw]));
+    const cx = (m) => (black(m) ? xw.get(m - 1) + kw : xw.get(m) + kw / 2);
+    g.fillStyle = c['key-white']; g.fillRect(0, 0, w, hh);
+    g.strokeStyle = c['key-line'];
+    for (const m of whites) { const x = Math.round(xw.get(m)) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, hh); g.stroke(); }
+    const lit = new Map();
+    if (shown) for (const n of active) lit.set(n.midi, n);
+    const tone = (n) => (t - n.t < STRUCK ? ['solo-now', 'solo-now-ink'] : n.left ? ['solo-left', 'solo-left-ink'] : chordFor(n).as ? ['solo-as', 'solo-as-ink'] : ['solo-note', 'solo-ink']);
+    for (const [m, n] of lit) if (!black(m)) { g.fillStyle = c[tone(n)[0]]; g.fillRect(xw.get(m) + 1, 0, kw - 1, hh); }
+    for (let m = LOW; m <= HIGH; m++) if (black(m)) { const n = lit.get(m); g.fillStyle = n ? c[tone(n)[0]] : c['key-black']; g.fillRect(cx(m) - bw / 2, 0, bw, bh); }
+    g.textAlign = 'center';
+    g.font = '10px ' + c.ui; g.fillStyle = c['key-line'];
+    for (const m of whites) if (m % 12 === 0 && !lit.has(m)) g.fillText('C' + (m / 12 - 1), cx(m), hh - 4);
+    for (const n of near) if (!lit.has(n.midi)) { g.strokeStyle = n.left ? c['solo-left'] : c['solo-now']; g.lineWidth = 2; g.beginPath(); g.arc(cx(n.midi), black(n.midi) ? bh - 11 : hh - 12, 6, 0, 7); g.stroke(); g.lineWidth = 1; }
+    g.font = '600 13px ' + c.ui;
+    for (const [m, n] of lit) { g.fillStyle = c[tone(n)[1]]; g.fillText(labelFor(n), cx(m), black(m) ? bh - 7 : hh - 7); }
+    g.textAlign = 'left';
+  }
+
+  // ---------- pointer ----------
+  function hit(e) {
+    const r = cv.lane.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (const q of regions()) { // an edge of a "played as" stretch, anywhere along its height
+      if (Math.abs(x - q.x0) <= EDGE) return { kind: 'edge', q, which: 'a', x, y };
+      if (Math.abs(x - q.x1) <= EDGE) return { kind: 'edge', q, which: 'b', x, y };
+    }
+    if (y <= TOP) { const tag = (V.tags || []).find((z) => x >= z.x0 && x < z.x1); return tag ? { kind: 'chord', tag, x, y } : { kind: 'none', x, y }; }
+    const bx = (V.boxes || []).filter((b) => x >= b.x0 - 1 && x <= b.x1 + 1 && y >= b.y0 - 1 && y <= b.y1 + 1);
+    if (bx.length) return { kind: 'note', n: bx[bx.length - 1].n, x, y };
+    return { kind: 'time', x, y };
+  }
+  function down(e) {
+    if (!last) return;
+    if (e.button === 2) { closePop(); drag = { kind: 'pan', x: e.clientX }; cv.lane.setPointerCapture(e.pointerId); return; } // as on the waveform: grab and move
+    if (e.button !== 0) return;
+    const z = hit(e), had = pop;
+    closePop();
+    if (z.kind === 'edge') { drag = { kind: 'edge', from: z.q.r, r: Object.assign({}, z.q.r), ch: z.q.ch, which: z.which, moved: false }; cv.lane.setPointerCapture(e.pointerId); }
+    else if (z.kind === 'chord') { if (!(had && had.kind === 'as' && had.ch === z.tag.ch && had.beat === z.tag.beat)) asPop(z.tag); }
+    else if (z.kind === 'note') { if (!(had && had.kind === 'note' && had.id === z.n.id)) notePop(z.n, z.x); }
+    else if (z.kind === 'time') api.seek(GH.timeOfBeat(G, bpAt(z.x)));
+    api.repaint();
+  }
+  function move(e) {
+    if (drag && drag.kind === 'pan') {
+      if (e.clientX === drag.x) return;
+      takeView();
+      SLP.wave.panBy((drag.x - e.clientX) / V.time.pps); drag.x = e.clientX;
+      return;
+    }
+    if (drag) {
+      const g = G, r = cv.lane.getBoundingClientRect(), n = N.beatsPerChorus(g);
+      const b = Math.round(bpAt(e.clientX - r.left) - N.posOf(g, drag.ch, 0));
+      if (drag.which === 'a') drag.r.a = Math.max(0, Math.min(drag.from.b - 1, b)); else drag.r.b = Math.min(n, Math.max(drag.from.a + 1, b));
+      drag.moved = drag.moved || drag.r.a !== drag.from.a || drag.r.b !== drag.from.b;
+      api.repaint();
+      return;
+    }
+    if (!last) return;
+    const z = hit(e);
+    cv.lane.style.cursor = z.kind === 'edge' ? 'ew-resize' : z.kind === 'none' ? 'default' : 'pointer';
+    const tip = z.kind === 'edge' ? 'Drag: where "played ' + signs(z.q.r.chord) + '" ' + (z.which === 'a' ? 'starts' : 'ends') + ' (whole beats)'
+      : z.kind === 'chord' ? 'Click: what the solo plays over this chord' : z.kind === 'note' ? describe(z.n) + '. Click: correct it' : z.kind === 'time' ? 'Click: the playhead goes there · swipe: scroll, pinch or swipe up / down: zoom (with the waveform)' + (V.time ? ' · double-click: back to following' : '') : '';
+    if (cv.lane.title !== tip) cv.lane.title = tip;
+  }
+  function up() {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    if (d.kind === 'pan') return;
+    if (d.moved) {
+      S.setSolo({ as: N.setAs({ as: solo().as.filter((r) => r !== d.from) }, d.r) }, { label: 'played as: stretch' });
+      U.status('Played ' + signs(d.r.chord) + ': ' + span(d.r) + '.');
+    }
+    api.repaint();
+  }
+
+  // ---------- words ----------
+  function beatText(b) { const bpb = G.beatsPerBar, x = Math.round(b * 4) / 4, f = x % bpb; return 'bar ' + (Math.floor(x / bpb) + 1) + ' beat ' + (Math.floor(f) + 1) + ({ 0.25: '¼', 0.5: '½', 0.75: '¾' }[f % 1] || ''); }
+  function span(r) {
+    const bpb = G.beatsPerBar, a = Math.floor(r.a / bpb) + 1, z = Math.ceil(r.b / bpb - 1e-9), whole = r.a % bpb === 0 && r.b % bpb === 0;
+    return (whole ? (a === z ? 'bar ' + a : 'bars ' + a + '–' + z) : beatText(r.a) + ' to ' + beatText(r.b)) + (r.ch ? ' of chorus ' + r.ch : ' of every chorus');
+  }
+  function describe(n) {
+    const band = N.bandChord(G, n.ch, n.beat), r = N.playedAs(solo(), n.ch, n.beat), d = N.degree(band, n.midi), p = r && N.degree(r.chord, n.midi);
+    return noteName(n.midi) + ': ' + (p ? p.full + ' of ' + signs(r.chord) + ' (played), ' : '') + (d ? d.full + ' of ' + signs(band) : '') + (n.left ? ' · left hand' : '') + ' · ' + beatText(Math.max(0, n.beat - 0.12)); // (n.beat counts a little ahead, for the chord)
+  }
+
+  // ---------- popovers ----------
+  function closePop() { if (!pop) return; pop = null; $('#soloPop').hidden = true; $('#soloPop').textContent = ''; api.repaint(); }
+  function place(x) {
+    const el = $('#soloPop'), sec = $('#solo').getBoundingClientRect(), ln = cv.lane.getBoundingClientRect();
+    el.hidden = false;
+    el.style.left = Math.max(6, Math.min(sec.width - el.offsetWidth - 6, ln.left - sec.left + x)) + 'px';
+    el.style.top = (ln.top - sec.top + TOP + 4) + 'px';
+  }
+
+  // "Played as": the chord Kelly thinks in, over a stretch of the band's chord
+  function asPop(tag) {
+    const g = G, bpb = g.beatsPerBar, band = N.bandChord(g, tag.ch, tag.beat), cur = N.playedAs(solo(), tag.ch, tag.beat);
+    const bar = Math.floor(tag.beat / bpb) * bpb, run = N.bandRun(g, tag.beat), one = [bar, bar + bpb];
+    const st = pop && pop.kind === 'as' && pop.ch === tag.ch && pop.beat === tag.beat ? pop : { kind: 'as', ch: tag.ch, beat: tag.beat, whole: false, every: !!(cur && !cur.ch), x: tag.x0 + 4 };
+    pop = st;
+    const rng = cur ? [cur.a, cur.b] : st.whole ? run : one, inIt = list.filter((n) => n.ch === tag.ch && n.beat >= rng[0] && n.beat < rng[1]);
+    const sug = N.suggest(inIt, band), el = $('#soloPop');
+    const set = (chord) => {
+      const c = T.parseChord(chord);
+      if (!c) { err.textContent = 'Type a chord like Bb, Fm or Db7.'; err.hidden = false; return; }
+      const r = { ch: st.every ? 0 : tag.ch, a: rng[0], b: rng[1], chord: c.symbol };
+      S.setSolo({ as: N.setAs({ as: cur ? solo().as.filter((x) => x !== cur) : solo().as }, r) }, { label: 'played as ' + c.symbol });
+      U.status(signs(band) + ' played ' + signs(c.symbol) + ': ' + span(r) + '. Only the Solo lane changes.');
+      asPop(tag);
+    };
+    const inp = h('input', { type: 'text', class: 'sp-in', id: 'soloAsIn', placeholder: 'Bb', maxlength: '9', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Another chord' });
+    const err = h('div', { class: 'sp-err', hidden: true, role: 'alert' });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); set(inp.value.trim()); } });
+    inp.addEventListener('input', () => { err.hidden = true; });
+    const chip = (chord, note) => h('button', { type: 'button', 'data-as': chord, class: cur && cur.chord === chord ? 'on' : '', 'aria-pressed': String(!!cur && cur.chord === chord), onclick: () => set(chord) }, signs(chord), note ? h('span', { class: 'sp-n', text: note }) : null);
+    const picks = sug.map((x) => chip(x.chord, x.hits + ' of ' + x.of + ' notes fit'));
+    if (cur && !sug.some((x) => x.chord === cur.chord)) picks.unshift(chip(cur.chord, ''));
+    const barText = (a, z) => (z - a <= bpb ? 'bar ' + (a / bpb + 1) : 'bars ' + (a / bpb + 1) + '–' + z / bpb);
+    el.textContent = '';
+    el.append(...[
+      h('div', { class: 'sp-t' }, 'The band plays ' + signs(band) + '. ' + SLP.data.solo.player + ' plays it as:'),
+      !cur && run[1] - run[0] > bpb ? h('div', { class: 'sp-r' }, ...[[false, 'This bar (' + barText(...one) + ')'], [true, 'All of ' + signs(band) + ' (' + barText(...run) + ')']]
+        .map(([w, txt]) => h('button', { type: 'button', 'data-whole': String(w), class: st.whole === w ? 'on' : '', 'aria-pressed': String(st.whole === w), onclick: () => { st.whole = w; asPop(tag); } }, txt))) : null,
+      cur ? h('div', { class: 'sp-m', text: span(cur) + '. Drag its purple edges to change that.' }) : null,
+      picks.length ? h('div', { class: 'sp-r' }, ...picks) : null,
+      h('div', { class: 'sp-r' }, h('label', { class: 'sp-m', for: 'soloAsIn', text: picks.length ? 'Another chord' : 'Chord' }), inp, h('button', { type: 'button', id: 'soloAsSet', onclick: () => set(inp.value.trim()) }, 'Set'),
+        cur ? h('button', { type: 'button', id: 'soloAsClear', onclick: () => { S.setSolo({ as: solo().as.filter((x) => x !== cur) }, { label: 'played as: back to ' + band }); U.status('Back to ' + signs(band) + '.'); closePop(); } }, 'Back to ' + signs(band)) : null),
+      err,
+      h('label', { class: 'sp-c' }, h('input', { type: 'checkbox', id: 'soloAsEvery', checked: st.every, onchange: (e) => {
+        st.every = e.target.checked;
+        if (cur) { const r = Object.assign({}, cur, { ch: st.every ? 0 : tag.ch }); S.setSolo({ as: N.setAs({ as: solo().as.filter((x) => x !== cur) }, r) }, { label: 'played as: ' + (st.every ? 'every chorus' : 'this chorus') }); asPop(tag); }
+      } }), ' In every chorus'),
+    ].filter(Boolean));
+    place(st.x);
+  }
+
+  // a note: what it is, and the correction by ear
+  function notePop(n, x) {
+    pop = { kind: 'note', id: n.id, x };
+    const el = $('#soloPop');
+    const fix = (f, label) => {
+      const rest = solo().fix.filter((o) => !(Math.abs(o.t - n.t) < 0.0015 && o.of === n.of));
+      S.setSolo({ fix: f ? rest.concat([Object.assign({ t: n.t, of: n.of }, f)]) : rest }, { label, key: 'solonote:' + n.id });
+    };
+    const raw = SLP.data.solo.notes.find((r) => Math.abs(r[1] - n.t) < 0.0015 && r[0] === n.of), rawL = !!(raw && raw[5]);
+    const put = (m, left, label) => fix(m === n.of && left === rawL ? null : Object.assign({ midi: m }, left !== rawL ? { hand: left ? 'L' : 'R' } : {}), label);
+    const to = (m) => put(m, n.left, 'solo note');
+    el.textContent = '';
+    el.append(...[
+      h('div', { class: 'sp-t', text: n.skip ? noteName(n.of) + ': not played' : describe(n) }),
+      n.fixed ? h('div', { class: 'sp-m', text: n.midi === n.of && !n.skip ? (n.left !== !!(SLP.data.solo.notes.find((r) => r[0] === n.of && Math.abs(r[1] - n.t) < 0.0015) || [])[5] ? 'Moved to the ' + (n.left ? 'left' : 'right') + ' hand by you.' : 'Checked by you.') : 'Corrected by you (it was ' + noteName(n.of) + ').' }) : n.unsure ? h('div', { class: 'sp-m' }, 'Heard, but not clearly: check it by ear.') : null,
+      n.unsure ? h('div', { class: 'sp-r' }, h('button', { type: 'button', 'data-fix': 'ok', onclick: () => fix({ midi: n.of }, 'solo note: right') }, 'It is right')) : null,
+      h('div', { class: 'sp-r' },
+        n.skip ? null : h('button', { type: 'button', 'data-fix': 'down', onclick: () => to(n.midi - 1) }, 'Half step down'),
+        n.skip ? null : h('button', { type: 'button', 'data-fix': 'up', onclick: () => to(n.midi + 1) }, 'Half step up'),
+        n.skip ? null : h('button', { type: 'button', 'data-fix': 'skip', onclick: () => fix({ skip: true }, 'solo note: not played') }, 'Not played'),
+        n.skip ? null : h('button', { type: 'button', 'data-fix': 'hand', onclick: () => put(n.midi, !n.left, 'solo note: hand') }, n.left ? 'It is the right hand' : 'It is the left hand'),
+        n.fixed ? h('button', { type: 'button', 'data-fix': 'back', onclick: () => fix(null, 'solo note: original') }, 'Back to ' + noteName(n.of)) : null),
+    ].filter(Boolean));
+    place(x);
+  }
+
+  SLP.solo = { init, render, paint, keyDown, keyUp, show, get on() { return on; }, get shown() { return shown; },
+    view: () => Object.assign({}, V, { shown, notes: list.length }), hits: () => ({ boxes: (V.boxes || []).map((b) => ({ id: b.n.id, ch: b.n.ch, beat: b.n.beat, unsure: b.n.unsure, left: b.n.left, t: b.n.t, name: noteName(b.n.midi), label: labelFor(b.n), as: chordFor(b.n).as, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 })), tags: V.tags || [], regions: on ? regions() : [] }) };
+})();
 // ---- app/ui-phone.js ----
 /* SLP.phone — the phone layout's behaviour (2026-11; the layout itself is the CSS block "Phone layout" in page.html).
  *
@@ -18112,10 +18789,25 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     mediaState(s.playing);
   }
 
+  // The Mac app (dist/index.html, file://): the launcher raises an open window instead of loading the page again, so a window
+  // left open never saw a new build (2026-12-13, "i see no difference"). Each time the window comes to the front it reads
+  // version.js next to the page (written by build.py) and offers the reload.
+  const built = (document.querySelector('meta[name="slp-version"]') || {}).content || '';
+  function checkFile() {
+    if (isSite || !built || location.protocol !== 'file:') return;
+    const el = document.createElement('script');
+    el.src = 'version.js?' + Date.now();
+    el.onload = () => { el.remove(); if (window.SLP_LATEST && window.SLP_LATEST !== built) { st.fileUpdate = true; showChip(true); } };
+    el.onerror = () => el.remove();
+    document.head.append(el);
+  }
+
   function init(a) {
     api = a; E = a.engine;
     const chip = $('#updateChip');
-    if (chip) chip.addEventListener('click', applyUpdate);
+    if (chip) chip.addEventListener('click', () => { if (st.fileUpdate) { SLP.store.flush(); location.reload(); } else applyUpdate(); });
+    window.addEventListener('focus', checkFile);
+    checkFile();
     if (mobile) {
       st.cacheBytes = (navigator.deviceMemory >= 8 ? 96 : 60) * 1024 * 1024;
       E.configure({ cacheBytes: st.cacheBytes, freshCtx: true, stallMs: 900 });
@@ -19610,6 +20302,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     if (has('insp') || has('practice')) SLP.ear.render();
     if (has('transport')) P.transport({ song: s, st: app.st, hasAudio: E.hasAudio, engineText: engineText(), smooth: app.st.smooth === 'ready' && app.st.mode === 'buffer' });
     if (has('practice')) P.practice(s);
+    if (all) SLP.solo.render();
     if (has('practice') || has('practiceText') || has('phrases') || has('loops') || has('insp')) {
       noteShape();
       const si = shapeInfo();
@@ -19640,6 +20333,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     queue('hist');
     // the tuning (Ear tab only; the automatic write lands ~1.5 s after a load): no canvas repaint, no practice text
     if (ev.type === 'practice' && ev.tuning) { queue('insp'); return; }
+    if (ev.type === 'practice' && ev.solo) { SLP.solo.render(); return; } // the Solo lane's own data: nothing else shows it
     switch (ev.type) {
       case 'history': queue('all'); break;
       case 'load': case 'songs': queue('all'); break;
@@ -19722,6 +20416,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     const tNow = M.playhead != null ? M.playhead : loop().a;
     P.time(tNow, E.duration || 0);
     P.pos(posInfo(tNow));
+    SLP.solo.paint(M); // the Solo lane (Mac)
     SLP.pics.head(M.playhead); // the inspector picture's playhead (moves only when it moved visibly)
     // the Grid tab's "Bar line N" follows the playhead into another bar
     if (U.prefs.get('inspectorTab') === 'grid' && song().grid) { const bi = barSelIndex(); if (bi !== app.barShown) { app.barShown = bi; queue('insp'); } }
@@ -19786,6 +20481,11 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
       autoView: () => { queue('scope'); U.status('Back to the ' + (U.prefs.get('zoomScope') === 'phrase' ? 'Phrase' : 'Loop') + ' view.'); },
     },
   });
+
+  // ---------- the Solo section (Mac) ----------
+  SLP.solo.init({ song, loop, model,
+    seek: (t) => { if (!E.hasAudio) return; E.seek(t); W.requestPaint(); },
+    repaint: () => W.requestPaint(), relayout: () => W.invalidate() });
 
   // ---------- bindings: top bar ----------
   P.init({
@@ -20547,7 +21247,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     pb.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); peek(true, 'key'); } });
     pb.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); peek(false, 'key'); } });
   }
-  document.addEventListener('keyup', (e) => { if (e.code === 'KeyP') peek(false, 'key'); });
+  document.addEventListener('keyup', (e) => { if (e.code === 'KeyP') peek(false, 'key'); else if (e.code === 'KeyV') SLP.solo.keyUp(); });
   window.addEventListener('blur', () => { peek(false, 'key'); peek(false, 'pointer'); });
 
   // ---------- undo / redo (rev 2) ----------
@@ -20951,6 +21651,7 @@ SLP.data.phrases = {"loops":{"chorus 1":{"onsets":[{"t":44.6694,"strength":0.07,
     else if (code === 'KeyY' && !sh) toggleTrade();
     else if (code === 'KeyO' && !sh) toggleDropout();
     else if (code === 'KeyU' && !sh) toggleBandOnly();
+    else if (code === 'KeyV' && !sh) { if (!e.repeat) SLP.solo.keyDown(); }
     else if (code === 'KeyP' && !sh) { if (!e.repeat) peek(true, 'key'); }
     else if (code === 'KeyN') toggleSnap();
     else if (code === 'KeyA' || code === 'KeyB') {
