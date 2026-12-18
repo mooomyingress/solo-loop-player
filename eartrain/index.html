@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f/4HGarwfM+nEwFVNGH0R5RR6RZQ0RXmo37ZmcGE1Qs='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dfaFLZaRyKK7jiw1nS4CfwYg9IsOOfNHGLH2irYF+BA='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -109,7 +109,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 6px 0 0; te
 .ton-card { display: grid; gap: 10px; min-width: 0; }
 .ton-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .etm-stage-name { font-weight: 700; font-size: 18px; }
-#tonStart, #sgStart { min-width: 96px; height: 44px; font-size: 15px; }
+#tonStart, #sgStart, #mlStart { min-width: 96px; height: 44px; font-size: 15px; }
 .ton-warm { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; color: var(--faint); min-height: 24px; }
 .ton-warm .tw { padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); transition: background 0.3s, color 0.3s, border-color 0.3s; }
 .ton-warm .tw.on { color: var(--ink); border-color: var(--gold); background: var(--gold-soft); font-weight: 600; }
@@ -191,6 +191,22 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .etm-map .tm-t { padding: 10px 12px; gap: 3px; }
 .etm-map .tm-t b { font-size: 24px; }
 .etm-map .tm-t span { font-size: 13px; }
+
+/* Melodies (SLP.earMelody): the Tonal ear's display and pad; the melody as a row of tiles, filled as he names the notes */
+.ml-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ml-opts button { height: 36px; font-size: 13.5px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; min-height: 52px; align-items: stretch; }
+.ml-t { --dc: var(--line-strong); display: grid; place-items: center; align-content: center; min-width: 0; border-radius: 8px; border: 1.5px dashed var(--line-strong); color: var(--ink); }
+.ml-t b { font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ml-t small { font-size: 10.5px; color: var(--muted); text-decoration: line-through; line-height: 1.1; }
+.ml-t.next { border-color: var(--accent); border-style: solid; }
+.ml-t.full { border-style: solid; border-color: var(--dc); background: color-mix(in srgb, var(--dc) 14%, transparent); }
+.ml-t.open { background: color-mix(in srgb, var(--dc) 30%, transparent); }
+.ml-t.cur { background: var(--dc); color: var(--on-deg); }
+.ml-t.cur small { color: inherit; }
+.ml-t.wrong { box-shadow: inset 0 0 0 2px var(--muted); }
+.ml-msg { color: var(--muted); font-size: 13px; min-height: 2.6em; }
+.ton-stage[data-phase="sing"] .ton-ring .arc { opacity: 0.9; }
 
 /* In the song: Sing, then play (SLP.earSong). The same display as the Tonal ear; under it his two lines as degree tiles */
 .sg-mic { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
@@ -333,6 +349,16 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .sg-msg { grid-area: msg; position: relative; margin: 0 12px 4px; font-size: 12.5px; line-height: 16px; min-height: 0; overflow: hidden; display: grid; align-content: center; }
   .sg-lines { grid-area: lines; grid-auto-rows: minmax(0, 1fr); align-content: stretch; gap: 8px; min-height: 0; }
   .sg-line { overflow-y: auto; }
+  /* Melodies: Name it's grid; the tiles take the message slot (messages go to the line under the title), the degree map (melodies) last */
+  #melPlay.scr:not([hidden]) { --keys-min: 112px; display: grid; gap: 8px; padding: 8px 10px; height: 100%; min-height: min-content; align-content: start; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px 44px 112px 56px minmax(var(--keys-min), 190px) 50px auto; grid-template-areas: "head" "opts" "stage" "tiles" "keys" "acts" "map"; }
+  #melPlay .ml-msg { display: none; }
+  #melPlay .ton-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #melPlay::before { content: ""; grid-row: 3 / span 2; grid-column: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .ml-opts { grid-area: opts; } .ml-opts button { height: 44px; font-size: 13px; }
+  .ml-tiles { grid-area: tiles; position: relative; margin: 0 10px 8px; min-height: 0; gap: 3px; }
+  .ml-t b { font-size: 18px; } .ml-t small { font-size: 9.5px; }
+  #melPlay .ton-line { font-size: 17px; }
   /* the bottom inset (34 pt for the home bar) is mostly wasted, and this iPhone asks for it under a page that already ends
      59 pt above the screen's edge: 16 pt clears the home bar itself. CSS only: innerHeight could not be trusted there */
   .etm-bottom { padding-bottom: max(6px, min(var(--sa-b), 16px)); }
@@ -357,7 +383,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 }
 @media (pointer: fine) and (max-width: 520px) { .ton-acts kbd { display: none; } }
 @media (max-height: 700px) and (max-width: 699px) {
-  #earTonal.scr:not([hidden]) { --keys-min: 98px; }
+  #earTonal.scr:not([hidden]), #melPlay.scr:not([hidden]) { --keys-min: 98px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -424,6 +450,43 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         <div class="tm-tiles" id="tonMapTiles" role="list" aria-label="How each degree is going (words only)"></div></div>
     </section>
 
+    <!-- Play: Melodies (SLP.earMelody) -->
+    <section class="scr ton" id="melPlay" aria-label="Play: Melodies" hidden>
+      <div class="ton-card">
+        <div class="ton-head">
+          <span class="etm-stage-name">Melodies</span>
+          <span class="spacer"></span>
+          <button type="button" id="mlStart" class="primary" title="Start or Stop (Space or Enter starts; Esc stops)">Start</button>
+        </div>
+        <div class="ml-opts" role="group" aria-label="Melody settings">
+          <button type="button" id="mlCad" title="The cadence before every melody: I–IV–V–I, Blues (I7 IV7 I7 V7) or ii–V–I. Tap to change">I–IV–V–I</button>
+          <button type="button" id="mlSrc" title="Which melodies. Tap to change">Auto</button>
+          <button type="button" id="mlTempo" title="The melody's tempo, 60 to 120 bpm. Tap to change">70 bpm</button>
+        </div>
+        <div class="ton-stage" id="mlStage" data-phase="idle">
+          <div class="ton-ring-box">
+            <svg class="ton-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="arc" id="mlArc" cx="50" cy="50" r="46"/></svg>
+            <span class="ton-big" id="mlBig"></span>
+          </div>
+          <div class="ton-text">
+            <span class="ton-line" id="mlLine" role="status" aria-live="polite"></span>
+            <span class="ton-sub" id="mlSub"></span>
+          </div>
+        </div>
+        <div class="ml-tiles" id="mlTiles" role="list" aria-label="The melody's notes: your answers, then the real degrees"></div>
+        <div class="ton-pad" id="mlPad" role="group" aria-label="Answer: the next note's degree in the key"></div>
+        <div class="ton-acts">
+          <button type="button" id="mlReplay" title="Hear the melody again (R). After the answer: again with its numbers">Replay<kbd>R</kbd></button>
+          <button type="button" id="mlSing" title="Sing it back first (S): a silence as long as the melody, to sing it from memory before you name it">Sing it back<kbd>S</kbd></button>
+          <button type="button" id="mlUndo" title="Take the last note back (Backspace)">Undo<kbd>⌫</kbd></button>
+          <button type="button" id="mlNext" title="Next (Space): before you finish, show the melody's numbers; after, the next melody"><span id="mlNextT">Next</span><kbd>Space</kbd></button>
+        </div>
+      </div>
+      <div class="ml-msg" id="mlMsg" role="status" aria-live="polite"></div>
+      <div class="ton-map" id="mlMap"><div class="tm-head"><span class="tm-h">Degree map</span><span class="tm-next" id="mlMapNext"></span></div>
+        <div class="tm-tiles" id="mlMapTiles" role="list" aria-label="How each degree is going in melodies (words only)"></div></div>
+    </section>
+
     <!-- Play: In the song, "Sing, then play" (SLP.earSong) -->
     <section class="scr ton" id="songPlay" aria-label="Play: In the song" hidden>
       <div class="ton-card">
@@ -462,7 +525,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     <!-- Degree map -->
     <section class="scr" id="scrMap" aria-label="Degree map" hidden>
       <div class="ef"><span class="seg" id="etmMapCtx" role="radiogroup" aria-label="Which context">
-        <button type="button" role="radio" aria-checked="true" data-v="drone" title="The degrees heard over the drone (Colours, Name it)">Over the drone</button><button type="button" role="radio" aria-checked="false" data-v="nodrone" title="The degrees heard with no drone (Keep the key)">No drone</button>
+        <button type="button" role="radio" aria-checked="true" data-v="drone" title="The degrees heard over the drone (Colours, Name it)">Over the drone</button><button type="button" role="radio" aria-checked="false" data-v="nodrone" title="The degrees heard with no drone (Keep the key)">No drone</button><button type="button" role="radio" aria-checked="false" data-v="melody" title="The degrees named in melodies (Melodies)">In melodies</button>
       </span></div>
       <div class="etm-map"><div class="tm-head"><span class="tm-next" id="etmMapNext"></span></div>
         <div class="tm-tiles" id="etmMapTiles" role="list" aria-label="How each degree is going (words only)"></div></div>
@@ -1281,6 +1344,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  *   plan.keyGround({ keyPc, tempo, range }) → { events, dur, order, lit } E3 (EarTrainMine): 2 bars that ground a new key
  *   HOME_GAP · homeGap(gap, 'landed' | 'drifted') · plan.homeCheck({ keyPc, tempo, midi }) → { events, dur, order }
  *   STAGES · stageStatus(state) · openStage(state, id, now)              the journey
+ *   E4 Melodies (2026-12-18): MEL_LEN · melStep({ len, run }, right) · CELLS · melody({ keyPc, range, len, source, rng, set, tempo })
+ *     → { notes: [{ deg, midi, s, t, dur }], dur, source, id } · CADENCES · plan.cadence({ keyPc, kind, deep }) → { events, dur, order }
  *   MILESTONES · milestone(state, id, now) → { state, event | null }     app-reported milestones (warm:5, home:first)
  *
  * 2026-12-10 (owner's ear notes): Walk home / Resolve go UP from b6 6 b7 7 to the 1 above · Colours tensions: TENSIONS,
@@ -1577,6 +1642,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const MILESTONES = {
     'support:light': 'Cadence once per set', 'support:none': 'On your own',
     'stage:keep': 'No drone today', 'home:first': 'First home check landed', 'warm:5': 'The whole band played',
+    'stage:melodies': 'Melodies open', 'mel:4': 'Four-note melodies', 'mel:8': 'Eight notes',
   };
   for (const x of TENSIONS) MILESTONES['colour:' + x.id] = 'New colour: ' + x.id + ' (the ' + LABEL(x.deg) + ') over ' + CHORD_NAME[x.chord];
   const joinText = (ctx, deg) => LABEL(deg) + ' joins' + (ctx === 'drone' ? '' : ' (' + ctx + ')');
@@ -1650,6 +1716,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     // Keep the key opens when the drone set is felt (the same moment as the first drone join). An older state that has
     // already joined a degree over the drone met it before this milestone existed: it gets it on its next drone answer.
     if (ctx === 'drone' && (felt || s.joined.drone.length)) milestone('stage:keep');
+    // Melodies open when the no-drone set is felt (TONAL-EAR-SPEC: drone → no drone → melody)
+    if (ctx === 'nodrone' && (felt || s.joined.nodrone.length)) milestone('stage:melodies');
     return { state: s, events };
   }
 
@@ -2011,22 +2079,141 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return { events, dur: bar + 2 * beat + cd, order: [{ what: 'sing', t: 0 }, { what: 'tonic', t: bar }, { what: 'chord', t: bar + 2 * beat }] };
   }
 
+  // ---- E4 Melodies after a cadence (EarTrainMine, owner 2026-12-18 "Build Melodies"; TONAL-EAR-SPEC E4 and section 8) ----
+  // melStep({ len, run }, right) → { len, run }: the melody length, 3…8, starts at 3; +1 after two melodies right in a row,
+  //   −1 after two misses in a row (run counts the current streak: + rights, − misses; it is never shown)
+  const MEL_LEN = { start: 3, min: 3, max: 8 };
+  function melStep(ms, right) {
+    const m = ms && typeof ms === 'object' ? ms : {};
+    let len = clamp(Math.round(isNum(m.len) ? m.len : MEL_LEN.start), MEL_LEN.min, MEL_LEN.max), run = isNum(m.run) ? Math.round(m.run) : 0;
+    if (right) { run = run > 0 ? run + 1 : 1; if (run >= 2) { run = 0; len = Math.min(MEL_LEN.max, len + 1); } }
+    else { run = run < 0 ? run - 1 : -1; if (run <= -2) { run = 0; len = Math.max(MEL_LEN.min, len - 1); } }
+    return { len, run };
+  }
+  // blues and bebop cells, in semitones from the tonic (negative: below it). A cell is used only when all its degrees are in
+  // the working set (#4 waits for its join). Labelled by key degree, as everywhere.
+  const CELLS = [
+    { id: 'pentatonic up', s: [0, 3, 5, 7, 10, 12] },          // 1 b3 4 5 b7 1
+    { id: 'pentatonic down', s: [12, 10, 7, 5, 3, 0] },        // 1 b7 5 4 b3 1
+    { id: 'blues lick', s: [7, 10, 12, 15, 12, 10, 7] },       // 5 b7 1 b3 1 b7 5
+    { id: 'down to 5', s: [5, 3, 0, -2, -5] },                 // 4 b3 1 b7 5 (the shape of Kelly's bar 6)
+    { id: 'blue third', s: [3, 4, 7, 9, 7] },                  // b3 3 5 6 5
+    { id: 'I7 up', s: [0, 4, 7, 10, 12] },                     // 1 3 5 b7 1
+    { id: 'I7 from the 3', s: [4, 7, 10, 14, 12] },            // 3 5 b7 2 1
+    { id: 'I7 down', s: [10, 7, 4, 0, -2, 0] },                // b7 5 3 1 b7 1
+    { id: 'IV7 up', s: [5, 9, 12, 15, 14] },                   // 4 6 1 b3 2
+    { id: 'V7 up', s: [7, 11, 14, 17, 16] },                   // 5 7 2 4 3 (V7 to I: 4 falls to 3)
+    { id: 'V7 down', s: [5, 2, -1, -5, -8] },                  // 4 2 7 5 3
+    { id: 'enclose 3', s: [5, 2, 4, 7] },                      // 4 2 3 5
+    { id: 'enclose 3 chromatic', s: [5, 3, 4, 0] },            // 4 b3 3 1
+    { id: 'enclose 1', s: [2, -1, 0, 4, 7] },                  // 2 7 1 3 5
+    { id: 'enclose 5', s: [9, 6, 7, 4] },                      // 6 #4 5 3
+    { id: 'guide tones', s: [10, 9, 5, 4] },                   // b7 6 4 3
+    { id: 'bebop down', s: [12, 11, 10, 9, 7, 4] },            // 1 7 b7 6 5 3
+    { id: 'bebop to 1', s: [7, 5, 4, 2, 0, -1, 0] },           // 5 4 3 2 1 7 1
+  ];
+  const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  const sOfIdx = (i) => Math.floor(i / 7) * 12 + MAJOR[mod(i, 7)];
+  // diatonic (the video's kind): starts on 1, 3 or 5 (or the 5 below), mostly steps, some thirds, few larger leaps; after a
+  // leap it turns back by step; stays between the 5 below and the 3 above the upper 1
+  function diatonicLine(L, R) {
+    const r0 = R(), i0 = r0 < 0.38 ? 0 : r0 < 0.63 ? 2 : r0 < 0.88 ? 4 : -3;
+    let i = i0;
+    const out = [i];
+    let dir = R() < 0.5 ? 1 : -1, leap = false;
+    while (out.length < L) {
+      const r = R();
+      let step = r < 0.6 ? 1 : r < 0.88 ? 2 : r < 0.96 ? 3 : 4;
+      if (leap) { dir = -dir; step = 1; } else if (R() < 0.3) dir = -dir;
+      let n = i + dir * step;
+      if (n > 9 || n < -3) { dir = -dir; n = i + dir * step; }
+      leap = step >= 3; i = n; out.push(i);
+    }
+    return out.map(sOfIdx);
+  }
+  function cellLine(L, R, set) {
+    const ok = CELLS.filter((c) => c.s.every((x) => set.indexOf(DEGREES[mod(x, 12)]) >= 0));
+    const pool = ok.length ? ok : CELLS.filter((c) => c.s.every((x) => INITIAL.indexOf(DEGREES[mod(x, 12)]) >= 0));
+    const long = pool.filter((c) => c.s.length >= L);
+    if (long.length) {
+      const c = long[Math.floor(R() * long.length)], from = R() < 0.5 ? 0 : Math.floor(R() * (c.s.length - L + 1));
+      return { s: c.s.slice(from, from + L), id: c.id };
+    }
+    // longer than any cell: two cells, the second moved by octaves so it starts near where the first ended (never on it)
+    const a = pool[Math.floor(R() * pool.length)], b = pool[Math.floor(R() * pool.length)], last = a.s[a.s.length - 1];
+    let best = 0, bd = 1e9;
+    for (const k of [-24, -12, 0, 12, 24]) { const d = Math.abs(b.s[0] + k - last); if (d > 0 && d < bd) { bd = d; best = k; } }
+    return { s: a.s.concat(b.s.map((x) => x + best)).slice(0, L), id: a.id + ' + ' + b.id };
+  }
+  // melody({ keyPc, range, len, source: 'diatonic' | 'cells', rng, set, tempo }) → { notes, dur, source, id }
+  //   notes [{ deg, midi, s, t, dur }] from t = 0 (s: semitones from the tonic it is placed around, tonicMidi). Rhythm: diatonic
+  //   straight eighths and quarters; cells swung eighths (0.62) with some quarters; the last note 1.5 beats. The whole line is
+  //   moved by octaves to sit in the voice range; a note still outside is folded by an octave.
+  function melody(o) {
+    const opt = o || {}, key = keyOf(opt), R = opt.rng || Math.random, beat = beatOf(opt.tempo);
+    const L = clamp(Math.round(isNum(opt.len) ? opt.len : MEL_LEN.start), 1, 12);
+    const set = Array.isArray(opt.set) && opt.set.length ? opt.set.map(canon).filter(Boolean) : INITIAL.slice();
+    const source = opt.source === 'cells' ? 'cells' : 'diatonic';
+    const line = source === 'cells' ? cellLine(L, R, set) : { s: diatonicLine(L, R), id: 'diatonic' };
+    const [lo, hi] = rangeOf(opt.range);
+    let tm = tonicMidi(key, opt.range);
+    const out = (k) => line.s.reduce((a, x) => a + Math.max(0, lo - (tm + k + x)) + Math.max(0, tm + k + x - hi), 0);
+    const shift = [0, -12, 12].reduce((b, k) => (out(k) < out(b) ? k : b), 0);
+    tm += shift;
+    const swing = source === 'cells' ? 0.62 : 0.5, pairP = source === 'cells' ? 0.75 : 0.4, lens = [], notes = [];
+    while (lens.length < L - 1) { if (L - 1 - lens.length >= 2 && R() < pairP) lens.push(0.5, 0.5); else lens.push(1); }
+    lens.push(1.5);
+    let b = 0;
+    for (let i = 0; i < L; i++) {
+      const on = Math.floor(b) + (b % 1 ? swing : 0), nb = b + lens[i], off = Math.floor(nb) + (nb % 1 ? swing : 0);
+      let m = tm + line.s[i];
+      while (m < lo - 2) m += 12;
+      while (m > hi + 2) m -= 12;
+      notes.push({ deg: DEGREES[mod(m - tm, 12)], midi: m, s: m - tm, t: on * beat, dur: Math.max(0.12, (off - on) * beat * 0.92) });
+      b = nb;
+    }
+    const last = notes[notes.length - 1];
+    return { notes, dur: last.t + last.dur, source, id: line.id };
+  }
+  // cadences that set the key before a melody (0.6 s a chord as in the video, the last held 1.2 s, then one beat of silence);
+  //   triads I–IV–V–I · blues I7 IV7 I7 V7 · ii–V–I. Upper voices around the tonic (E3…Eb4), the root in the bass (E2…Eb3);
+  //   deep: the bass in the drone's strong root voice ({ kind: 'root' }), heard on a phone speaker
+  const CADENCES = {
+    triads: { name: 'I–IV–V–I', chords: [['I', [0, 4, 7], 0], ['IV', [0, 5, 9], 5], ['V', [-1, 2, 7], 7], ['I', [0, 4, 7], 0]] },
+    blues: { name: 'Blues', chords: [['I7', [4, 7, 10], 0], ['IV7', [3, 5, 9], 5], ['I7', [4, 7, 10], 0], ['V7', [-1, 3, 7], 7]] },
+    iiVI: { name: 'ii–V–I', chords: [['ii7', [5, 9, 12], 2], ['V7', [-1, 3, 7], 7], ['Imaj7', [4, 7, 11], 0]] },
+  };
+  function cadence(o) {
+    const opt = o || {}, key = keyOf(opt), beat = beatOf(opt.tempo), c = CADENCES[opt.kind] || CADENCES.triads, events = [], order = [];
+    const r = 52 + mod(key - 52, 12), bassOf = (pc) => 40 + mod(key + pc - 40, 12);
+    c.chords.forEach(([what, ups, b], i) => {
+      const t = i * 0.6, dur = i === c.chords.length - 1 ? 1.2 : 0.55, top = ups.map((x) => r + x);
+      if (opt.deep) events.push({ t, kind: 'shell', midis: top, dur, vel: LEVELS.cue }, { t, kind: 'root', midi: bassOf(b), dur, vel: LEVELS.cue });
+      else events.push({ t, kind: 'shell', midis: [bassOf(b)].concat(top), dur, vel: LEVELS.cue });
+      order.push({ what, t });
+    });
+    return { events, dur: (c.chords.length - 1) * 0.6 + 1.2 + beat, order };
+  }
+
   // ---- Journey ----
   const STAGES = [
     { id: 'colours', name: 'Colours', line: 'Tensions over the chord, one new each run' },
     { id: 'name', name: 'Name it', line: 'Name single notes over the drone' },
     { id: 'keep', name: 'Keep the key', line: 'No drone: hold the key in your head' },
-    { id: 'melodies', name: 'Melodies', soon: true, line: 'Name short melodies after a cadence' },
+    { id: 'melodies', name: 'Melodies', line: 'Name short melodies after a cadence' },
     { id: 'kelly', name: "Kelly's chorus 1", soon: true, line: "Kelly's own lines, bar 6 first" },
     { id: 'song', name: 'In the song', line: 'Sing, then play: your own lines over the Freddie Freeloader changes' },
   ];
-  const STAGE_CTX = { name: 'drone', keep: 'nodrone' };
+  const STAGE_CTX = { name: 'drone', keep: 'nodrone', melodies: 'melody' };
   const UNLOCK = {
     colours: 'Always open', name: 'Always open', keep: 'Opens when Name it is felt',
     melodies: 'Opens when Keep the key is felt', kelly: 'Opens when Melodies is felt', song: 'Always open',   // the owner asked for it before Melodies and Kelly are built (2026-12-16)
   };
   const keepOpen = (s) => (s.opened || []).indexOf('keep') >= 0 || s.milestones.indexOf('stage:keep') >= 0 ||
     s.joined.drone.length > 0 || setFelt(s, 'drone');
+  // Melodies: opened by hand, or the milestone (the no-drone set felt), or that set felt now
+  const melOpen = (s) => (s.opened || []).indexOf('melodies') >= 0 || s.milestones.indexOf('stage:melodies') >= 0 ||
+    s.joined.nodrone.length > 0 || setFelt(s, 'nodrone');
   // a stage's word from its context: no answers yet 'new' · the working set felt 'felt' · else 'working on it'
   function stageWord(s, ctx) {
     const recs = s.degrees[ctx] || {};
@@ -2034,12 +2221,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return setFelt(s, ctx) ? 'felt' : 'working on it';
   }
   // stageStatus(state) → [{ id, name, line, open, soon, word, unlock }] in STAGES order
-  //   word: colours, song 'open' · name / keep (when open) from stageWord · keep locked 'locked' · soon stages 'coming next'
+  //   word: colours, song 'open' · name / keep / melodies (when open) from stageWord · locked 'locked' · soon stages 'coming next'
   function stageStatus(state) {
     const s = normal(state);
     return STAGES.map((st) => {
       const soon = !!st.soon;
-      const open = !soon && (st.id !== 'keep' || keepOpen(s));
+      const open = !soon && (st.id === 'keep' ? keepOpen(s) : st.id === 'melodies' ? melOpen(s) : true);
       const word = soon ? 'coming next' : !open ? 'locked' : STAGE_CTX[st.id] ? stageWord(s, STAGE_CTX[st.id]) : 'open';
       return { id: st.id, name: st.name, line: st.line, open, soon, word, unlock: UNLOCK[st.id] };
     });
@@ -2070,8 +2257,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     colours, colourTiming, FIGURES, INITIAL: INITIAL.slice(), JOIN_ORDER: JOIN_ORDER.slice(), CTXS: CTXS.slice(),
     fresh, workingSet, update, status, pick, milestoneText, chordMidis,
     LEVELS, tonicMidi, WARM_NAMES: WARM_NAMES.slice(), warmState, warm, HOME_GAP, homeGap, STAGES, stageStatus, openStage,
-    MILESTONES, milestone, TENSIONS, tensionChord, tensionsLearned, nextTension, tensionFigures,
-    plan: { question, reveal, ride, colour, band, sting, tonicCue, keyGround, homeCheck },
+    MILESTONES, milestone, MEL_LEN, melStep, CELLS, melody, CADENCES, TENSIONS, tensionChord, tensionsLearned, nextTension, tensionFigures,
+    plan: { question, reveal, ride, colour, band, sting, tonicCue, keyGround, homeCheck, cadence },
   };
 })();
 // ---- dsp/song-line.js ----
@@ -5164,6 +5351,367 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   SLP.earSong = { init, start, stop, pause, key, render, get running() { return ses.on && !ses.paused; },
     debug: { ses, prefs, get mic() { return mic && { n: mic.n, sr: mic.sr, t0: mic.t0, label: mic.label, live: mic.stream.getTracks().some((t) => t.readyState === 'live') }; }, get lat() { return lateBy(); } } };
 })();
+// ---- eartrain/melodies.js ----
+/* SLP.earMelody — EarTrainMine stage 4 "Melodies" (TONAL-EAR-SPEC E4; owner 2026-12-18 "Build Melodies"). This app only:
+ * Solo Loop Player does not load this file. The music is pure, in SLP.tonal (melody, plan.cadence, melStep, plan.keyGround).
+ *
+ * A cadence sets the key (a new key, the first one too: the two grounding bars of Keep the key), then a melody of 3–8 notes. He
+ * names every note in order on the pad; each tap fills a tile (Undo takes the last back). After the last tap the melody plays
+ * again and every note lights in time with its number; a wrong tile keeps his pick beside the real one. All right: "Hear it as
+ * music", the melody once more over bass, ride and comping, then the next melody. A miss waits: Replay hears it again with the
+ * numbers, Next goes on. Sing it back (before the first tap): a silence as long as the melody, to sing it from memory.
+ * Length: +1 after two melodies right in a row, −1 after two misses in a row (3–8; the milestones "Four-note melodies" and
+ * "Eight notes"). Source: Auto = diatonic (the video's kind) until "Four-note melodies", then blues and bebop cells mixed in;
+ * or one of them by hand. Progress: every note goes to the engine's 'melody' context (degree map, confusions, joins); the
+ * support level and the run of recent answers belong to the other stages and are left as they were. No counts on screen.
+ *
+ *   init({ engine, banner(text), colourOf(deg), onRender() }) · start() · stop() · next() · replay() · singBack() · undo()
+ *   answer(deg, hi) · key(e) → bool · render() · running · debug
+ * Preferences (this device): localStorage 'eartrain.melodies' { len, run, cadence, source, tempo }.
+ */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal, E = () => SLP.earTonal;
+  const KEY = 'eartrain.melodies', SET = 5;   // New key each set: a set is 5 melodies
+  const TEMPOS = [60, 70, 80, 90, 100, 110, 120];
+  const CAD = ['triads', 'blues', 'iiVI'], SRC = { auto: 'Auto', diatonic: 'Diatonic', cells: 'Blues + bebop' };
+  const SRC_TITLE = { auto: 'Melodies: diatonic first, then blues and bebop cells mixed in (after "Four-note melodies")',
+    diatonic: 'Melodies: diatonic, mostly steps (the video\'s kind)', cells: 'Melodies: blues and bebop cells (pentatonic, arpeggios of I7 IV7 V7, enclosures, guide tones)' };
+  const LAYER = { 2: 'bass', 3: 'ride', 4: 'comp', 5: 'fill' };
+  const PADPOS = { '1': [2, 1], '2': [2, 3], '3': [2, 5], '4': [2, 7], '5': [2, 9], '6': [2, 11], '7': [2, 13],
+    'b2': [1, 2], 'b3': [1, 4], '#4': [1, 8], 'b6': [1, 10], 'b7': [1, 12] };
+  const KEYHINT = { '1': '1', 'b2': '⇧2', '2': '2', 'b3': '⇧3', '3': '3', '4': '4', '#4': '⇧5', '5': '5', 'b6': '⇧6', '6': '6', 'b7': '⇧7', '7': '7' };
+  const SHIFTED = { 2: 'b2', 3: 'b3', 5: '#4', 6: 'b6', 7: 'b7' };
+
+  let api = null, prefs = { len: 3, run: 0, cadence: 'triads', source: 'auto', tempo: 70 }, padBuilt = false, arc = null;
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (typeof p.len === 'number' && isFinite(p.len)) prefs.len = Math.min(8, Math.max(3, Math.round(p.len)));
+    prefs.run = typeof p.run === 'number' && isFinite(p.run) ? Math.max(-1, Math.min(1, Math.round(p.run))) : 0;
+    if (CAD.includes(p.cadence)) prefs.cadence = p.cadence;
+    if (SRC[p.source]) prefs.source = p.source;
+    if (TEMPOS.includes(p.tempo)) prefs.tempo = p.tempo;
+  } catch (e) { /* storage blocked */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* storage blocked */ } };
+
+  const ses = { on: false, gen: 0, timers: [], phase: 'idle', mel: null, picks: [], keyPc: 10, n: 0, newKey: false, lit: null, litHi: false,
+    litI: -1, right: null, marks: null, msg: '', answerT: 0, replays: 0, bloom: 0, ground: false, rng: null };
+  const label = (d) => T().LABEL(d);
+  const out = () => api.engine.output;
+  const now = () => { const o = out(); return o ? o.context.currentTime : 0; };
+  const beat = () => 60 / prefs.tempo;
+  function clear() { for (const t of ses.timers) clearTimeout(t); ses.timers = []; }
+  function later(at, fn) { const g = ses.gen; ses.timers.push(setTimeout(() => { if (g === ses.gen && ses.on) fn(); }, Math.max(0, (at - now()) * 1000))); }
+  function sound(events, at) { const r = A.play(events, { out: out(), cents: 0, at: at > 0 ? at : undefined }); return r ? r.start : now(); }
+  const tones = (notes, oct) => notes.map((n) => ({ t: n.t, kind: 'tone', midi: n.midi + oct, dur: n.dur, timbre: 'piano', vel: 1 }));
+  const octave = () => (E().prefs && E().prefs.pianoOctave) || 0;
+  const muted = () => ((E() && E().prefs && E().prefs.bandMute) || []);
+
+  // the key: as the other stages (Settings: Song key = Bb, Fixed, New key each set)
+  function keyNow() {
+    const p = E().prefs || {}, t = T();
+    if (p.key === 'fixed') { const k = t.keyPc(p.fixedKey); return k == null ? 10 : k; }
+    if (p.key === 'each') {
+      if (!ses.started) return Math.floor(ses.rng() * 12);
+      if (ses.n % SET !== 0) return ses.keyPc;
+      let k = ses.keyPc;
+      while (k === ses.keyPc) k = Math.floor(ses.rng() * 12);
+      return k;
+    }
+    return 10;   // the song's key (Freddie Freeloader, Bb)
+  }
+  function sourceNow() {
+    if (prefs.source !== 'auto') return prefs.source;
+    const ms = (E().getState() || {}).milestones || [];
+    return ms.includes('mel:4') && ses.rng() < 0.5 ? 'cells' : 'diatonic';
+  }
+
+  // ---------- one melody ----------
+  function start() {
+    if (ses.on) return;
+    if (!A || !out()) return;
+    ses.on = true; ses.gen++; ses.n = 0; ses.keyPc = null; ses.started = false; ses.msg = '';
+    ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
+    SLP.pwa.hold({ title: 'Melodies', play: () => { if (!ses.on) start(); }, pause: stop }, true);
+    ask(now() + 0.15);
+  }
+  function stop() {
+    if (!ses.on) return;
+    ses.on = false; ses.gen++; clear(); A.stop(); ring(0);
+    ses.phase = 'idle'; ses.lit = null; ses.litI = -1;
+    SLP.pwa.release();
+    render();
+  }
+  function ask(at) {
+    clear();
+    const t = T(), p = E().prefs || {}, k = keyNow();
+    ses.newKey = !ses.started || k !== ses.keyPc;
+    ses.keyPc = k; ses.started = true;
+    const set = t.workingSet(E().getState(), 'melody');
+    ses.mel = t.melody({ keyPc: k, range: p.range, len: prefs.len, source: sourceNow(), rng: ses.rng, set, tempo: prefs.tempo });
+    ses.picks = []; ses.right = null; ses.marks = null; ses.replays = 0; ses.lit = null; ses.litI = -1; ses.msg = '';
+    const pre = ses.newKey ? t.plan.keyGround({ keyPc: k, tempo: prefs.tempo, range: p.range })
+      : t.plan.cadence({ keyPc: k, kind: prefs.cadence, tempo: prefs.tempo, deep: true });
+    const evs = pre.events.concat(tones(ses.mel.notes, octave()).map((e) => Object.assign(e, { t: e.t + pre.dur })));
+    const st = sound(evs, at);
+    ses.phase = 'cue'; ses.ground = ses.newKey;
+    if (ses.newKey && pre.lit) for (const x of pre.lit) later(st + x.t, () => { if (ses.phase !== 'cue') return; ses.lit = x.deg; ses.litHi = x.hi; ses.bloom++; render(); });
+    later(st + pre.dur - 0.05, () => { ses.phase = 'melody'; ses.lit = null; render(); });
+    later(st + pre.dur + ses.mel.dur, () => { ses.phase = 'answer'; ses.answerT = now(); render(); });
+    if (ses.newKey && (p.key === 'each') && ses.n > 0) ses.msg = 'New key: ' + t.keyName(k) + '.';
+    render();
+  }
+  function answer(deg, hi) {
+    const d = T().canon(deg);
+    if (!ses.on || ses.phase !== 'answer' || !d || !ses.mel) return false;
+    if (!T().workingSet(E().getState(), 'melody').includes(d)) return false;
+    ses.picks.push({ deg: d, hi: !!hi });
+    ses.msg = '';
+    if (ses.picks.length >= ses.mel.notes.length) finish(false); else render();
+    return true;
+  }
+  function undo() { if (ses.on && ses.phase === 'answer' && ses.picks.length) { ses.picks.pop(); render(); } }
+  function finish(skipped) {
+    clear();
+    const notes = ses.mel.notes;
+    ses.marks = notes.map((n, i) => (ses.picks[i] ? ses.picks[i].deg === n.deg : null));
+    const all = !skipped && ses.marks.every((x) => x === true);
+    ses.right = skipped ? null : all;
+    if (!skipped) record(all);
+    ses.n++;
+    show(now() + 0.35, all ? (at) => music(at) : null);
+  }
+  // the engine: every note in the 'melody' context; support and the recent run stay as they were (they steer the other stages)
+  function record(all) {
+    const t = T(), notes = ses.mel.notes, quick = (now() - ses.answerT) * 1000 < t.INSTANT_MS + 700 * notes.length && !ses.replays;
+    let st = E().getState();
+    const keep = { support: st.support, supportN: st.supportN, supportT: st.supportT, recent: (st.recent || []).slice() }, had = (st.milestones || []).slice();
+    const evs = [];
+    notes.forEach((n, i) => { const r = t.update(st, { ctx: 'melody', deg: n.deg, answer: ses.picks[i].deg, ms: quick ? 0 : 1e6, now: Date.now() }); st = r.state; evs.push(...r.events); });
+    Object.assign(st, keep);
+    st.milestones = st.milestones.filter((id) => !/^support:/.test(id) || had.includes(id));
+    const was = prefs.len, m = t.melStep({ len: prefs.len, run: prefs.run }, all);
+    prefs.len = m.len; prefs.run = m.run; save();
+    for (const id of ['mel:4', 'mel:8']) if (prefs.len >= Number(id.slice(4))) { const r = t.milestone(st, id, Date.now()); st = r.state; if (r.event) evs.push(r.event); }
+    E().setState(st);
+    if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed();
+    for (const e of evs) if (e.type === 'milestone' && !/^support:/.test(e.id)) api.banner(e.text);
+    ses.lenMsg = prefs.len > was ? 'Next: ' + prefs.len + '-note melodies.' : prefs.len < was ? 'Next: ' + prefs.len + ' notes, a little shorter.' : '';
+  }
+  // the melody again, every note lit in time with its number; then (all right) "Hear it as music", or it waits
+  function show(at, then) {
+    clear();
+    ses.phase = 'reveal'; ses.lit = null; ses.litI = -1;
+    const notes = ses.mel.notes, st = sound(tones(notes, octave()), at);
+    notes.forEach((n, i) => later(st + n.t, () => { ses.litI = i; ses.lit = n.deg; ses.litHi = n.deg === '1' && n.s >= 12; ses.bloom++; render(); }));
+    later(st + ses.mel.dur + 0.15, () => {
+      ses.lit = null;
+      if (then) then(st + ses.mel.dur + 0.5);
+      else { ses.phase = ses.right === false ? 'missed' : 'skipped'; ses.litI = notes.length; ses.msg = ses.lenMsg || ''; render(); }
+    });
+    render();
+  }
+  function music(at) {
+    ses.phase = 'music'; ses.msg = ses.lenMsg || '';
+    const t = T(), b = beat(), bar = 4 * b, bars = Math.max(2, Math.ceil((ses.mel.dur + b) / bar)), mute = muted();
+    const band = t.plan.band({ keyPc: ses.keyPc, tempo: prefs.tempo, bars, layer: 4, rng: ses.rng, swing: 0.62 }).filter((e) => !mute.includes(LAYER[e.layer]));
+    const mel = tones(ses.mel.notes, octave()).map((e) => Object.assign(e, { t: e.t + b }));
+    const st = sound(band.concat(mel), at);
+    ses.mel.notes.forEach((n, i) => later(st + b + n.t, () => { ses.litI = i; ses.lit = n.deg; ses.litHi = n.deg === '1' && n.s >= 12; render(); }));
+    later(st + b + ses.mel.dur + 0.1, () => { ses.lit = null; ses.litI = ses.mel.notes.length; render(); });
+    later(st + bars * bar + 0.2, () => ask(now() + 0.1));
+    render();
+  }
+
+  // ---------- controls ----------
+  function next() {
+    if (!ses.on) { start(); return; }
+    if (ses.phase === 'answer') finish(true);
+    else if (ses.phase === 'missed' || ses.phase === 'skipped' || ses.phase === 'music') { A.stop(); ask(now() + 0.15); }
+  }
+  function replay() {
+    if (!ses.on || !ses.mel) return;
+    if (ses.phase === 'answer') { ses.replays++; sound(tones(ses.mel.notes, octave()), now() + 0.1); }
+    else if (ses.phase === 'missed' || ses.phase === 'skipped') show(now() + 0.1, null);
+  }
+  function singBack() {
+    if (!ses.on || ses.phase !== 'answer' || ses.picks.length) return;
+    clear();
+    ses.phase = 'sing';
+    const end = now() + ses.mel.dur + 0.6;
+    ring(end);
+    later(end, () => { ses.phase = 'answer'; ses.answerT = now(); ring(0); render(); });
+    render();
+  }
+  function ring(end) {
+    if (arc) { try { arc.cancel(); } catch (e) { /* gone */ } arc = null; }
+    const el = $('#mlArc');
+    if (end && el && el.animate) arc = el.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 289.03 }], { duration: Math.max(50, (end - now()) * 1000), fill: 'forwards' });
+  }
+  function cycle(what) {
+    if (what === 'cadence') prefs.cadence = CAD[(CAD.indexOf(prefs.cadence) + 1) % CAD.length];
+    if (what === 'source') { const ks = Object.keys(SRC); prefs.source = ks[(ks.indexOf(prefs.source) + 1) % ks.length]; }
+    if (what === 'tempo') prefs.tempo = TEMPOS[(TEMPOS.indexOf(prefs.tempo) + 1) % TEMPOS.length];
+    save(); render();
+  }
+  function key(e) {
+    if (e.metaKey || e.ctrlKey) return false;
+    const code = e.code, onButton = e.target && e.target.closest && e.target.closest('button');
+    if (code === 'Escape') { if (!ses.on) return false; stop(); return true; }
+    if ((code === 'Space' || code === 'Enter' || code === 'NumpadEnter') && !e.shiftKey && !e.altKey) {
+      if (onButton && onButton.id !== 'mlStart' && onButton.id !== 'mlNext') return false;
+      if (!e.repeat) { if (onButton && onButton.id === 'mlStart' && ses.on) stop(); else next(); }
+      return true;
+    }
+    if (!ses.on) return false;
+    const m = /^Digit([1-9])$/.exec(code);
+    if (m) {
+      const d = Number(m[1]);
+      const deg = e.altKey ? (d === 4 ? '#4' : null) : e.shiftKey ? SHIFTED[d] || null : d <= 7 ? String(d) : d === 8 ? '1' : null;
+      if (deg) answer(deg, d === 8 && !e.altKey && !e.shiftKey);
+      return !!deg;
+    }
+    if (code === 'Backspace') { undo(); return true; }
+    if (code === 'KeyR' && !e.shiftKey) { replay(); return true; }
+    if (code === 'KeyS' && !e.shiftKey) { singBack(); return true; }
+    return false;
+  }
+
+  // ---------- the screen ----------
+  const put = (sel, text) => { const el = $(sel); if (el && el.textContent !== text) el.textContent = text; };
+  function buildPad() {
+    if (padBuilt) return;
+    padBuilt = true;
+    const box = $('#mlPad');
+    for (const d of T().DEGREES) {
+      const [row, col] = PADPOS[d], flat = row === 1;
+      const b = h('button', { type: 'button', class: 'ton-k' + (flat ? ' flat' : ''), 'data-deg': d, title: label(d) + ' (key ' + KEYHINT[d] + ')' },
+        h('span', { class: 'tk-l', text: label(d) }), flat ? h('span', { class: 'tk-k', text: KEYHINT[d] }) : null);
+      b.style.gridRow = String(row);
+      b.style.gridColumn = col + ' / span 2';
+      b.style.setProperty('--dc', api.colourOf(d));
+      b.setAttribute('aria-label', d === '#4' ? 'sharp 4 or flat 5' : d.startsWith('b') ? 'flat ' + d.slice(1) : d);
+      box.append(b);
+    }
+    const hb = h('button', { type: 'button', class: 'ton-k hi', 'data-deg': '1', 'data-hi': '1', title: '1, the octave above (key 8)' },
+      h('span', { class: 'tk-l', text: '1' }), h('span', { class: 'tk-o', text: 'high' }), h('span', { class: 'tk-k', text: '8' }));
+    hb.style.setProperty('--dc', api.colourOf('1'));
+    hb.setAttribute('aria-label', '1, the octave above');
+    box.append(hb);
+  }
+  function lineText() {
+    const n = ses.mel ? ses.mel.notes.length : prefs.len;
+    switch (ses.phase) {
+      case 'idle': return 'A cadence, then a melody of ' + prefs.len + ' notes: name every note in order';
+      case 'cue': return ses.ground ? (ses.lit ? 'Hold it: the drone fades' : 'A new key: listen') : 'The key: listen';
+      case 'melody': return 'The melody: listen';
+      case 'sing': return 'Sing it back';
+      case 'answer': return ses.picks.length ? 'Note ' + Math.min(n, ses.picks.length + 1) + ' of ' + n : 'Sing it back, then name every note';
+      case 'reveal': return ses.right === true ? 'Right: here are its numbers' : ses.right === false ? 'Here are its numbers' : 'That was';
+      case 'music': return 'Now hear it as music';
+      case 'missed': return 'Not quite: Replay, with the numbers';
+      case 'skipped': return 'That was it: Next for another';
+      default: return '';
+    }
+  }
+  function tiles() {
+    const box = $('#mlTiles'), mel = ses.mel, n = mel ? mel.notes.length : 0;
+    const shown = ['reveal', 'music', 'missed', 'skipped'].includes(ses.phase);
+    const sig = JSON.stringify([ses.phase, n, ses.picks, ses.marks, ses.litI, ses.on, shown && mel ? mel.notes.map((x) => x.deg) : 0]);
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.textContent = '';
+    if (!ses.on || !mel) return;
+    for (let i = 0; i < n; i++) {
+      const pk = ses.picks[i], real = mel.notes[i].deg, open = shown && i <= ses.litI, wrong = open && ses.marks && ses.marks[i] === false;
+      const deg = open ? real : pk ? pk.deg : '';
+      const t = h('span', { class: 'ml-t' + (deg ? ' full' : '') + (open ? ' open' : '') + (wrong ? ' wrong' : '') + (shown && i === ses.litI ? ' cur' : '') + (!shown && i === ses.picks.length && ses.phase === 'answer' ? ' next' : ''),
+        role: 'listitem', title: open ? 'Note ' + (i + 1) + ': ' + label(real) + (wrong ? ' (you: ' + label(pk.deg) + ')' : '') : pk ? 'Note ' + (i + 1) + ': you named ' + label(pk.deg) : 'Note ' + (i + 1) },
+      h('b', { text: deg ? label(deg) : '' }), wrong ? h('small', { text: 'you ' + label(pk.deg) }) : null);
+      if (deg) t.style.setProperty('--dc', api.colourOf(deg));
+      box.append(t);
+    }
+  }
+  // the degree map of the melody context (Name it shows its own the same way)
+  function renderMap(set) {
+    const t = T(), st = E().getState(), grid = $('#mlMapTiles');
+    const words = t.DEGREES.map((d) => (set.includes(d) ? t.status(st, 'melody', d) : 'not yet')), sig = words.join('|');
+    if (grid.dataset.sig !== sig) {
+      grid.dataset.sig = sig;
+      grid.textContent = '';
+      t.DEGREES.forEach((d, i) => {
+        const w = words[i], cls = w === 'not yet' ? 'out' : w === 'working it out' ? 'work' : w;
+        const el = h('div', { class: 'tm-t ' + cls, role: 'listitem', title: label(d) + ' in melodies: ' + w }, h('b', { text: label(d) }), h('span', w === 'working it out' ? { text: w, 'data-s': 'working' } : { text: w }));
+        el.style.setProperty('--dc', api.colourOf(d));
+        grid.append(el);
+      });
+    }
+    const nx = (t.JOIN_ORDER || []).find((d) => !set.includes(d));
+    put('#mlMapNext', nx ? 'In melodies. Next: ' + label(nx) + ' joins when the set is felt.' : 'In melodies. Every degree is in the set.');
+  }
+  function render() {
+    if (!api || !$('#melPlay')) return;
+    buildPad();
+    const on = ses.on, st = $('#mlStage'), t = T();
+    st.dataset.phase = on ? ses.phase : 'idle';
+    put('#mlStart', on ? 'Stop' : 'Start');
+    put('#mlCad', t.CADENCES[prefs.cadence].name);
+    put('#mlSrc', SRC[prefs.source]);
+    put('#mlTempo', prefs.tempo + ' bpm');
+    $('#mlSrc').title = SRC_TITLE[prefs.source] + '. Tap to change';
+    const lit = on ? ses.lit : null;
+    put('#mlBig', lit ? label(lit) : '');
+    st.classList.toggle('lit', !!lit);
+    if (lit) st.style.setProperty('--dc', api.colourOf(lit));
+    if (st.dataset.bloom !== String(ses.bloom)) { st.dataset.bloom = String(ses.bloom); if (lit) { st.classList.remove('bloom'); void st.offsetWidth; st.classList.add('bloom'); } }
+    put('#mlLine', lineText());
+    put('#mlSub', on && ses.msg ? ses.msg : on ? 'Key of ' + t.keyName(ses.keyPc == null ? 10 : ses.keyPc) + ' · ' + (ses.mel ? ses.mel.notes.length : prefs.len) + ' notes · ' + t.CADENCES[prefs.cadence].name
+      : 'Melodies of ' + prefs.len + ' notes, ' + prefs.tempo + ' bpm');
+    tiles();
+    const set = t.workingSet(E().getState(), 'melody'), open = on && ses.phase === 'answer';
+    const lightPad = on && ['cue', 'reveal', 'music'].includes(ses.phase);
+    for (const b of $('#mlPad').children) {
+      const d = b.dataset.deg, hi = b.dataset.hi === '1', inSet = set.includes(d);
+      b.disabled = !(open && inSet);
+      b.classList.toggle('out', !inSet);
+      b.classList.toggle('on', lightPad && !!lit && d === lit && (d !== '1' || hi === !!ses.litHi));
+    }
+    $('#mlReplay').disabled = !on || !ses.mel || !['answer', 'missed', 'skipped'].includes(ses.phase);
+    $('#mlSing').disabled = !on || ses.phase !== 'answer' || ses.picks.length > 0;
+    $('#mlUndo').disabled = !on || ses.phase !== 'answer' || !ses.picks.length;
+    $('#mlNext').disabled = on && !['answer', 'missed', 'skipped', 'music'].includes(ses.phase);
+    put('#mlNextT', on && ses.phase === 'answer' ? 'Show it' : 'Next');
+    const msg = ses.msg || (on && ses.phase === 'answer' && !ses.picks.length ? 'Sing it, then tap the notes in order. Undo takes one back.'
+      : !on ? 'Settings: key, voice range and band mutes are shared with the other stages.' : '');
+    put('#mlMsg', msg);
+    renderMap(set);
+    api.onRender();
+  }
+  function init(o) {
+    api = Object.assign({ onRender: () => {}, banner: () => {}, colourOf: () => 'currentColor' }, o);
+    $('#mlStart').addEventListener('click', () => (ses.on ? stop() : start()));
+    $('#mlCad').addEventListener('click', () => cycle('cadence'));
+    $('#mlSrc').addEventListener('click', () => cycle('source'));
+    $('#mlTempo').addEventListener('click', () => cycle('tempo'));
+    $('#mlReplay').addEventListener('click', replay);
+    $('#mlSing').addEventListener('click', singBack);
+    $('#mlUndo').addEventListener('click', undo);
+    $('#mlNext').addEventListener('click', next);
+    $('#mlPad').addEventListener('click', (e) => { const b = e.target.closest('button[data-deg]'); if (b) answer(b.dataset.deg, b.dataset.hi === '1'); });
+    window.addEventListener('pagehide', stop);
+    render();
+  }
+
+  SLP.earMelody = { init, start, stop, next, replay, singBack, undo, answer, key, render, get running() { return ses.on; },
+    debug: {
+      get ses() { return { on: ses.on, phase: ses.phase, keyPc: ses.keyPc, n: ses.n, newKey: ses.newKey, picks: ses.picks.map((p) => p.deg), right: ses.right,
+        marks: ses.marks && ses.marks.slice(), litI: ses.litI, lit: ses.lit, msg: ses.msg,
+        mel: ses.mel && { degs: ses.mel.notes.map((x) => x.deg), midis: ses.mel.notes.map((x) => x.midi), source: ses.mel.source, id: ses.mel.id, dur: ses.mel.dur } }; },
+      prefs, seed(n) { ses.seed = n; },
+    } };
+})();
 // ---- eartrain/main.js ----
 /* SLP.eartrain — EarTrainMine (EARTRAIN-SPEC.md): the Tonal ear of Solo Loop Player as its own musical game, the same engine
  * (SLP.tonal) and the same drill (SLP.earTonal, with the host options warm · keep · stings), its own audio context.
@@ -5177,7 +5725,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * Progress: localStorage 'solo-loop-player.ear.tonal' (on the Mac the same storage as Solo Loop Player's Ear tab, so both
  * apps see one progress at once); between devices SLP.tonalSync (the private sync gist, file ear-tonal.json) once a token
  * is saved here (iPhone: each Home Screen app has its own storage, so the token is pasted once in this app).
- * The Play tab shows the Tonal ear, or (ui.song) the stage "In the song" (SLP.earSong, src/eartrain/song.js: the only screen with
+ * The Play tab shows the Tonal ear, or (ui.mel) stage 4 Melodies (SLP.earMelody, src/eartrain/melodies.js), or (ui.song) the stage "In the song" (SLP.earSong, src/eartrain/song.js: the only screen with
  * a microphone); starting one ends the other.
  * UI prefs of this app only: localStorage 'eartrain.ui' { screen, mapCtx, song }.
  *
@@ -5188,7 +5736,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
   if (typeof document === 'undefined') return;
   const U = SLP.ui, $ = U.$, h = U.h;
-  const T = () => SLP.tonal, E = () => SLP.earTonal, S6 = () => SLP.earSong;
+  const T = () => SLP.tonal, E = () => SLP.earTonal, S6 = () => SLP.earSong, M = () => SLP.earMelody;
   const UI_KEY = 'eartrain.ui';
   const SCREENS = [['journey', 'Journey', '#scrJourney'], ['play', 'Play', '#earTonal'], ['map', 'Map', '#scrMap'],
     ['milestones', 'Milestones', '#scrMilestones'], ['settings', 'Settings', '#tonSet']];
@@ -5196,7 +5744,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const colourOf = (deg) => 'oklch(var(--deg-l) var(--deg-c) ' + (HUE[deg] == null ? 0 : HUE[deg]) + ')';
   const CTX_WORD = { drone: '', nodrone: ' with no drone', melody: ' in melodies', song: ' in the song' };
 
-  let ui = { screen: 'journey', mapCtx: 'drone', song: false };
+  let ui = { screen: 'journey', mapCtx: 'drone', song: false, mel: false };   // song / mel: the Play tab shows that stage's own screen
   try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY) || '{}')); } catch (e) { /* storage blocked */ }
   if (!SCREENS.some((s) => s[0] === ui.screen)) ui.screen = 'journey';
   const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* storage blocked */ } };
@@ -5265,26 +5813,29 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!SCREENS.some((s) => s[0] === k)) return;
     ui.screen = k;
     saveUi();
-    for (const [key, , sel] of SCREENS) $(sel).hidden = key !== k || (k === 'play' && ui.song);
+    for (const [key, , sel] of SCREENS) $(sel).hidden = key !== k || (k === 'play' && (ui.song || ui.mel));
     $('#songPlay').hidden = k !== 'play' || !ui.song;
+    $('#melPlay').hidden = k !== 'play' || !ui.mel || ui.song;
     for (const b of document.querySelectorAll('.tabs button[data-screen]')) b.setAttribute('aria-selected', String(b.dataset.screen === k));
     $('#etmMain').scrollTop = 0;
     renderAll();
     // the keys go to the drill: from a tab button, focus moves to Start (Space / Enter start it, as in the Ear tab)
     const a = document.activeElement;
-    if (k === 'play' && a && a.closest && a.closest('.tabs, .j-links')) $(ui.song ? '#sgStart' : '#tonStart').focus({ preventScroll: true });
+    if (k === 'play' && a && a.closest && a.closest('.tabs, .j-links')) $(ui.song ? '#sgStart' : ui.mel ? '#mlStart' : '#tonStart').focus({ preventScroll: true });
   }
   const stageName = (id) => { const s = (T().STAGES || []).find((x) => x.id === id); return s ? s.name : id; };
   function where() {
     const ex = E().exercise;
-    if (ui.screen === 'play') return E().running || S6().running ? 'Playing' : '';
+    if (ui.screen === 'play') return E().running || S6().running || M().running ? 'Playing' : '';
     if (S6().running) return stageName('song') + ' is playing';
+    if (M().running) return stageName('melodies') + ' is playing';
     return E().running ? stageName(ex) + ' is playing' : '';
   }
 
   // ---------- Journey ----------
   function nextStage(list) {
-    const name = list.find((s) => s.id === 'name'), keep = list.find((s) => s.id === 'keep');
+    const name = list.find((s) => s.id === 'name'), keep = list.find((s) => s.id === 'keep'), mel = list.find((s) => s.id === 'melodies');
+    if (mel && mel.open && keep && keep.word === 'felt') return 'melodies';
     if (keep && keep.open && name && name.word === 'felt' && keep.word !== 'felt') return 'keep';
     if (name && name.word !== 'felt') return 'name';
     return keep && keep.open ? 'keep' : 'name';
@@ -5315,9 +5866,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function startStage(id) {
     // In the song opens ready, not started: earbuds in first, and Start asks for the microphone
-    if (id === 'song') { E().stop(); ui.song = true; show('play'); $('#sgStart').focus({ preventScroll: true }); return; }
+    if (id === 'song') { E().stop(); M().stop(); ui.song = true; ui.mel = false; show('play'); $('#sgStart').focus({ preventScroll: true }); return; }
     S6().stop();
     ui.song = false;
+    if (id === 'melodies') { E().stop(); ui.mel = true; show('play'); if (!M().running) M().start(); return; }
+    M().stop();
+    ui.mel = false;
     E().setPref('exercise', id);
     show('play');
     if (!(E().running && E().exercise === id)) E().start(id);
@@ -5334,7 +5888,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   // ---------- Degree map ----------
   function renderMap() {
     if (ui.screen !== 'map') return;
-    const t = T(), st = E().getState(), c = ui.mapCtx === 'nodrone' ? 'nodrone' : 'drone', set = t.workingSet(st, c);
+    const t = T(), st = E().getState(), c = ['nodrone', 'melody'].includes(ui.mapCtx) ? ui.mapCtx : 'drone', set = t.workingSet(st, c);
     for (const b of $('#etmMapCtx').children) { const on = b.dataset.v === c; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
     const words = t.DEGREES.map((d) => (set.includes(d) ? t.status(st, c, d) : 'not yet'));
     const grid = $('#etmMapTiles'), sig = c + words.join('|');
@@ -5349,7 +5903,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       });
     }
     const nx = (t.JOIN_ORDER || []).find((d) => !set.includes(d));
-    $('#etmMapNext').textContent = nx ? 'Next: ' + t.LABEL(nx) + ' joins when the set is felt' + (c === 'nodrone' ? ' with no drone.' : '.') : 'Every degree is in the set.';
+    $('#etmMapNext').textContent = nx ? 'Next: ' + t.LABEL(nx) + ' joins when the set is felt' + (c === 'nodrone' ? ' with no drone.' : c === 'melody' ? ' in melodies.' : '.') : 'Every degree is in the set.';
   }
 
   // ---------- Milestones ----------
@@ -5411,12 +5965,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (nm.textContent !== t) nm.textContent = t;
     $('#tonHands').title = ex === 'keep' ? 'Hands-free: the tonic, notes with no drone, now and then "Sing 1"; the app answers by itself. Nothing is recorded'
       : 'Hands-free: the app asks and answers by itself. Note, silence to say it, then Walk home and the number spoken. Nothing is recorded';
-    for (const b of document.querySelectorAll('.tabs button[data-screen="play"]')) b.classList.toggle('running', E().running || S6().running);
+    for (const b of document.querySelectorAll('.tabs button[data-screen="play"]')) b.classList.toggle('running', E().running || S6().running || M().running);
     const w = where();
     if ($('#etmWhere').textContent !== w) $('#etmWhere').textContent = w;
   }
   function renderAll() {
-    E().render(); S6().render();
+    E().render(); S6().render(); M().render();
     renderJourney(); renderMap(); renderMilestones();
     if (ui.screen === 'settings') renderSync();
     renderPlayBits();
@@ -5428,18 +5982,19 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (ui.screen !== 'play') return;
-    if ((ui.song ? S6() : E()).key(e)) e.preventDefault();
+    if ((ui.song ? S6() : ui.mel ? M() : E()).key(e)) e.preventDefault();
   }
 
   function init() {
     buildTabs();
     SLP.pwa.init({ ctx: () => ctx, status });
-    E().init({ status, engine, song: () => ({ grid: { chords: ['Bb7'] } }), isActive: () => ui.screen === 'play' && !ui.song,
+    E().init({ status, engine, song: () => ({ grid: { chords: ['Bb7'] } }), isActive: () => ui.screen === 'play' && !ui.song && !ui.mel,
       warm: true, keep: true, stings: true, deepRoot: true, ground: true,
       onMilestone: (m) => banner(msText(m.id, m.text)),
       settingsOpen: () => ui.screen === 'settings',
       onRender: () => renderPlayBits() });
     S6().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
+    M().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
     $('#etmToSettings').addEventListener('click', () => show('settings'));
     for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => show(b.dataset.go));
     $('#etmMapCtx').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) { ui.mapCtx = b.dataset.v; saveUi(); renderMap(); } });
