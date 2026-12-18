@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t1MdM+tg9mHhv9UJMYFRdMQnICxpaFA5wRTnH2//90w='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f/4HGarwfM+nEwFVNGH0R5RR6RZQ0RXmo37ZmcGE1Qs='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1278,7 +1278,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  *   plan.band({ keyPc, tempo, bars, layer, rng, swing, from }) → events   tonic harmony only: bass · ride · comping · fill
  *   plan.sting({ keyPc, kind }) → { events, dur }          'join' | 'stage' | 'support' | 'home', 1–2 s
  *   plan.tonicCue({ keyPc, tempo, kind }) → { events, dur, order }      E3: the tonic once or I–IV–V–I, then silence
- *   plan.keyGround({ keyPc, tempo, range }) → { events, dur, order, lit } E3 (EarTrainMine): 4 bars that ground a new key
+ *   plan.keyGround({ keyPc, tempo, range }) → { events, dur, order, lit } E3 (EarTrainMine): 2 bars that ground a new key
  *   HOME_GAP · homeGap(gap, 'landed' | 'drifted') · plan.homeCheck({ keyPc, tempo, midi }) → { events, dur, order }
  *   STAGES · stageStatus(state) · openStage(state, id, now)              the journey
  *   MILESTONES · milestone(state, id, now) → { state, event | null }     app-reported milestones (warm:5, home:first)
@@ -1963,14 +1963,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   // keyGround({ keyPc, tempo, range }) → { events, dur, order, lit }, then silence (EarTrainMine's Keep the key, owner 2026-12-18:
   //   "a new key is one short note, not even a drone, and with it I have to shift the whole home for the next questions; make the
-  //   preparation after a key change more grounding: more time and more clues"). Four bars at tempo:
-  //   the drone's root alone (three octaves, no fifth; the root voice, a two-bar swell) under bars 1–3, fading out over bar 4;
-  //   bar 1: I–IV–V–I, a chord a beat (bass in the root voice); bars 2–3: the scale up 1 2 3 4 | 5 6 7 1, a beat each, around the
-  //   tonic (tonicMidi); bar 4: down the arpeggio 1 5 3 1, the last held. lit: [{ t, deg, hi }] lights the pad with each note.
+  //   preparation after a key change more grounding: more time and more clues"; after trying it: "drop the scale going up, the
+  //   cadence and 1 5 3 1 are enough"). Two bars at tempo: the drone's root alone (three octaves, no fifth; the root voice, a
+  //   two-bar swell) under bar 1, fading out over bar 2; bar 1: I–IV–V–I, a chord a beat (bass in the root voice); bar 2: down the
+  //   arpeggio 1 5 3 1 around the tonic (tonicMidi), the last held. lit: [{ t, deg, hi }] lights the pad with each note.
   function keyGround(o) {
     const opt = o || {}, key = keyOf(opt), beat = beatOf(opt.tempo), bar = 4 * beat, events = [], order = [], lit = [];
     const d0 = droneMidis(key)[0], v = LEVELS.cue;
-    events.push({ t: 0, kind: 'pad', midis: [d0, d0 + 12, d0 + 24], root: true, swell: 2 * bar, fadeIn: 0.3, dur: 3 * bar, fadeOut: bar, vel: 1 });
+    events.push({ t: 0, kind: 'pad', midis: [d0, d0 + 12, d0 + 24], root: true, swell: 2 * bar, fadeIn: 0.3, dur: bar, fadeOut: bar, vel: 1 });
     const r = 52 + mod(key - 52, 12), bassOf = (pc) => 40 + mod(key + pc - 40, 12);
     [['I', [0, 4, 7], 0], ['IV', [0, 5, 9], 5], ['V', [-1, 2, 7], 7], ['I', [0, 4, 7], 0]].forEach(([what, tri, b], i) => {
       const t = i * beat, dur = (i === 3 ? 1.5 : 0.9) * beat;
@@ -1978,14 +1978,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       order.push({ what, t });
     });
     const m1 = tonicMidi(key, opt.range);
-    const notes = [[0, '1'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [9, '6'], [11, '7'], [12, '1', 1]].map((x, i) => [bar + i * beat].concat(x))
-      .concat([[12, '1', 1], [7, '5'], [4, '3'], [0, '1']].map((x, i) => [3 * bar + i * beat].concat(x)));
+    const notes = [[12, '1', 1], [7, '5'], [4, '3'], [0, '1']].map((x, i) => [bar + i * beat].concat(x));
     notes.forEach(([t, s, deg, hi], i) => {
       events.push({ t, kind: 'tone', midi: m1 + s, dur: (i === notes.length - 1 ? 1.5 : 0.9) * beat, timbre: 'piano', vel: v });
       lit.push({ t, deg, hi: !!hi });
     });
-    order.push({ what: 'scale', t: bar }, { what: 'arpeggio', t: 3 * bar });
-    return { events, dur: 4 * bar, order, lit };
+    order.push({ what: 'arpeggio', t: bar });
+    return { events, dur: 2 * bar, order, lit };
   }
   // homeGap(gap, result) → questions before the next Home check: start 3 (gap not a number), 'landed' +1 up to 8,
   // 'drifted' → 2; anything else keeps the gap (kept within 2…8)
@@ -3869,13 +3868,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return ses.step ? end + 0.8 : A.bed.nextBar(Math.max(0.1, end - now()) + (A.bed.bar || 3) * 0.5);
   }
   // Keep the key, host option ground (EarTrainMine, owner 2026-12-18): every new key (the first one too) gets plan.keyGround:
-  // 4 bars of root drone, cadence, the scale up and 1 5 3 1 down, each note lit on the pad; the drone fades, the first note follows
+  // 2 bars: root drone under the cadence, then 1 5 3 1 down (each note lit on the pad) as the drone fades; the first note follows
   function keyGround(T, why) {
     const tempo = ses.step ? revealTempo() : ses.tempo, r = TON().plan.keyGround({ keyPc: ses.keyPc, tempo, range: ses.range });
-    const st = sound(r.events, T), bar = 240 / (tempo || 80);
+    const st = sound(r.events, T);
     ses.phase = 'cue'; ses.lit = null; ses.litHi = false; ses.q = null; ses.cue = 'ground'; ses.cueStep = 'cadence';
     ses.cueLog = (ses.cueLog || []).concat({ kind: 'ground', at: st, why: why || 'start' }).slice(-10);
-    for (const x of r.lit) later(st + x.t, () => { if (ses.phase !== 'cue') return; ses.lit = x.deg; ses.litHi = x.hi; ses.cueStep = x.t >= 3 * bar - 0.01 ? 'hold' : 'scale'; ses.bloomTick++; render(); });
+    for (const x of r.lit) later(st + x.t, () => { if (ses.phase !== 'cue') return; ses.lit = x.deg; ses.litHi = x.hi; ses.cueStep = 'hold'; ses.bloomTick++; render(); });
     later(st + r.dur - 0.05, () => { if (ses.phase === 'cue') { ses.lit = null; render(); } });
     render();
     const end = st + r.dur;
@@ -4427,7 +4426,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       }
       case 'done': return 'That was the warm-up. Next: Name it (Space).';
       case 'listen': return ses.newKey ? (ses.ex === 'keep' ? 'A new key…' : 'A new key: listen to the drone…') : 'Listen…';
-      case 'cue': if (ses.cue === 'ground') return ses.cueStep === 'cadence' ? 'A new key: listen' : ses.cueStep === 'scale' ? 'Sing along: its scale' : 'Hold it: the drone fades';
+      case 'cue': if (ses.cue === 'ground') return ses.cueStep === 'cadence' ? 'A new key: listen' : 'Hold it: the drone fades';
         return ses.cue === 'cadence' ? 'The key: listen, then hold it in your head' : 'The tonic: hold it in your head';
       case 'home': return 'Sing 1';
       case 'homeOne': return ses.hands ? 'That was 1' : 'Did you land on 1?';
