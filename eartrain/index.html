@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dfaFLZaRyKK7jiw1nS4CfwYg9IsOOfNHGLH2irYF+BA='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O4xLO2J41I3l//IwJK9e1zsVO8rOti2Nqy5+4x0Bw+w='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -193,7 +193,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .etm-map .tm-t span { font-size: 13px; }
 
 /* Melodies (SLP.earMelody): the Tonal ear's display and pad; the melody as a row of tiles, filled as he names the notes */
-.ml-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ml-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ml-opts select { height: 36px; font: inherit; font-size: 13.5px; padding: 0 4px; text-align: center; text-align-last: center; color: var(--ink); background: var(--panel); }
 .ml-opts button { height: 36px; font-size: 13.5px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ml-tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; min-height: 52px; align-items: stretch; }
 .ml-t { --dc: var(--line-strong); display: grid; place-items: center; align-content: center; min-width: 0; border-radius: 8px; border: 1.5px dashed var(--line-strong); color: var(--ink); }
@@ -355,7 +356,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   #melPlay .ml-msg { display: none; }
   #melPlay .ton-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #melPlay::before { content: ""; grid-row: 3 / span 2; grid-column: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
-  .ml-opts { grid-area: opts; } .ml-opts button { height: 44px; font-size: 13px; }
+  .ml-opts { grid-area: opts; gap: 4px; } .ml-opts button, .ml-opts select { height: 44px; font-size: 13px; }
   .ml-tiles { grid-area: tiles; position: relative; margin: 0 10px 8px; min-height: 0; gap: 3px; }
   .ml-t b { font-size: 18px; } .ml-t small { font-size: 9.5px; }
   #melPlay .ton-line { font-size: 17px; }
@@ -462,6 +463,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           <button type="button" id="mlCad" title="The cadence before every melody: I–IV–V–I, Blues (I7 IV7 I7 V7) or ii–V–I. Tap to change">I–IV–V–I</button>
           <button type="button" id="mlSrc" title="Which melodies. Tap to change">Auto</button>
           <button type="button" id="mlTempo" title="The melody's tempo, 60 to 120 bpm. Tap to change">70 bpm</button>
+          <select id="mlLen" aria-label="Notes in a melody" title="Notes in a melody: it grows by itself after four right in a row; choose fewer (or more) here"><option value="3">3 notes</option><option value="4">4 notes</option><option value="5">5 notes</option><option value="6">6 notes</option><option value="7">7 notes</option><option value="8">8 notes</option></select>
         </div>
         <div class="ton-stage" id="mlStage" data-phase="idle">
           <div class="ton-ring-box">
@@ -2080,14 +2082,15 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
 
   // ---- E4 Melodies after a cadence (EarTrainMine, owner 2026-12-18 "Build Melodies"; TONAL-EAR-SPEC E4 and section 8) ----
-  // melStep({ len, run }, right) → { len, run }: the melody length, 3…8, starts at 3; +1 after two melodies right in a row,
-  //   −1 after two misses in a row (run counts the current streak: + rights, − misses; it is never shown)
-  const MEL_LEN = { start: 3, min: 3, max: 8 };
+  // melStep({ len, run }, right) → { len, run }: the melody length, 3…8, starts at 3; +1 after MEL_LEN.up melodies right in a
+  //   row, −1 after MEL_LEN.down misses in a row (run counts the current streak: + rights, − misses; it is never shown).
+  //   2026-12-19, the owner: "it advanced very quickly to 4, 5, then 6: repeat a few more of a successful length first" → up 4 (was 2)
+  const MEL_LEN = { start: 3, min: 3, max: 8, up: 4, down: 2 };
   function melStep(ms, right) {
     const m = ms && typeof ms === 'object' ? ms : {};
     let len = clamp(Math.round(isNum(m.len) ? m.len : MEL_LEN.start), MEL_LEN.min, MEL_LEN.max), run = isNum(m.run) ? Math.round(m.run) : 0;
-    if (right) { run = run > 0 ? run + 1 : 1; if (run >= 2) { run = 0; len = Math.min(MEL_LEN.max, len + 1); } }
-    else { run = run < 0 ? run - 1 : -1; if (run <= -2) { run = 0; len = Math.max(MEL_LEN.min, len - 1); } }
+    if (right) { run = run > 0 ? run + 1 : 1; if (run >= MEL_LEN.up) { run = 0; len = Math.min(MEL_LEN.max, len + 1); } }
+    else { run = run < 0 ? run - 1 : -1; if (run <= -MEL_LEN.down) { run = 0; len = Math.max(MEL_LEN.min, len - 1); } }
     return { len, run };
   }
   // blues and bebop cells, in semitones from the tonic (negative: below it). A cell is used only when all its degrees are in
@@ -5360,8 +5363,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * again and every note lights in time with its number; a wrong tile keeps his pick beside the real one. All right: "Hear it as
  * music", the melody once more over bass, ride and comping, then the next melody. A miss waits: Replay hears it again with the
  * numbers, Next goes on. Sing it back (before the first tap): a silence as long as the melody, to sing it from memory.
- * Length: +1 after two melodies right in a row, −1 after two misses in a row (3–8; the milestones "Four-note melodies" and
- * "Eight notes"). Source: Auto = diatonic (the video's kind) until "Four-note melodies", then blues and bebop cells mixed in;
+ * Length: +1 after four melodies right in a row (owner 2026-12-19: was two, too fast), −1 after two misses in a row (3–8; the
+ * milestones "Four-note melodies" and "Eight notes" when it grows there). The Notes chooser sets it by hand (back to 3, or more). Source: Auto = diatonic (the video's kind) until "Four-note melodies", then blues and bebop cells mixed in;
  * or one of them by hand. Progress: every note goes to the engine's 'melody' context (degree map, confusions, joins); the
  * support level and the run of recent answers belong to the other stages and are left as they were. No counts on screen.
  *
@@ -5389,7 +5392,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (typeof p.len === 'number' && isFinite(p.len)) prefs.len = Math.min(8, Math.max(3, Math.round(p.len)));
-    prefs.run = typeof p.run === 'number' && isFinite(p.run) ? Math.max(-1, Math.min(1, Math.round(p.run))) : 0;
+    prefs.run = typeof p.run === 'number' && isFinite(p.run) ? Math.max(-1, Math.min(3, Math.round(p.run))) : 0;
     if (CAD.includes(p.cadence)) prefs.cadence = p.cadence;
     if (SRC[p.source]) prefs.source = p.source;
     if (TEMPOS.includes(p.tempo)) prefs.tempo = p.tempo;
@@ -5494,7 +5497,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     st.milestones = st.milestones.filter((id) => !/^support:/.test(id) || had.includes(id));
     const was = prefs.len, m = t.melStep({ len: prefs.len, run: prefs.run }, all);
     prefs.len = m.len; prefs.run = m.run; save();
-    for (const id of ['mel:4', 'mel:8']) if (prefs.len >= Number(id.slice(4))) { const r = t.milestone(st, id, Date.now()); st = r.state; if (r.event) evs.push(r.event); }
+    for (const id of ['mel:4', 'mel:8']) if (prefs.len > was && prefs.len >= Number(id.slice(4))) { const r = t.milestone(st, id, Date.now()); st = r.state; if (r.event) evs.push(r.event); }
     E().setState(st);
     if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed();
     for (const e of evs) if (e.type === 'milestone' && !/^support:/.test(e.id)) api.banner(e.text);
@@ -5660,6 +5663,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     put('#mlCad', t.CADENCES[prefs.cadence].name);
     put('#mlSrc', SRC[prefs.source]);
     put('#mlTempo', prefs.tempo + ' bpm');
+    if ($('#mlLen').value !== String(prefs.len)) $('#mlLen').value = String(prefs.len);
     $('#mlSrc').title = SRC_TITLE[prefs.source] + '. Tap to change';
     const lit = on ? ses.lit : null;
     put('#mlBig', lit ? label(lit) : '');
@@ -5695,6 +5699,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     $('#mlCad').addEventListener('click', () => cycle('cadence'));
     $('#mlSrc').addEventListener('click', () => cycle('source'));
     $('#mlTempo').addEventListener('click', () => cycle('tempo'));
+    // the length by hand (owner 2026-12-19: "go back to 3 notes if 4 came before its time"); from the next melody on
+    $('#mlLen').addEventListener('change', (e) => {
+      const n = Number(e.target.value);
+      if (n >= 3 && n <= 8 && n !== prefs.len) { prefs.len = n; prefs.run = 0; save(); ses.msg = ses.on ? 'From the next melody: ' + n + ' notes.' : ''; render(); }
+      e.target.blur();
+    });
     $('#mlReplay').addEventListener('click', replay);
     $('#mlSing').addEventListener('click', singBack);
     $('#mlUndo').addEventListener('click', undo);
