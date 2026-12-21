@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AXNUS+bNVa5aGjM5Qgm5hxz4+Ceg+1r2n3doZ/SvN4Y='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P6rpdGQssa0UWJBdVSiPf9L6yc+1fF8gy0mMkAkRBS0='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -209,6 +209,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .ml-t.cur small { color: inherit; }
 .ml-t.wrong { box-shadow: inset 0 0 0 2px var(--muted); }
 .ml-msg { color: var(--muted); font-size: 13px; min-height: 2.6em; }
+/* five buttons: widths by their words, fixed, so "Next" / "Show it" moves nothing */
+#melPlay .ton-acts { display: grid; grid-template-columns: 1fr 1.18fr 1.42fr 0.9fr 1fr; }
 .ton-stage[data-phase="sing"] .ton-ring .arc { opacity: 0.9; }
 /* a right answer (Name it, Keep the key, Melodies, Kelly): the display turns a faint green with its first moment (owner 2026-12-21) */
 #melPlay, #earTonal { --right: #2f9e5b; }
@@ -360,6 +362,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   #melPlay.scr:not([hidden]) { --keys-min: 112px; display: grid; gap: 8px; padding: 8px 10px; height: 100%; min-height: min-content; align-content: start; grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 44px 44px 112px 56px minmax(var(--keys-min), 190px) 50px auto; grid-template-areas: "head" "opts" "stage" "tiles" "keys" "acts" "map"; }
   #melPlay .ml-msg { display: none; }
+  #melPlay .ton-acts { gap: 4px; } #melPlay .ton-acts button { padding: 0 2px; font-size: 13.5px; }
   #melPlay .ton-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #melPlay::before { content: ""; grid-row: 3 / span 2; grid-column: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
   .ml-opts { grid-area: opts; gap: 4px; } .ml-opts button, .ml-opts select { height: 44px; font-size: 13px; }
@@ -488,6 +491,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         <div class="ton-pad" id="mlPad" role="group" aria-label="Answer: the next note's degree in the key"></div>
         <div class="ton-acts">
           <button type="button" id="mlReplay" title="Hear the melody again (R). After the answer: again with its numbers">Replay<kbd>R</kbd></button>
+          <button type="button" id="mlHarm" title="Hear the harmony again (H): the cadence alone, to bring the key back to your ear">Harmony<kbd>H</kbd></button>
           <button type="button" id="mlSing" title="Sing it back first (S): a silence as long as the melody, to sing it from memory before you name it">Sing it back<kbd>S</kbd></button>
           <button type="button" id="mlUndo" title="Take the last note back (Backspace)">Undo<kbd>⌫</kbd></button>
           <button type="button" id="mlNext" title="Next (Space): before you finish, show the melody's numbers; after, the next melody"><span id="mlNextT">Next</span><kbd>Space</kbd></button>
@@ -5532,7 +5536,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * or one of them by hand. Progress: every note goes to the engine's 'melody' context (degree map, confusions, joins); the
  * support level and the run of recent answers belong to the other stages and are left as they were. No counts on screen.
  *
- *   init({ engine, banner(text), colourOf(deg), onRender() }) · start() · stop() · next() · replay() · singBack() · undo()
+ *   init({ engine, banner(text), colourOf(deg), onRender() }) · start() · stop() · next() · replay() · harmony() · singBack() · undo()
  *   answer(deg, hi) · key(e) → bool · render() · running · debug
  * Stage 5, Kelly's chorus 1 (owner 2026-12-21), is this same screen in the mode 'kelly' (setMode): the melody is a piece of his
  * own line (SLP.kelly, kelly.js), in Bb at his pitch, with his timing; settings: cadence (Blues first), which bars, % of the
@@ -5716,6 +5720,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (ses.phase === 'answer') finish(true);
     else if (ses.phase === 'missed' || ses.phase === 'skipped') { A.stop(); ask(now() + 0.15); }
   }
+  // the harmony again (owner 2026-12-22: "4 notes cells has their internal key which divert my ear"): the cadence alone, any time
+  // before the last note is named and after a miss; the picks stay. It counts as help, like Replay
+  const harmonyOk = () => ses.on && !!ses.mel && ['answer', 'missed', 'skipped'].includes(ses.phase);
+  function harmony() {
+    if (!harmonyOk()) return;
+    sound(T().plan.cadence({ keyPc: ses.keyPc, kind: prefs.cadence, tempo: kelly() ? 80 : prefs.tempo, deep: true }).events, now() + 0.1);
+    if (ses.phase === 'answer') { ses.replays++; ses.msg = 'The key again: ' + T().keyName(ses.keyPc); render(); }
+  }
   function replay() {
     if (!ses.on || !ses.mel) return;
     if (ses.phase === 'answer') { ses.replays++; sound(tones(ses.mel.notes, octave()), now() + 0.1); }
@@ -5762,6 +5774,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     }
     if (code === 'Backspace') { undo(); return true; }
     if (code === 'KeyR' && !e.shiftKey) { replay(); return true; }
+    if (code === 'KeyH' && !e.shiftKey) { harmony(); return true; }
     if (code === 'KeyS' && !e.shiftKey) { singBack(); return true; }
     return false;
   }
@@ -5870,6 +5883,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       b.classList.toggle('on', lightPad && !!lit && d === lit && (d !== '1' || hi === !!ses.litHi));
     }
     $('#mlReplay').disabled = !on || !ses.mel || !['answer', 'missed', 'skipped'].includes(ses.phase);
+    $('#mlHarm').disabled = !harmonyOk();
     $('#mlSing').disabled = !on || ses.phase !== 'answer' || ses.picks.length > 0;
     $('#mlUndo').disabled = !on || ses.phase !== 'answer' || !ses.picks.length;
     $('#mlNext').disabled = on && !['answer', 'missed', 'skipped'].includes(ses.phase);
@@ -5893,6 +5907,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       e.target.blur();
     });
     $('#mlReplay').addEventListener('click', replay);
+    $('#mlHarm').addEventListener('click', harmony);
     $('#mlSing').addEventListener('click', singBack);
     $('#mlUndo').addEventListener('click', undo);
     $('#mlNext').addEventListener('click', next);
@@ -5902,7 +5917,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     render();
   }
 
-  SLP.earMelody = { setMode, get mode() { return mode; }, init, start, stop, next, replay, singBack, undo, answer, key, render, get running() { return ses.on; },
+  SLP.earMelody = { setMode, get mode() { return mode; }, init, start, stop, next, replay, harmony, singBack, undo, answer, key, render, get running() { return ses.on; },
     debug: {
       get ses() { return { on: ses.on, phase: ses.phase, keyPc: ses.keyPc, n: ses.n, newKey: ses.newKey, picks: ses.picks.map((p) => p.deg), right: ses.right,
         marks: ses.marks && ses.marks.slice(), litI: ses.litI, lit: ses.lit, msg: ses.msg,
