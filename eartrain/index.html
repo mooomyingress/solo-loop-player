@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-50/3Af4KNLEbe2y/VI5O+WBrdkBW9/PYxCSL81mWVXk='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AXNUS+bNVa5aGjM5Qgm5hxz4+Ceg+1r2n3doZ/SvN4Y='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -49,7 +49,9 @@ body { background: var(--bg); color: var(--ink); font: 14px/1.4 var(--font-ui); 
 button, select, input { font: inherit; color: inherit; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong);
   border-radius: 8px; background: var(--panel); cursor: pointer; white-space: nowrap; min-width: 0; }
-button:hover:not(:disabled) { border-color: var(--accent); }
+/* a mouse only: a phone keeps :hover on the last thing touched. Never on the answer keys: it stayed round the key he pressed, into the
+   next question (owner 2026-12-21) */
+@media (hover: hover) { button:hover:not(:disabled):where(:not(.ton-k)) { border-color: var(--accent); } }
 button:disabled { opacity: 0.5; cursor: default; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -5443,7 +5445,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * lines from chorus 1 of Freddie Freeloader as melodies to name, in Bb, at the pitch he played them, in his own time.
  * Pure (no DOM); the notes are SLP.kellyNotes (kelly-notes.js). The screen and the drill are SLP.earMelody (melodies.js).
  *
- *   BPM the record's tempo · WHERES [{ id, name }] · LINES the 12 unbroken lines (cut at rests and phrase ends)
+ *   BPM the record's tempo · WHERES [{ id, name }] · LINES the 11 unbroken lines (cut at rests and phrase ends)
  *   fragment({ len, where, rng, recent, first, tempo }) → { notes: [{ deg, midi, s, t, dur }], dur, source: 'kelly', id, place, bar6 }
  *     len consecutive notes of one line (fewer when the chosen bars have no line that long). A start never falls inside a run of
  *     sixteenths, unless the line ends there. Bar 6 (the owner's shape: 4 b3 4 b3 1 b7 5) is weighted most, then the openings of
