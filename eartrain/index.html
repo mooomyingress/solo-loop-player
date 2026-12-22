@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/dgZdF/1BQJCbHlH4gaqDnAirDDIQxqVOoUSV3i8pg0='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nDq5W1Z/QmPJ/ZZNKLpAAdejFu4BXAtiplitH+7dYeE='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -87,9 +87,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 6px 0 0; te
 
 /* Journey: a path of stage cards */
 .stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; position: relative; }
-.stage { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line);
+.stage { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line);
   border-radius: 10px; background: var(--panel); }
-.stage .st-n { grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; border: 2px solid var(--line-strong); color: var(--muted); }
+.stage .st-n { grid-row: span 2; width: 42px; height: 42px; position: relative; background: var(--panel); border-radius: 50%; display: grid; place-items: center; font-weight: 700; border: 2px solid var(--line-strong); color: var(--muted); }
 .stage .st-name { font-weight: 650; font-size: 16px; }
 .stage .st-line { color: var(--muted); font-size: 13px; grid-column: 2; }
 .stage .st-word { grid-column: 3; grid-row: 1; justify-self: end; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
@@ -361,9 +361,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .ton-note > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* the keys fill their slot: flats a little shorter than the whites */
   .ton-pad, .ton-home { grid-area: keys; height: 100%; min-height: 0; }
-  .ton-pad { grid-template-rows: minmax(44px, 45fr) minmax(48px, 55fr); }
   .ton-k, .ton-k.flat, .ton-k.hi { height: auto; }
-  .ton-k .tk-l { font-size: 22px; } .ton-k.flat .tk-l { font-size: 17px; } .ton-k[data-deg="#4"] .tk-l { font-size: 14px; }
+  .ton-k .tk-l { font-size: 22px; } .ton-k.flat .tk-l { font-size: 16px; }
   .ton-home button { height: 100%; }
   /* In the song: the same grid; the two lines take the keys' and the map's place and scroll inside if they ever must */
   #songPlay.scr:not([hidden]) { display: grid; gap: 8px; padding: 8px 10px; height: 100%; align-content: start; grid-template-columns: minmax(0, 1fr);
@@ -394,7 +393,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .cl-chord, #chPlay .own-msg { grid-area: tiles; position: relative; margin: 0 12px 6px; min-height: 0; }
   .own-msg { font-size: 12.5px; line-height: 16px; min-height: 0; overflow: hidden; }
   #nxPlay .own-msg { grid-area: map; padding: 0 4px; min-height: 48px; align-content: start; }
-  #chPlay.scr:not([hidden]) { grid-template-rows: 44px 44px 112px 56px minmax(168px, 340px) 50px; grid-template-areas: "head" "opts" "stage" "tiles" "keys" "acts"; }
+  #chPlay.scr:not([hidden]) { grid-template-rows: 44px 44px 112px 48px minmax(50px, 84px) minmax(132px, 300px) 50px; grid-template-areas: "head" "opts" "stage" "tiles" "strip" "keys" "acts"; }
+  #nxPlay.scr:not([hidden]) { grid-template-rows: 44px 44px 112px 56px minmax(56px, 104px) minmax(60px, 96px) 50px auto; grid-template-areas: "head" "opts" "stage" "tiles" "strip" "keys" "acts" "map"; }
+  .ks { grid-area: strip; height: 100%; }
   .ch-form { grid-area: keys; height: 100%; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
   .ch-c { padding: 3px 2px; }
   .nx-say { grid-area: keys; height: 100%; min-height: 0; } .nx-say button { height: 100%; }
@@ -407,11 +408,6 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .etm input { -webkit-user-select: text; user-select: text; }
   .etm-main { overscroll-behavior: none; }
 }
-/* a phone under 390 px: 8 white keys would be under 44 px wide, so the upper 1 sits at the end of the top row */
-@media (max-width: 389px) {
-  .ton-pad { grid-template-columns: repeat(15, minmax(0, 1fr)); }
-  .ton-k.hi { grid-row: 1; grid-column: 14 / span 2; }
-}
 /* touch: 44 px targets, no key hints, 16 px fields (no zoom on focus) */
 @media (pointer: coarse) {
   .tabs button { height: 44px; font-size: 13px; }
@@ -422,7 +418,119 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 }
 @media (pointer: fine) and (max-width: 520px) { .ton-acts kbd { display: none; } }
 @media (max-height: 700px) and (max-width: 699px) {
-  #earTonal.scr:not([hidden]), .etm-own.scr:not([hidden]) { --keys-min: 98px; }
+  #earTonal.scr:not([hidden]), .etm-own.scr:not([hidden]) { --keys-min: 98px; gap: 7px; }
+}
+/* ===== The game (owner 2026-12-22): a piano in a club. SLP.fx draws what moves; here are the keys, the light, the path ===== */
+@property --heat { syntax: '<number>'; inherits: true; initial-value: 0; }
+:root { --ivory: #fdfcf8; --ivory-2: #e6e2d8; --ivory-ink: #23262d; --ebony: #33363e; --ebony-2: #14161a; --felt: #8d2333; --lamp: #e9a23b; }
+@media (prefers-color-scheme: dark) { :root { --ivory: #dcd8cd; --ivory-2: #b3aea2; --ivory-ink: #15171c; --ebony: #2d3038; --ebony-2: #08090b; --felt: #7b2030; --lamp: #ffb648; } }
+.fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 35; }
+.etm { transition: --heat 1.4s ease; }
+/* the lamp over the piano: warmer as the playing warms up */
+.etm::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: calc(0.25 + 0.75 * var(--heat));
+  background: radial-gradient(90% 42% at 50% 64%, color-mix(in srgb, var(--lamp) 34%, transparent), transparent 72%), radial-gradient(60% 30% at 50% 0%, color-mix(in srgb, var(--lamp) 20%, transparent), transparent 75%); }
+.etm-top, .etm-main, .etm-bottom { position: relative; }
+.scr { animation: scrIn 0.28s ease-out; }
+@keyframes scrIn { from { opacity: 0; } }
+.ton, .etm-own { position: relative; }
+
+/* the piano keyboard: ivory keys the full height, black keys on top, the felt line behind them */
+.ton-pad { gap: 0; position: relative; height: 172px; grid-template-rows: minmax(0, 48fr) minmax(0, 52fr); padding-top: 5px; border-radius: 4px 4px 9px 9px;
+  background: linear-gradient(var(--felt), var(--felt)) top / 100% 5px no-repeat, var(--ebony-2); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22); }
+#clPad { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+/* his turn: the felt line lights up */
+.ton-pad::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 4px 4px 0 0; background: var(--accent); opacity: 0; transition: opacity 0.25s; box-shadow: 0 0 14px var(--accent); }
+.ton-pad:has(.ton-k:not(:disabled))::before { opacity: 1; }
+.ton-k, .ton-k.flat, .ton-k.hi { height: auto; }
+.ton-k:not(.flat) { grid-row: 1 / span 2 !important; justify-content: flex-end; padding: 0 0 13px; border: 1px solid color-mix(in srgb, var(--ebony-2) 55%, transparent); border-width: 0 1px 0 0; border-radius: 0 0 8px 8px; color: var(--ivory-ink);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), transparent 9%), linear-gradient(to bottom, var(--ivory), var(--ivory) 90%, var(--ivory-2));
+  box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--dc) 74%, var(--ivory-2)), inset 2px 0 0 rgba(255, 255, 255, 0.5); transition: transform 0.07s, box-shadow 0.12s; position: relative; }
+.ton-k.flat { background: none; border: 0; box-shadow: none; z-index: 2; position: relative; color: #f3f1ea; justify-content: flex-end; padding: 0 0 12px; border-radius: 0 0 7px 7px; transition: transform 0.07s; }
+.ton-k.flat::before { content: ""; position: absolute; inset: 0 11.5%; z-index: -1; border-radius: 0 0 7px 7px; background: linear-gradient(to right, rgba(255, 255, 255, 0.13), transparent 16% 84%, rgba(0, 0, 0, 0.4)), linear-gradient(to bottom, var(--ebony-2), var(--ebony) 86%, var(--ebony-2) 88%);
+  box-shadow: 0 5px 7px rgba(0, 0, 0, 0.42), inset 0 -4px 0 color-mix(in srgb, var(--dc) 82%, var(--ebony-2)); }
+.ton-k.flat .tk-l { max-width: 32px; white-space: normal; text-align: center; font-size: 16px; line-height: 1.02; }
+.ton-k[data-deg="#4"].flat .tk-l { font-size: 14px; }
+.ton-k .tk-k { color: color-mix(in srgb, currentColor 55%, transparent); }
+.ton-k:disabled, .ton-k:disabled:not(.out) { opacity: 1; }
+.ton-k:disabled .tk-l, .ton-k:disabled .tk-o { opacity: 0.62; }
+.ton-k.out .tk-l, .ton-k.out .tk-o { opacity: 0.26; }
+.ton-k.out:not(.flat) { box-shadow: inset 0 -6px 0 var(--ivory-2), inset 2px 0 0 rgba(255, 255, 255, 0.5); }
+.ton-k.out.flat::before { box-shadow: 0 5px 7px rgba(0, 0, 0, 0.42); }
+.ton-k:not(:disabled):active, .ton-k.fx-down { transform: translateY(3px); }
+/* lit: the right note, in its colour */
+.ton-k.on:not(.flat), .ton-k.fx-real:not(.flat) { color: #14161a; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.22), transparent 9%), linear-gradient(to bottom, color-mix(in srgb, var(--dc) 72%, var(--ivory)), var(--dc)); box-shadow: 0 0 20px color-mix(in srgb, var(--dc) 60%, transparent), inset 0 -4px 0 color-mix(in srgb, var(--dc) 70%, #000); z-index: 1; }
+.ton-k.on.flat, .ton-k.fx-real.flat { background: none; box-shadow: none; color: #14161a; }
+.ton-k.on.flat::before, .ton-k.fx-real.flat::before { background: linear-gradient(to bottom, color-mix(in srgb, var(--dc) 78%, #000), var(--dc) 40%); box-shadow: 0 0 20px color-mix(in srgb, var(--dc) 70%, transparent), inset 0 -4px 0 color-mix(in srgb, var(--dc) 70%, #000); }
+.ton-k.on .tk-l, .ton-k.fx-real .tk-l, .ton-k.fx-you .tk-l, .ton-k.on .tk-o { opacity: 1; }
+@media (prefers-color-scheme: light) { .ton-k.on, .ton-k.fx-real { color: #fff !important; } }
+.ton-k.trail:not(.flat):not(.fx-real) { background: linear-gradient(to bottom, var(--ivory), color-mix(in srgb, var(--dc) 45%, var(--ivory))); box-shadow: inset 0 -6px 0 var(--dc); }
+.ton-k.trail.flat:not(.fx-real)::before { background: linear-gradient(to bottom, var(--ebony-2), color-mix(in srgb, var(--dc) 55%, var(--ebony))); }
+/* his note: hollow and striped, with the word */
+.ton-k.pick:not(.fx-you):not(.flat) { box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--dc) 74%, var(--ivory-2)); color: var(--ivory-ink); }
+.ton-k.pick.flat:not(.fx-you) { box-shadow: none; color: #f3f1ea; }
+.ton-k.fx-you:not(.flat) { background: repeating-linear-gradient(-45deg, rgba(20, 22, 26, 0.24) 0 5px, transparent 5px 11px), var(--ivory); box-shadow: inset 0 0 0 3px #3b3f49; color: #14161a; z-index: 1; }
+.ton-k.fx-you.flat { background: none; box-shadow: none; }
+.ton-k.fx-you.flat::before { background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.3) 0 5px, transparent 5px 11px), var(--ebony); box-shadow: inset 0 0 0 3px #f3f1ea; }
+/* while his note sounds the right key keeps its secret */
+.ton-pad[data-now="you"] .ton-k.on:not(.fx-you):not(.flat) { background: linear-gradient(to bottom, var(--ivory), var(--ivory) 90%, var(--ivory-2)); color: var(--ivory-ink) !important; box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--dc) 74%, var(--ivory-2)); }
+.ton-pad[data-now="you"] .ton-k.on.flat:not(.fx-you) { color: #f3f1ea !important; }
+.ton-pad[data-now="you"] .ton-k.on.flat:not(.fx-you)::before { background: linear-gradient(to bottom, var(--ebony-2), var(--ebony) 86%); box-shadow: none; }
+.ton-k[data-say]::after { content: attr(data-say); position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); font: 700 10.5px/16px var(--font-ui); padding: 0 6px; border-radius: 8px; white-space: nowrap; background: #14161a; color: #fff; z-index: 3; }
+.ton-k.flat[data-say]::after { bottom: 40px; }
+.ton-k.fx-real[data-say]::after { background: #fff; color: #14161a; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+.ton-ring-box[data-you] .ton-big { visibility: hidden; }
+.ton-ring-box[data-you]::after { content: attr(data-you); position: absolute; font-size: 32px; font-weight: 700; color: var(--muted); -webkit-text-stroke: 0; }
+.ton-ring-box[data-you] .trk { stroke: var(--muted) !important; stroke-dasharray: 5 5; }
+.ton-ring-box[data-you="#4/b5"]::after { font-size: 22px; }
+.fx-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }
+.fx-lines path { fill: none; stroke-linecap: round; }
+.fx-path { stroke: var(--dc); stroke-width: 4; opacity: 0.95; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
+.fx-path.old { opacity: 0.4; stroke-width: 3; }
+.fx-miss { stroke: #14161a; stroke-width: 3; stroke-dasharray: 2 7; paint-order: stroke; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); }
+.ton-home button { height: 172px; }
+
+/* the piano's own keys, small: stages 6 and 7 */
+.ks { position: relative; height: 74px; min-width: 0; border-radius: 4px 4px 7px 7px; background: linear-gradient(var(--felt), var(--felt)) top / 100% 4px no-repeat, var(--ebony-2); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+.ks-k { position: absolute; top: 4px; bottom: 0; display: grid; align-content: end; justify-items: center; padding-bottom: 4px; border-right: 1px solid color-mix(in srgb, var(--ebony-2) 55%, transparent); border-radius: 0 0 5px 5px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), transparent 12%), linear-gradient(to bottom, var(--ivory) 88%, var(--ivory-2)); }
+.ks-k.flat { bottom: 40%; z-index: 2; border: 0; border-radius: 0 0 4px 4px; background: linear-gradient(to bottom, var(--ebony-2), var(--ebony) 84%, var(--ebony-2)); box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45); }
+.ks-k i { font: 500 9.5px/1 var(--font-ui); color: color-mix(in srgb, var(--ivory-ink) 45%, transparent); }
+.ks-k b { font: 700 12px/1 var(--font-ui); color: #14161a; }
+.ks-k.on { background: linear-gradient(to bottom, color-mix(in srgb, var(--dc) 70%, var(--ivory)), var(--dc)); box-shadow: 0 0 16px color-mix(in srgb, var(--dc) 65%, transparent); }
+.ks-k.on.flat { background: linear-gradient(to bottom, color-mix(in srgb, var(--dc) 75%, #000), var(--dc) 45%); }
+.ks-k.on i { display: none; } .ks-k.was i { display: none; }
+.ks-k.was { background: linear-gradient(to bottom, var(--ivory), color-mix(in srgb, var(--dc) 34%, var(--ivory))); }
+.ks-k.was.flat { background: linear-gradient(to bottom, var(--ebony-2), color-mix(in srgb, var(--dc) 42%, var(--ebony))); } .ks-k.was.flat b { color: #f3f1ea; }
+@media (prefers-color-scheme: light) { .ks-k.on b { color: #fff; } }
+
+/* a miss: the tiles can be tapped */
+.ml-t.can { cursor: pointer; }
+.ml-t.can.wrong { animation: canTap 1.8s ease-in-out infinite; }
+.ml-t.comp { outline: 2.5px solid var(--ink); outline-offset: 1px; }
+@keyframes canTap { 50% { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px color-mix(in srgb, var(--ink) 16%, transparent); } }
+.ton-warm .tw.on { background: linear-gradient(to bottom, color-mix(in srgb, var(--lamp) 34%, var(--panel)), color-mix(in srgb, var(--lamp) 10%, var(--panel))); }
+
+/* the journey: one string runs through the stages, lit as far as they are open */
+.stage .st-n i { position: absolute; right: -5px; bottom: -4px; min-width: 19px; height: 19px; border-radius: 10px; display: grid; place-items: center; font: 700 11px/1 var(--font-ui); background: var(--panel); border: 1.5px solid currentColor; color: inherit; }
+.st-art svg { width: 25px; height: 25px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.st-art .f { fill: currentColor; } .st-art { display: block; }
+.stage { position: relative; }
+.stage:not(:last-child) .st-n::after { content: ""; position: absolute; left: 50%; top: 100%; height: 200px; width: 3px; margin-left: -1.5px; background: var(--line-strong); z-index: -1; }
+.stage { overflow: visible; background: none; isolation: isolate; }
+.stage::before { content: ""; position: absolute; inset: 0; border-radius: 10px; background: var(--panel); z-index: -2; }
+.stages { overflow: hidden; padding: 1px; }
+.stage.open:not(:last-child) .st-n::after { background: linear-gradient(to bottom, var(--accent), color-mix(in srgb, var(--accent) 35%, var(--line-strong))); }
+.stage.felt .st-n { box-shadow: 0 0 0 4px var(--accent-soft); } .stage.felt .st-n i { color: var(--accent); }
+.stage.next .st-n { animation: nextStage 2.4s ease-in-out infinite; }
+@keyframes nextStage { 50% { box-shadow: 0 0 0 7px var(--accent-soft); } }
+.stage { animation: stageIn 0.4s ease-out backwards; }
+.stage:nth-child(2) { animation-delay: 0.04s; } .stage:nth-child(3) { animation-delay: 0.08s; } .stage:nth-child(4) { animation-delay: 0.12s; } .stage:nth-child(5) { animation-delay: 0.16s; } .stage:nth-child(6) { animation-delay: 0.2s; } .stage:nth-child(7) { animation-delay: 0.24s; } .stage:nth-child(8) { animation-delay: 0.28s; }
+@keyframes stageIn { from { opacity: 0; transform: translateY(10px); } }
+/* milestones: tickets kept from the club */
+.ms-list:not(.ahead) li { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: radial-gradient(circle at 0 50%, var(--bg) 6px, transparent 6.5px), radial-gradient(circle at 100% 50%, var(--bg) 6px, transparent 6.5px), linear-gradient(100deg, var(--gold-soft), transparent 70%), var(--panel); padding-left: 18px; }
+@media (max-width: 699px), (pointer: coarse) { .ton-pad, .ks { height: 100%; } .ton-home button { height: 100%; } }
+@media (max-height: 700px) and (max-width: 699px) {
+  .ton-k:not(.flat) { padding-bottom: 9px; } .ton-k[data-say]::after { bottom: 33px; } .ton-k.flat[data-say]::after { bottom: 25px; } .ton-k.flat { padding-bottom: 8px; }
+  .ch-c { grid-template: auto 1fr / 1fr 1fr; } .ch-c b { grid-area: 2 / 1 / 3 / 3; font-size: 18px; } .ch-c small { grid-area: 1 / 2; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -544,6 +652,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           </div>
         </div>
         <div class="own-msg" id="chMsg" role="status" aria-live="polite"></div>
+        <div class="ks" id="chKeys" role="img" aria-label="Piano keys: where the app's note lies"></div>
         <div class="ch-form" id="chForm" role="list" aria-label="The 12 bars: chord, degree to sing, note once heard"></div>
         <div class="ton-acts two">
           <button type="button" id="chNotYet" title="Not yet (N): more help from the next bar">Not yet<kbd>N</kbd></button>
@@ -577,6 +686,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           </div>
         </div>
         <div class="ml-tiles" id="nxTiles" role="list" aria-label="Kelly's next notes: degree of Bb, and over the chord"></div>
+        <div class="ks" id="nxKeys" role="img" aria-label="Piano keys: where Kelly's notes lie"></div>
         <div class="nx-say">
           <button type="button" id="nxHad" title="You sang the note that came (Y)">That was it<kbd>Y</kbd></button>
           <button type="button" id="nxElse" title="You sang another note (N): this place comes back">Something else<span class="sub">it comes back</span><kbd>N</kbd></button>
@@ -5908,6 +6018,295 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function reach(id, banner) { const r = T().milestone(SLP.earTonal.getState(), id, Date.now()); if (r.event) { commit(r.state); banner(r.event.text); } return !!r.event; }
   SLP.stageKit = { kit, pad, digit, store, record, reach, put };
 })();
+// ---- eartrain/fx.js ----
+/* SLP.fx (EarTrainMine only; owner 2026-12-22: "make it feel really cool, like a game … full of details", and "when the app plays a
+ * sound to tell me what the right note should have been, show it on the keyboard too, so I learn visually what I played and what
+ * it should have been").
+ *
+ * The keyboard tells the truth in time with the sound:
+ *   note(pad, { deg, hi, role, say, burst })   a key goes down as its note sounds. role 'you' = his answer (hollow, chip "you"),
+ *        'real' = the right one (its colour; after a 'you' the chip "it was" and an arc from his key), 'walk' = a step on the way
+ *   path(pad, a, b)   the melody's line between two keys · clear(pad) the marks go (the next question)
+ *   tap(pad, deg, hi, to)   his answer flies from the key to its place · tonal() Name it and Keep the key, from the shared
+ *        module's own reveal (called on each of its renders; Solo Loop Player's code is not touched)
+ *   strip(box, lo, hi) → { mark(midi, { deg, say }), rest(), clear() }   a small keyboard with the REAL keys of the piano (stages 6 and 7)
+ * The room (never while it would give an answer away, never a number, a score or a sound):
+ *   the ring trembles with every note, one neutral colour until the reveal · result(right) and the band's level warm the light
+ *   · the lamps and the bar pulse on the band's own clock · milestone() piano keys rain
+ * One canvas over the page, pointer-transparent, drawing only while something moves. prefers-reduced-motion: marks and arcs only. */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal, E = () => SLP.earTonal;
+  const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const log = [];   // tests: what was shown on which key
+  let api = { colourOf: () => '#888' }, cv = null, g = null, items = [], raf = 0, heat = 0;
+
+  // the marks come when the note is HEARD: Bluetooth headphones sound about a quarter of a second after the clock
+  const lat = () => { const c = api.engine && api.engine.output && api.engine.output.context, l = c && c.outputLatency; return typeof l === 'number' && l >= 0 && l < 0.6 ? l : 0; };
+
+  // ---------- the canvas ----------
+  function draw() {
+    raf = 0;
+    const t = performance.now(), W = innerWidth, H = innerHeight, r = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+    g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
+    items = items.filter((x) => t < x.t0 + x.dur);
+    for (const x of items) { const p = (t - x.t0) / x.dur; if (p >= 0) { g.save(); x.draw(p, (t - x.t0) / 1000); g.restore(); } }
+    if (items.length) raf = requestAnimationFrame(draw);
+  }
+  function add(dur, fn, delay) {
+    if (calm() || !g || document.hidden) return;
+    items.push({ t0: performance.now() + (delay || 0), dur, draw: fn });
+    if (items.length > 160) items.splice(0, items.length - 160);
+    if (!raf) raf = requestAnimationFrame(draw);
+  }
+  const ink = () => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#888';
+  const colOf = (el) => getComputedStyle(el).getPropertyValue('--dc').trim() || ink();
+  const box = (el) => { const r = el && el.getBoundingClientRect(); return r && r.width ? r : null; };
+  const ease = (p) => 1 - Math.pow(1 - p, 3);
+  const round = (x, y, w, hh, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, hh, rad); else g.rect(x, y, w, hh); };
+
+  // a bar of light out of the key, like a piano roll running upwards: full = the note, hollow = his
+  function riser(key, hollow, col) {
+    const k = box(key), top = key.parentElement && box(key.parentElement);
+    if (!k || !top) return;
+    const w = Math.min(26, k.width * 0.5), x = k.left + k.width / 2 - w / 2, c = hollow ? ink() : col || colOf(key);
+    add(950, (p) => {
+      const len = 12 + 74 * ease(Math.min(1, p * 1.5)), y = top.top - 2 - len - 34 * p * p;
+      g.globalAlpha = 0.62 * (1 - p) * (1 - p * 0.3);
+      round(x, y, w, len, 6);
+      if (hollow) { g.strokeStyle = c; g.lineWidth = 2; g.setLineDash([5, 4]); g.stroke(); } else { g.fillStyle = c; g.fill(); }
+    });
+  }
+  function burst(key, col) {
+    const k = box(key);
+    if (!k) return;
+    const x = k.left + k.width / 2, y = k.top + 6, c = col || colOf(key);
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI / 2 + (i / 15 - 0.5) * 2.1, v = 150 + 150 * Math.random(), s = 2 + 2.5 * Math.random(), up = i % 3 === 0;
+      add(700 + 300 * Math.random(), (p, t) => {
+        g.globalAlpha = 1 - p * p; g.fillStyle = up ? ink() : c;
+        g.translate(x + Math.cos(a) * v * t, y + Math.sin(a) * v * t + 330 * t * t); g.rotate(a + t * 5);
+        g.fillRect(-s / 2, -s * 1.6, s, s * 3.2);
+      });
+    }
+  }
+  // a point of light with a tail, along an arc
+  function comet(ax, ay, bx, by, col, dur, done) {
+    const lift = Math.min(90, 24 + Math.hypot(bx - ax, by - ay) * 0.28), at = (p) => { const q = 1 - p; return [q * q * ax + 2 * q * p * (ax + bx) / 2 + p * p * bx, q * q * ay + 2 * q * p * (Math.min(ay, by) - lift) + p * p * by]; };
+    if (calm()) { if (done) done(); return; }
+    add(dur, (p) => { g.fillStyle = col; for (let i = 0; i < 9; i++) { const z = Math.max(0, ease(p) - i * 0.035), c = at(z); g.globalAlpha = (1 - i / 9) * 0.9; g.beginPath(); g.arc(c[0], c[1], 5.5 - i * 0.5, 0, 7); g.fill(); } });
+    if (done) setTimeout(done, dur);
+  }
+  // the ring as a struck string: it trembles with every note that sounds
+  function tremble() {
+    const s = Array.from(document.querySelectorAll('.ton-stage')).find((x) => x.offsetWidth), rb = s && box(s.querySelector('.ton-ring-box'));
+    if (!rb) return;
+    const lit = s.classList.contains('lit') && !s.querySelector('[data-you]'), c = lit ? colOf(s) : ink(), cx = rb.left + rb.width / 2, cy = rb.top + rb.height / 2, R = rb.width * 0.46;
+    add(1100, (p, t) => {
+      const amp = 4.2 * Math.pow(1 - p, 2.2);
+      g.strokeStyle = c; g.lineWidth = 1.6;
+      for (const sgn of [1, -1]) {
+        g.globalAlpha = 0.5 * (1 - p); g.beginPath();
+        for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2, q = R + sgn * amp * Math.sin(a * 7 + 0.6) * Math.cos(t * 42); g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * q, cy + Math.sin(a) * q); }
+        g.stroke();
+      }
+    });
+  }
+
+  // ---------- the keyboard ----------
+  const padEl = (p) => (typeof p === 'string' ? $(p) : p);
+  function keyOf(pad, deg, hi) {
+    const ks = Array.from(padEl(pad).querySelectorAll('.ton-k')).filter((b) => b.dataset.deg === deg);
+    return ks.find((b) => (b.dataset.hi === '1') === !!hi) || ks[0] || null;
+  }
+  const anchor = (b) => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * (b.classList.contains('flat') ? 0.72 : 0.6)]; };
+  function layer(pad) {
+    const s = padEl(pad).closest('.scr');
+    let v = s.querySelector(':scope > svg.fx-lines');
+    if (!v) { v = document.createElementNS(NS, 'svg'); v.setAttribute('class', 'fx-lines'); v.setAttribute('aria-hidden', 'true'); s.append(v); }
+    return v;
+  }
+  function arc(pad, a, b, kind) {
+    if (!a || !b || a === b || !box(a) || !box(b)) return null;
+    const v = layer(pad), o = v.getBoundingClientRect(), [ax, ay] = anchor(a), [bx, by] = anchor(b), lift = 20 + Math.abs(bx - ax) * 0.2;
+    const p = document.createElementNS(NS, 'path'), f = (x) => Math.round(x * 10) / 10;
+    p.setAttribute('d', 'M' + f(ax - o.left) + ' ' + f(ay - o.top) + ' Q' + f((ax + bx) / 2 - o.left) + ' ' + f(Math.min(ay, by) - lift - o.top) + ' ' + f(bx - o.left) + ' ' + f(by - o.top));
+    p.setAttribute('class', 'fx-' + kind);
+    p.style.setProperty('--dc', getComputedStyle(b).getPropertyValue('--dc'));
+    v.append(p);
+    if (kind === 'path' && !calm() && p.animate) { const n = p.getTotalLength(); p.animate([{ strokeDasharray: n + ' ' + n, strokeDashoffset: n }, { strokeDasharray: n + ' ' + n, strokeDashoffset: 0 }], { duration: 260, easing: 'ease-out' }); }
+    return p;
+  }
+  function press(b) { b.classList.remove('fx-down'); void b.offsetWidth; b.classList.add('fx-down'); clearTimeout(b._fx); b._fx = setTimeout(() => b.classList.remove('fx-down'), 420); }
+  const ringYou = (pad, text) => { const r = padEl(pad).closest('.scr').querySelector('.ton-ring-box'); if (r) { if (text) r.dataset.you = text; else delete r.dataset.you; } };
+  function unsay(pad) { const P = padEl(pad); for (const b of P.querySelectorAll('.fx-you, .fx-real')) { b.classList.remove('fx-you', 'fx-real'); delete b.dataset.say; } delete P.dataset.now; P._you = null; ringYou(P, ''); }
+  function clear(pad) {
+    const P = padEl(pad);
+    if (!P) return;
+    unsay(P);
+    const v = P.closest('.scr').querySelector(':scope > svg.fx-lines');
+    if (v) v.textContent = '';
+  }
+  function note(pad, o) {
+    const P = padEl(pad), b = P && keyOf(P, o.deg, o.hi);
+    if (!b || !box(b)) return;
+    log.push({ pad: P.id, deg: o.deg, hi: !!o.hi, role: o.role, at: performance.now() }); if (log.length > 80) log.shift();
+    if (o.role === 'you') {
+      unsay(P);
+      b.classList.add('fx-you'); b.dataset.say = 'you'; P.dataset.now = 'you'; P._you = b;
+      ringYou(P, b.querySelector('.tk-l').textContent);
+      riser(b, true);
+    } else if (o.role === 'real') {
+      const you = P._you;
+      delete P.dataset.now; ringYou(P, '');
+      b.classList.add('fx-real');
+      if (you && you !== b) {
+        b.dataset.say = 'it was';
+        const [ax, ay] = anchor(you), [bx, by] = anchor(b);
+        comet(ax, ay, bx, by, colOf(b), 300);
+        arc(P, you, b, 'miss');
+      }
+      riser(b, false);
+      if (o.burst) burst(b);
+    } else riser(b, false);
+    press(b);
+  }
+  function path(pad, a, b) { const x = keyOf(pad, a.deg, a.hi), y = keyOf(pad, b.deg, b.hi); for (const p of layer(pad).querySelectorAll('.fx-path')) p.classList.add('old'); arc(pad, x, y, 'path'); }
+  // his answer flies to the ring, or to the tile it fills
+  function tap(pad, deg, hi, to) {
+    const b = keyOf(pad, deg, hi), k = b && box(b), el = to || padEl(pad).closest('.scr').querySelector('.ton-ring-box'), r = el && box(el);
+    if (!k || !r) return;
+    press(b);
+    comet(k.left + k.width / 2, k.top + 10, r.left + r.width / 2, r.top + r.height / 2, colOf(b), 240);
+  }
+
+  // ---------- Name it and Keep the key: what the shared module plays in its reveal, on the keys, in time ----------
+  const ton = { key: '', timers: [], trail: -1 };
+  // "#4/b5" on a black key: two lines, broken after the slash
+  function twoLines() { for (const l of document.querySelectorAll('.ton-k.flat .tk-l')) if (!l.dataset.br && l.textContent.includes('/')) { l.dataset.br = '1'; const [a, b] = l.textContent.split('/'); l.textContent = ''; l.append(a + '/', document.createElement('wbr'), b); } }
+  function tonal() {
+    twoLines();
+    const e = E();
+    if (!e || !$('#earTonal') || $('#earTonal').hidden) { if (ton.key) { ton.key = ''; ton.timers.forEach(clearTimeout); ton.timers = []; clear('#tonPad'); } return; }
+    const s = e.debug.ses, rev = s.on && s.phase === 'revealed', key = rev ? 'r' + s.n + ':' + s.revealAt : s.on ? s.phase : '';
+    if (key !== ton.key) {
+      ton.key = key; ton.timers.forEach(clearTimeout); ton.timers = []; ton.trail = rev ? 0 : -1;
+      clear('#tonPad');
+      setHeat(s.on ? e.debug.warm.level || 0 : 0);
+      if (rev && s.q) {
+        const at = (t, fn) => ton.timers.push(setTimeout(() => { if (ton.key === key) fn(); }, Math.max(0, (s.revealAt + t + lat() - s.now) * 1000)));
+        const miss = s.pick != null && !s.right && !s.hands;
+        if (s.pick != null && !s.hands) tap('#tonPad', s.pick, s.pickHi);
+        for (const o of s.order || []) {
+          // until his note has sounded the right key stays dark (the shared module lights it from the start)
+          if (o.what === 'pick' && miss) { $('#tonPad').dataset.now = 'you'; ringYou('#tonPad', T().LABEL(s.pick)); at(o.t, () => note('#tonPad', { deg: s.pick, hi: s.pickHi, role: 'you' })); }
+          if (o.what === 'note') at(o.t, () => note('#tonPad', { deg: s.q.deg, hi: s.right && s.pickHi, role: 'real', burst: s.right && !s.hands }));
+        }
+      }
+    }
+    if (rev && s.trailOn > ton.trail) {
+      ton.trail = s.trailOn;
+      const x = s.trail[s.trailOn], y = s.trail[s.trailOn - 1];
+      if (x && y) ton.timers.push(setTimeout(() => { if (ton.key === key) { note('#tonPad', { deg: x.deg, hi: x.hi, role: 'walk' }); path('#tonPad', y, x); } }, lat() * 1000));
+    }
+  }
+
+  // ---------- the room ----------
+  function setHeat(n) { heat = Math.max(0, Math.min(5, n)); const r = $('#etm'); if (r && r.dataset.heat !== String(heat)) { r.dataset.heat = String(heat); r.style.setProperty('--heat', String(heat / 5)); } }
+  const result = (right) => setHeat(right ? heat + 1 : heat - 1);
+  // piano keys rain over a milestone
+  function milestone() {
+    const W = innerWidth, H = innerHeight, cols = [ink()].concat(['1', '3', '5', '6', 'b7'].map((d) => { const s = h('i'); s.style.color = api.colourOf(d); document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; }));
+    for (let i = 0; i < 54; i++) {
+      const x = W * Math.random(), v = 260 + 240 * Math.random(), r0 = 7 * Math.random(), w = 5 + 4 * Math.random(), c = i % 3 ? cols[1 + (i % 5)] : cols[0], sway = 18 + 20 * Math.random();
+      add(1500 + 700 * Math.random(), (p, t) => { g.globalAlpha = p > 0.75 ? (1 - p) * 4 : 1; g.fillStyle = c; g.translate(x + Math.sin(t * 3 + r0) * sway, -24 + v * t + 60 * t * t); g.rotate(r0 + t * 2.4); g.scale(1, Math.abs(Math.cos(t * 4 + r0)) * 0.8 + 0.2); round(-w / 2, -w * 1.9, w, w * 3.8, 1.5); g.fill(); }, 350 * Math.random());
+    }
+    void H;
+  }
+  // the band's own clock: the lamps that are on, and the bar of the form, breathe on the beat
+  let beatN = null;
+  function beats() {
+    const b = A && A.bed;
+    if (!b || !b.on || !b.t0 || !b.beat || calm() || document.hidden) { beatN = null; return; }
+    const x = (b.now - b.t0) / b.beat, n = Math.floor(x);
+    if (n === beatN || n < 0) return;
+    beatN = n;
+    if (x - n > 0.35) return;
+    const one = n % 4 === 0, dur = Math.min(700, b.beat * 900);
+    for (const el of document.querySelectorAll('.ton-warm .tw.on:not(.muted), .ch-c.cur')) {
+      if (el.offsetWidth && el.animate) el.animate([{ boxShadow: '0 0 0 ' + (one ? 4 : 2) + 'px color-mix(in srgb, var(--gold) ' + (one ? 55 : 35) + '%, transparent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: dur, easing: 'ease-out' });
+    }
+  }
+  // every single note that is about to sound: the ring trembles with it (its time only: no pitch, no number)
+  let wave = [];
+  function listenIn() {
+    if (!A || A._fx) return;
+    A._fx = true;
+    const play = A.play, stop = A.stop;
+    A.play = function (ev, o) {
+      const r = play.apply(A, arguments);
+      wave.forEach(clearTimeout); wave = [];
+      if (r && r.start != null && o && o.out && !calm()) {
+        const now = o.out.context.currentTime;
+        for (const e of ev) if ((e.kind === 'tone' || e.piano != null) && e.t < 40) wave.push(setTimeout(tremble, Math.max(0, (r.start + e.t + lat() - now) * 1000)));
+      }
+      return r;
+    };
+    A.stop = function () { wave.forEach(clearTimeout); wave = []; return stop.apply(A, arguments); };
+  }
+
+  // ---------- the small real keyboard ----------
+  const BLACK = [1, 3, 6, 8, 10], isB = (m) => BLACK.includes(((m % 12) + 12) % 12);
+  function strip(sel) {
+    const el = $(sel); let lo = 0, hi = 0, last = null;
+    function build(a, b) {
+      while (isB(a)) a--; while (isB(b)) b++;
+      if (a === lo && b === hi) return;
+      lo = a; hi = b; last = null; el.textContent = '';
+      const whites = []; for (let m = a; m <= b; m++) if (!isB(m)) whites.push(m);
+      const w = 100 / whites.length;
+      for (let m = a; m <= b; m++) {
+        const bl = isB(m), i = whites.filter((x) => x < m).length, k = h('span', { class: 'ks-k' + (bl ? ' flat' : ''), 'data-midi': String(m) });
+        k.style.left = (bl ? i * w - w * 0.31 : i * w) + '%'; k.style.width = (bl ? w * 0.62 : w) + '%';
+        if (m % 12 === 0) k.append(h('i', { text: 'C' }));
+        el.append(k);
+      }
+    }
+    const at = (m) => el.querySelector('[data-midi="' + m + '"]');
+    function clearIt() { for (const k of el.querySelectorAll('.on, .was')) { k.classList.remove('on', 'was'); const c = k.querySelector('b'); if (c) c.remove(); } last = null; }
+    function mark(midi, o) {
+      const k = at(midi);
+      if (!k) return;
+      for (const x of el.querySelectorAll('.on')) { x.classList.remove('on'); x.classList.add('was'); }
+      k.classList.remove('was'); k.classList.add('on');
+      k.style.setProperty('--dc', api.colourOf(o.deg));
+      let c = k.querySelector('b'); if (!c) { c = h('b'); k.append(c); }
+      c.textContent = o.say;
+      log.push({ pad: el.id, midi, role: 'real', at: performance.now() }); if (log.length > 80) log.shift();
+      const r = box(k), p = last && last !== k && box(last);
+      if (r && p) comet(p.left + p.width / 2, p.top + p.height * 0.55, r.left + r.width / 2, r.top + r.height * 0.55, colOf(k), 240);
+      if (r) riser(k, false);
+      last = k;
+    }
+    // a new bar: only the note before stays, faint (the way to the next one)
+    function rest() { for (const k of el.querySelectorAll('.on, .was')) { k.classList.remove('on'); k.classList.toggle('was', k === last); if (k !== last) { const c = k.querySelector('b'); if (c) c.remove(); } } }
+    return { build, mark, rest, clear: clearIt };
+  }
+
+  function init(o) {
+    api = Object.assign(api, o);
+    cv = h('canvas', { class: 'fx-canvas', 'aria-hidden': 'true' }); document.body.append(cv); g = cv.getContext('2d');
+    listenIn();
+    setInterval(beats, 30);
+    // the arcs belong to one size of the window
+    addEventListener('resize', () => { for (const v of document.querySelectorAll('svg.fx-lines')) v.textContent = ''; });
+  }
+  SLP.fx = { init, lat, note, path, clear, tap, tonal, result, milestone, strip, setHeat, debug: { get log() { return log.slice(); }, reset() { log.length = 0; }, get items() { return items.length; }, get heat() { return heat; } } };
+})();
 // ---- eartrain/record.js ----
 /* SLP.earRecord (EarTrainMine only, owner 2026-12-22): chorus 1 of Freddie Freeloader from HIS copy of the recording, for "What
  * comes next". The recording is never in the page, in the repository or on the site, and never leaves the device: only about 30
@@ -6129,6 +6528,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!ses.on) return;
     ses.on = false; ses.gen++; clear(); A.stop(); ring(0);
     ses.phase = 'idle'; ses.lit = null; ses.litI = -1;
+    SLP.fx.clear('#mlPad'); SLP.fx.setHeat(0);
     SLP.pwa.release();
     render();
   }
@@ -6147,6 +6547,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       const set = t.workingSet(E().getState(), 'melody');
       ses.mel = t.melody({ keyPc: k, range: p.range, len: prefs.len, source: sourceNow(), rng: ses.rng, set, tempo: prefs.tempo });
     }
+    SLP.fx.clear('#mlPad'); ses.comp = -1;
     ses.picks = []; ses.right = null; ses.marks = null; ses.replays = 0; ses.lit = null; ses.litI = -1; ses.msg = ses.back ? 'This one again' : '';
     const pre = ses.newKey ? t.plan.keyGround({ keyPc: k, tempo: kelly() ? 80 : prefs.tempo, range: p.range })
       : t.plan.cadence({ keyPc: k, kind: prefs.cadence, tempo: kelly() ? 80 : prefs.tempo, deep: true });
@@ -6181,6 +6582,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!ses.on || ses.phase !== 'answer' || !d || !ses.mel) return false;
     if (!T().workingSet(E().getState(), ctxNow()).includes(d)) return false;
     ses.picks.push({ deg: d, hi: !!hi });
+    SLP.fx.tap('#mlPad', d, hi, $('#mlTiles').children[ses.picks.length - 1]);
     ses.msg = '';
     if (ses.picks.length >= ses.mel.notes.length) finish(false); else render();
     return true;
@@ -6192,7 +6594,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.marks = notes.map((n, i) => (ses.picks[i] ? ses.picks[i].deg === n.deg : null));
     const all = !skipped && ses.marks.every((x) => x === true);
     ses.right = skipped ? null : all;
-    if (!skipped) record(all);
+    if (!skipped) { record(all); SLP.fx.result(all); }
     ses.n++;
     if (!all) { ses.again.push({ mel: ses.mel, keyPc: ses.keyPc, tempo: tempoNow(), due: ses.n + 2 }); if (ses.again.length > 4) ses.again.shift(); }
     show(now() + 0.35, all ? ask : null);
@@ -6225,13 +6627,35 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const pre = band ? (notes[0].beat - Math.floor(notes[0].beat)) * beat : 0;
     const evs = tones(notes, octave()).map((e) => Object.assign(e, { t: e.t + pre }));
     const st = sound(band ? SLP.chordEar.backing({ from: notes[0].beat, to: last.beat + last.dur / beat, tempo: tempoNow() }).concat(evs) : evs, at) + pre;
-    notes.forEach((n, i) => later(st + n.t, () => { ses.litI = i; ses.lit = n.deg; ses.litHi = n.deg === '1' && n.s >= 12; ses.bloom++; render(); }));
+    notes.forEach((n, i) => later(st + n.t + SLP.fx.lat(), () => {
+      ses.litI = i; ses.lit = n.deg; ses.litHi = hiOf(n); ses.bloom++; render();
+      SLP.fx.clear('#mlPad'); drawn(i);
+      const pk = ses.picks[i], miss = ses.marks && ses.marks[i] === false;
+      if (miss) SLP.fx.note('#mlPad', { deg: pk.deg, hi: pk.hi, role: 'you' });
+      SLP.fx.note('#mlPad', { deg: n.deg, hi: hiOf(n), role: 'real', burst: ses.right === true && i === notes.length - 1 });
+    }));
     later(st + ses.mel.dur + 0.15, () => {
       ses.lit = null;
       if (then) { ses.litI = notes.length; render(); later(st + ses.mel.dur + 0.75, () => then(now() + 0.1)); }
       else { ses.phase = ses.right === false ? 'missed' : 'skipped'; ses.litI = notes.length; ses.msg = ses.lenMsg || ses.mel.place || ''; render(); }
     });
     render();
+  }
+
+  const hiOf = (n) => n.deg === '1' && n.s >= 12;
+  // the line of the melody over the keys, up to note i
+  function drawn(i) { const ns = ses.mel.notes; for (let k = Math.max(1, i - 2); k <= i; k++) SLP.fx.path('#mlPad', { deg: ns[k - 1].deg, hi: hiOf(ns[k - 1]) }, { deg: ns[k].deg, hi: hiOf(ns[k]) }); }
+  // after a miss a tap on a tile: the note he named, then the right one, both on the keys (owner 2026-12-22)
+  function compare(i) {
+    if (!ses.on || ses.phase !== 'missed' || !ses.mel || !ses.mel.notes[i]) return;
+    clear();
+    const n = ses.mel.notes[i], pk = ses.picks[i], miss = !!pk && pk.deg !== n.deg, evs = [];
+    if (miss) { let m = n.midi - T().semis(n.deg) + T().semis(pk.deg) + (pk.hi ? 12 : 0); while (m - n.midi > 6) m -= 12; while (n.midi - m > 6) m += 12; evs.push({ t: 0, midi: m, dur: 0.85 }); }
+    evs.push({ t: miss ? 1 : 0, midi: n.midi, dur: 1.1 });
+    const st = sound(tones(evs, octave()), now() + 0.08);
+    SLP.fx.clear('#mlPad'); ses.comp = i; render();
+    if (miss) later(st + SLP.fx.lat(), () => SLP.fx.note('#mlPad', { deg: pk.deg, hi: pk.hi, role: 'you' }));
+    later(st + (miss ? 1 : 0) + SLP.fx.lat(), () => SLP.fx.note('#mlPad', { deg: n.deg, hi: hiOf(n), role: 'real' }));
   }
 
   // ---------- controls ----------
@@ -6331,7 +6755,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       case 'sing': return 'Sing it back from memory';
       case 'answer': return ses.picks.length ? 'Note ' + Math.min(n, ses.picks.length + 1) + ' of ' + n : 'Now name every note';
       case 'reveal': return ses.right === true ? 'Right: here are its numbers' : ses.right === false ? 'Here are its numbers' : 'That was';
-      case 'missed': return 'Not quite: Replay, with the numbers';
+      case 'missed': return 'Not quite: tap a note to compare';
       case 'skipped': return 'That was it: Next for another';
       default: return '';
     }
@@ -6339,7 +6763,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function tiles() {
     const box = $('#mlTiles'), mel = ses.mel, n = mel ? mel.notes.length : 0;
     const shown = ['reveal', 'missed', 'skipped'].includes(ses.phase);
-    const sig = JSON.stringify([ses.phase, n, ses.picks, ses.marks, ses.litI, ses.on, shown && mel ? mel.notes.map((x) => x.deg) : 0]);
+    const sig = JSON.stringify([ses.phase, ses.comp, n, ses.picks, ses.marks, ses.litI, ses.on, shown && mel ? mel.notes.map((x) => x.deg) : 0]);
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     box.textContent = '';
@@ -6348,8 +6772,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     for (let i = 0; i < n; i++) {
       const pk = ses.picks[i], real = mel.notes[i].deg, open = shown && i <= ses.litI, wrong = open && ses.marks && ses.marks[i] === false;
       const deg = open ? real : pk ? pk.deg : '';
-      const t = h('span', { class: 'ml-t' + (deg ? ' full' : '') + (open ? ' open' : '') + (wrong ? ' wrong' : '') + (shown && i === ses.litI ? ' cur' : '') + (!shown && i === ses.picks.length && ses.phase === 'answer' ? ' next' : ''),
-        role: 'listitem', title: open ? 'Note ' + (i + 1) + ': ' + label(real) + (wrong ? ' (you: ' + label(pk.deg) + ')' : '') : pk ? 'Note ' + (i + 1) + ': you named ' + label(pk.deg) : 'Note ' + (i + 1) },
+      const t = h('span', { class: 'ml-t' + (deg ? ' full' : '') + (open ? ' open' : '') + (wrong ? ' wrong' : '') + (shown && i === ses.litI ? ' cur' : '') + (ses.phase === 'missed' && ses.comp === i ? ' comp' : '') + (ses.phase === 'missed' ? ' can' : '') + (!shown && i === ses.picks.length && ses.phase === 'answer' ? ' next' : ''),
+        role: 'listitem', title: open ? 'Note ' + (i + 1) + ': ' + label(real) + (wrong ? ' (you: ' + label(pk.deg) + ')' + (ses.phase === 'missed' ? '. Tap: yours, then the right one' : '') : '') : pk ? 'Note ' + (i + 1) + ': you named ' + label(pk.deg) : 'Note ' + (i + 1) },
       h('b', { text: deg ? label(deg) : '' }), wrong ? h('small', { text: 'you ' + label(pk.deg) }) : null, open && cd ? h('small', { class: 'cd', text: cd[i].cdeg + (i === 0 || cd[i].chord !== cd[i - 1].chord ? '/' + cd[i].chord : '') }) : null);
       if (deg) t.style.setProperty('--dc', api.colourOf(deg));
       box.append(t);
@@ -6411,6 +6835,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     $('#mlNext').disabled = on && !['answer', 'sing', 'missed', 'skipped'].includes(ses.phase);
     put('#mlNextT', on && ses.phase === 'answer' ? 'Show it' : on && ses.phase === 'sing' ? 'Keys' : 'Next');
     const msg = ses.msg || (on && ses.phase === 'answer' && !ses.picks.length ? 'Tap the notes in order. Undo takes one back.'
+      : on && ses.phase === 'missed' ? 'Tap a note: yours, then the right one.'
       : !on ? kelly() ? 'Kelly\'s notes and timing, from the record. Bar 6 comes most.' : 'Settings: key and voice range are shared with the other stages.' : '');
     put('#mlMsg', msg);
     renderMap(set);
@@ -6428,6 +6853,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       if (n >= 3 && n <= 8 && n !== prefs.len) { prefs.len = n; prefs.run = 0; save(); ses.msg = ses.on ? 'From the next melody: ' + n + ' notes.' : ''; render(); }
       e.target.blur();
     });
+    $('#mlTiles').addEventListener('click', (e) => { const t = e.target.closest('.ml-t'); if (t) compare(Array.from($('#mlTiles').children).indexOf(t)); });
     $('#mlReplay').addEventListener('click', replay);
     $('#mlHarm').addEventListener('click', harmony);
     $('#mlSing').addEventListener('click', (e) => { if (e.detail) e.currentTarget.blur(); singFirst(); });   // after a mouse click Space goes to the drill, not to this switch
@@ -6439,7 +6865,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     render();
   }
 
-  SLP.earMelody = { setMode, get mode() { return mode; }, init, start, stop, next, replay, harmony, singFirst, undo, answer, key, render, get running() { return ses.on; },
+  SLP.earMelody = { setMode, get mode() { return mode; }, init, start, stop, next, replay, harmony, singFirst, undo, compare, answer, key, render, get running() { return ses.on; },
     debug: {
       get ses() { return { on: ses.on, phase: ses.phase, keyPc: ses.keyPc, n: ses.n, newKey: ses.newKey, picks: ses.picks.map((p) => p.deg), right: ses.right,
         marks: ses.marks && ses.marks.slice(), litI: ses.litI, lit: ses.lit, msg: ses.msg, back: ses.back, again: ses.again.length,
@@ -6500,12 +6926,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!ses.on) return;
     ses.on = false; ses.gen++; k.clear(); A.stop(); k.ring('#clArc', 0);
     ses.phase = 'idle'; ses.lit = null; ses.q = null;
+    SLP.fx.clear('#clPad'); SLP.fx.setHeat(0);
     SLP.pwa.release();
     render();
   }
   // a new group (and the newest one at Start): the chord, then each of its notes with its number
   function intro(g, at) {
-    k.clear();
+    k.clear(); SLP.fx.clear('#clPad');
     const root = Math.floor(ses.rng() * 12), q = { root, kind: g.kind }, ev = [], lit = [];
     let t = 0.9;
     ev.push(...under(q, 0, 1.6));
@@ -6521,13 +6948,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     });
     ses.q = Object.assign({ semi: null, midi: null }, q); ses.phase = 'intro'; ses.right = null; ses.pick = null; ses.lit = null; ses.group = g; ses.back = false;
     const st = k.sound(ev, at);
-    for (const [x, s] of lit) k.later(st + x, () => { ses.lit = s; ses.bloom = (ses.bloom || 0) + 1; render(); });
+    let prev = null;
+    for (const [x, s] of lit) k.later(st + x + SLP.fx.lat(), () => { ses.lit = s; ses.bloom = (ses.bloom || 0) + 1; render(); SLP.fx.note('#clPad', { deg: deg(s), role: 'walk' }); if (prev != null && g.semis.length === 1) SLP.fx.path('#clPad', { deg: deg(prev) }, { deg: deg(s) }); prev = s; });
     k.later(st + t + 0.3, () => { ses.left = PER; ask(k.now() + 0.1, { root, kind: g.kind }); });
     render();
   }
   function place(root, semi) { const a = 60 + ((root - 60) % 12 + 12) % 12, m = a + semi; return m > 76 ? m - 12 : m; }
   function ask(at, chord) {
-    k.clear();
+    k.clear(); SLP.fx.clear('#clPad');
     const back = ses.again.find((x) => ses.n >= x.due), R = ses.rng;
     let keep = chord || (ses.left > 0 && ses.q ? { root: ses.q.root, kind: ses.q.kind } : null);
     if (keep && !C().GROUPS.slice(0, open()).some((g) => g.kind === keep.kind)) keep = null;
@@ -6552,6 +6980,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     k.clear();
     const q = ses.q, right = pick === q.semi, at = k.now() + 0.08;
     ses.pick = pick; ses.right = pick == null ? null : right; ses.n++;
+    if (pick != null) { SLP.fx.tap('#clPad', deg(pick)); SLP.fx.result(right); }
     if (pick != null) K.record(C().ctx(q.kind), deg(q.semi), deg(pick), right && !ses.helped && k.now() - ses.answerT < QUICK);
     if (!right) ses.again.push({ q: Object.assign({}, q), due: ses.n + 2 });
     if (ses.again.length > 4) ses.again.shift();
@@ -6563,7 +6992,10 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     t += l ? 2.4 : 1.7;
     ses.phase = 'reveal'; ses.lit = right ? q.semi : null;
     const st = k.sound(ev, at);
-    for (const [x, s] of lit) k.later(st + x, () => { ses.lit = s; ses.bloom = (ses.bloom || 0) + 1; render(); });
+    for (const [x, s] of lit) k.later(st + x + SLP.fx.lat(), () => { ses.lit = s; ses.bloom = (ses.bloom || 0) + 1; render(); });
+    // on the keys, as they sound: his note, the real one, and where it leans
+    if (pick != null && !right) { $('#clPad').dataset.now = 'you'; k.later(st + 0.05 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), role: 'you' })); }
+    lit.forEach(([x, s], i) => k.later(st + x + 0.02 + SLP.fx.lat(), () => { SLP.fx.note('#clPad', { deg: deg(s), role: i ? 'walk' : 'real', burst: right && !i }); if (i) SLP.fx.path('#clPad', { deg: deg(lit[i - 1][1]) }, { deg: deg(s) }); }));
     k.later(st + t + (right ? 0.15 : 0.7), onward);
     render();
   }
@@ -6705,6 +7137,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   });
   const ses = { on: false, gen: 0, timers: [], tick: 0, bar: -9, beat: 0, sang: -1, notes: [], played: [], ask: false, judged: -1, msg: '' };
   const k = K.kit(ses, () => api);
+  let kb = null;   // the piano's real keys (SLP.fx.strip): the app's note lights where it lies
   const range = () => (E().prefs && E().prefs.range) || 'middle', octave = () => (E().prefs && E().prefs.pianoOctave) || 0;
   const plan = () => C().targets(prefs.step, range());
   const barLen = () => 240 / prefs.tempo;
@@ -6715,10 +7148,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.on = true; ses.msg = ''; ses.ask = false; ses.judged = -1;
     roll();
   }
+  function keyboard(p) { const ms = p.map((x) => x.midi); kb.build(Math.min(...ms) - 2, Math.max(...ms) + 2); }
   // the form from the top (Start, a new tempo or step)
   function roll() {
     ses.gen++; k.clear(); clearInterval(ses.tick); A.stop();
     ses.bar = -9; ses.beat = 0; ses.sang = -1; ses.next = -LEAD; ses.half = 0; ses.plan = plan(); ses.ask = false; ses.from = 0;
+    kb.clear();
     for (const l of LAYERS) A.bed.mute(l, false);   // here the support says what plays; his mutes come back at Stop
     const tempo = prefs.tempo;
     A.bed.start({ out: k.out(), midis: [], tempo, bpb: 4, ride: null, band: { bars: 1, level: 4, make: (ph) => C().band({ bar: ph - LEAD, support: prefs.support, tempo }) } });
@@ -6733,6 +7168,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const m = (E().prefs && E().prefs.bandMute) || [];
     for (const l of LAYERS) A.bed.mute(l, m.includes(l));
     ses.bar = -9; ses.sang = -1; ses.ask = false;
+    kb.clear(); SLP.fx.setHeat(0);
     SLP.pwa.release();
     render();
   }
@@ -6748,6 +7184,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       if (at > A.bed.now - 0.1) {
         const n = ses.plan[ses.next % 12];
         k.sound([k.piano({ t: 0, midi: n.midi + octave(), dur: 1.55 * beat, vel: 1 })], at);
+        k.later(at + lat(), () => kb.mark(n.midi, { deg: n.deg, say: n.note }));
         ses.played.push({ bar: ses.next, half: ses.half, midi: n.midi, at }); if (ses.played.length > 40) ses.played.shift();
       }
       if (ses.half === 0) ses.half = 1; else { ses.half = 0; ses.next++; }
@@ -6761,6 +7198,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const newBar = bar !== ses.bar;
     ses.bar = bar; ses.beat = beat;
     if (newBar && bar >= 0) {
+      if (prefs.support !== 'with') kb.rest();
       k.ring('#chArc', A.bed.t0 + (bar + LEAD + 0.5) * barLen() + lat());
       if (bar > 0 && bar % 12 === 0 && bar - ses.from >= 12) { ses.ask = true; ses.msg = ''; }
     }
@@ -6769,7 +7207,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function judge(steady) {
     if (!ses.on || !ses.ask) return;
-    ses.ask = false;
+    ses.ask = false; SLP.fx.result(steady);
     const was = prefs.support, r = C().judge(prefs, steady), last = was === 'time' && steady && (prefs.step === 'l3' || prefs.step === 'l7');
     prefs.support = r.support;
     const word = C().SUPPORTS.find((x) => x.id === r.support).name;
@@ -6829,11 +7267,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     put('#chMsg', ses.ask ? 'How was that chorus? Steady takes a little help away.' : ses.msg || (on ? '' : 'Sing before the piano: beats 1 and 2 are yours. After a chorus, say how it was.'));
     for (const id of ['#chSteady', '#chNotYet']) $(id).disabled = !ses.ask;
     $('#chSteady').classList.toggle('primary', ses.ask);
+    keyboard(on ? ses.plan : plan());
     grid();
     api.onRender();
   }
   function init(o) {
     api = Object.assign({ onRender: () => {}, banner: () => {}, colourOf: () => 'currentColor' }, o);
+    kb = SLP.fx.strip('#chKeys');
     for (const x of C().STEPS) $('#chStep').append(h('option', { value: x.id, text: x.name }));
     for (const x of C().SUPPORTS) $('#chSup').append(h('option', { value: x.id, text: x.name }));
     $('#chStart').addEventListener('click', () => (ses.on ? stop() : start()));
@@ -6868,6 +7308,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const save = K.store('eartrain.next', prefs, (o, p) => { if (SLP.kelly.WHERES.some((w) => w.id === o.where)) p.where = o.where; if (o.sound === 'piano') p.sound = 'piano'; });
   const ses = { on: false, gen: 0, timers: [], phase: 'idle', s: null, n: 0, recent: [], again: [], back: false, litI: -1, msg: '', rng: null };
   const k = K.kit(ses, () => api);
+  let kb = null;   // the piano's real keys (SLP.fx.strip): Kelly's notes light where they lie, only once the music goes on
   const rec = () => prefs.sound === 'record' && R().ready;
   const tempo = () => SLP.kelly.BPM * SLOW;
 
@@ -6882,6 +7323,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!ses.on) return;
     ses.on = false; ses.gen++; k.clear(); A.stop(); k.ring('#nxArc', 0);
     ses.phase = 'idle'; ses.litI = -1;
+    kb.clear(); SLP.fx.setHeat(0);
     SLP.pwa.release();
     render();
   }
@@ -6903,6 +7345,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     k.clear(); k.ring('#nxArc', 0);
     const s = ses.s;
     ses.phase = 'listen'; ses.litI = -1;
+    kb.clear();
     let st, len;
     if (rec()) {
       const a = C().timeOf(s.from), z = C().timeOf(s.beat) - 0.02;
@@ -6917,6 +7360,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     k.clear(); k.ring('#nxArc', 0);
     const s = ses.s, last = s.notes[s.notes.length - 1], to = last.beat + Math.max(1, Math.min(2, last.len + 0.6));
     ses.phase = 'reveal'; ses.litI = -1;
+    kb.clear();
     let st, tOf, len;
     if (rec()) {
       const a = C().timeOf(s.beat) - 0.03, z = C().timeOf(to);
@@ -6928,13 +7372,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       len = (to - s.beat) * b; tOf = (x) => (x - s.beat) * b;
       st = k.sound(played(s.beat, to).filter((e) => e.kind !== 'ride' || e.t >= lead).map((e) => Object.assign(e, { t: Math.max(0, e.t - lead) })), k.now() + 0.08);
     }
-    s.notes.forEach((n, i) => k.later(st + tOf(n.beat), () => { ses.litI = i; ses.bloom = (ses.bloom || 0) + 1; render(); }));
+    s.notes.forEach((n, i) => k.later(st + tOf(n.beat) + SLP.fx.lat(), () => { ses.litI = i; ses.bloom = (ses.bloom || 0) + 1; render(); kb.mark(n.midi, { deg: n.deg, say: T().LABEL(n.deg) }); }));
     k.later(st + len + 0.1, () => { ses.phase = 'judge'; ses.litI = s.notes.length; render(); });
     render();
   }
   function judge(had) {
     if (!ses.on || !['reveal', 'judge'].includes(ses.phase) || ses.litI < 0) return;
-    ses.n++;
+    ses.n++; SLP.fx.result(had);
     if (!had) { ses.again.push({ s: ses.s, due: ses.n + 2 }); if (ses.again.length > 4) ses.again.shift(); }
     A.stop(); ask(k.now() + 0.35);
   }
@@ -7010,6 +7454,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function init(o) {
     api = Object.assign({ onRender: () => {}, banner: () => {}, colourOf: () => 'currentColor' }, o);
+    kb = SLP.fx.strip('#nxKeys');
+    const all = SLP.kelly.LINES.flat().map((n) => n.midi);
+    kb.build(Math.min(...all), Math.max(...all));
     $('#nxStart').addEventListener('click', () => (ses.on ? stop() : start()));
     $('#nxWhere').addEventListener('click', () => { const ks = SLP.kelly.WHERES.map((w) => w.id); prefs.where = ks[(ks.indexOf(prefs.where) + 1) % ks.length]; save(); render(); });
     $('#nxSound').addEventListener('click', () => { prefs.sound = prefs.sound === 'record' ? 'piano' : 'record'; save(); if (ses.on && ['listen', 'sing'].includes(ses.phase)) listen(k.now() + 0.1); else render(); });
@@ -7057,6 +7504,18 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     changes: [() => SLP.earChanges, '#chPlay', '#chStart'], next: [() => SLP.earNext, '#nxPlay', '#nxStart'] };
   const MODS = () => [SLP.earColours, M(), SLP.earChanges, SLP.earNext], busy = () => MODS().find((x) => x.running), quietMods = (but) => { for (const x of MODS()) if (x !== but) x.stop(); };
   const busyId = () => { const x = busy(); return !x ? null : x === M() ? M().mode : Object.keys(OWN).find((id) => OWN[id][0]() === x); };
+  // a small drawing for every stage, beside its name (never instead of words)
+  const ART = {
+    colours: '<circle cx="9" cy="10" r="5.5"/><circle cx="15" cy="10" r="5.5"/><circle cx="12" cy="15" r="5.5"/>',
+    name: '<ellipse cx="9" cy="17.5" rx="4" ry="3" transform="rotate(-18 9 17.5)" class="f"/><path d="M12.8 16.5V4.5"/>',
+    keep: '<path d="M4 11.5 12 5l8 6.5V20H4z"/><circle cx="12" cy="14.5" r="2.3" class="f"/>',
+    melodies: '<path d="M4 17.5 9.5 11l5 4L20 6"/><circle cx="4" cy="17.5" r="1.9" class="f"/><circle cx="9.5" cy="11" r="1.9" class="f"/><circle cx="14.5" cy="15" r="1.9" class="f"/><circle cx="20" cy="6" r="1.9" class="f"/>',
+    kelly: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M9.2 19v-5M14.8 19v-5"/><path d="M7.7 5.5h3V13h-3zM13.3 5.5h3V13h-3z" class="f"/>',
+    changes: '<path d="M4 5v14M12 5v14M20 5v14"/><path d="M4 9c4 0 4 5 8 5s4-3 8-3" class="w"/>',
+    next: '<path d="M4 12h9"/><path d="M10 8l4 4-4 4"/><circle cx="19" cy="12" r="2.2" stroke-dasharray="2 1.6"/>',
+    song: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  };
+  const art = (id) => { const s = h('span', { class: 'st-art', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 24 24">' + (ART[id] || '') + '</svg>'; return s; };
   const UI_KEY = 'eartrain.ui';
   const SCREENS = [['journey', 'Journey', '#scrJourney'], ['play', 'Play', '#earTonal'], ['map', 'Map', '#scrMap'],
     ['milestones', 'Milestones', '#scrMilestones'], ['settings', 'Settings', '#tonSet']];
@@ -7115,6 +7574,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     b.hidden = false;
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
     log.banners.push({ text, at: Date.now() });
+    SLP.fx.milestone();
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => { b.hidden = true; }, 2000);
     renderJourney(); renderMilestones();
@@ -7180,7 +7640,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         else if (!s.soon) act = h('button', { type: 'button', class: 'st-act', 'data-try': s.id, text: 'Try it anyway',
           title: s.unlock + '. You can open it now anyway', onclick: () => tryStage(s.id) });
         box.append(h('li', { class: cls, 'data-id': s.id },
-          h('span', { class: 'st-n', text: String(i + 1) }), h('span', { class: 'st-name', text: s.name }),
+          h('span', { class: 'st-n' }, art(s.id), h('i', { text: String(i + 1) })), h('span', { class: 'st-name', text: s.name }),
           h('span', { class: 'st-word', text: s.word }), h('span', { class: 'st-line', text: s.line }), act,
           !s.open && !s.soon ? h('span', { class: 'st-unlock', text: s.unlock + '.' }) : null));
       });
@@ -7319,12 +7779,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 
   function init() {
     buildTabs();
+    SLP.fx.init({ engine, colourOf });
     SLP.pwa.init({ ctx: () => ctx, status });
     E().init({ status, engine, song: () => ({ grid: { chords: ['Bb7'] } }), isActive: () => ui.screen === 'play' && !ui.song && !ui.mel,
       warm: true, keep: true, stings: true, deepRoot: true, ground: true, green: true, voice: (e) => SLP.earPiano.voice(e),
       onMilestone: (m) => banner(msText(m.id, m.text)),
       settingsOpen: () => ui.screen === 'settings',
-      onRender: () => renderPlayBits() });
+      onRender: () => { renderPlayBits(); SLP.fx.tonal(); } });
     S6().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
     for (const x of MODS()) x.init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
     if (ui.mel === 'melodies' || ui.mel === 'kelly') M().setMode(ui.mel);
