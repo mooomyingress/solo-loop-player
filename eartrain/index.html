@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P6rpdGQssa0UWJBdVSiPf9L6yc+1fF8gy0mMkAkRBS0='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/dgZdF/1BQJCbHlH4gaqDnAirDDIQxqVOoUSV3i8pg0='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -111,7 +111,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 6px 0 0; te
 .ton-card { display: grid; gap: 10px; min-width: 0; }
 .ton-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .etm-stage-name { font-weight: 700; font-size: 18px; }
-#tonStart, #sgStart, #mlStart { min-width: 96px; height: 44px; font-size: 15px; }
+#tonStart, #sgStart, .etm-own .ton-head button { min-width: 96px; height: 44px; font-size: 15px; }
 .ton-warm { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; color: var(--faint); min-height: 24px; }
 .ton-warm .tw { padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); transition: background 0.3s, color 0.3s, border-color 0.3s; }
 .ton-warm .tw.on { color: var(--ink); border-color: var(--gold); background: var(--gold-soft); font-weight: 600; }
@@ -210,12 +210,31 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .ml-t.wrong { box-shadow: inset 0 0 0 2px var(--muted); }
 .ml-msg { color: var(--muted); font-size: 13px; min-height: 2.6em; }
 /* five buttons: widths by their words, fixed, so "Next" / "Show it" moves nothing */
-#melPlay .ton-acts { display: grid; grid-template-columns: 1fr 1.18fr 1.42fr 0.9fr 1fr; }
+.etm-own .ton-acts { display: grid; grid-template-columns: 1fr 1.18fr 1.42fr 0.9fr 1fr; }
 .ton-stage[data-phase="sing"] .ton-ring .arc { opacity: 0.9; }
+.ml-t small.cd { text-decoration: none; white-space: nowrap; }
+/* Colours, Sing the changes, What comes next (owner 2026-12-22): the same display, pad and grid as Melodies */
+.etm-own .ml-opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.etm-own .ml-opts.one { grid-template-columns: minmax(0, 1fr); }
+.etm-own .ton-acts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.etm-own .ton-acts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#nxTiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cl-chord { display: grid; place-items: center; min-height: 52px; font-size: 24px; font-weight: 700; color: var(--ink); }
+.own-msg { color: var(--muted); font-size: 13px; min-height: 2.6em; display: grid; align-content: center; }
+.ch-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(74px, 1fr); gap: 6px; min-width: 0; }
+.ch-c { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; padding: 5px 4px; min-width: 0; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); }
+.ch-c .ch-n { font-size: 13px; color: var(--muted); font-weight: 600; }
+.ch-c b { font-size: 21px; line-height: 1; color: var(--ink); }
+.ch-c small { font-size: 13px; min-height: 1.25em; line-height: 1.25; color: var(--ink); }
+.ch-c.heard { border-color: var(--dc); background: color-mix(in srgb, var(--dc) 14%, var(--panel)); }
+.ch-c.cur { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.nx-say { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nx-say button { height: 102px; font-size: 18px; font-weight: 650; flex-direction: column; gap: 4px; border-radius: 12px; }
+.nx-say button .sub { font-size: 13px; font-weight: 400; color: var(--muted); }
 /* a right answer (Name it, Keep the key, Melodies, Kelly): the display turns a faint green with its first moment (owner 2026-12-21) */
-#melPlay, #earTonal { --right: #2f9e5b; }
-#mlStage, #tonStage { border-radius: 12px; }
-#melPlay.right #mlStage, #earTonal.right #tonStage { background: color-mix(in srgb, var(--right) 16%, var(--panel)); }
+.etm-own, #earTonal { --right: #2f9e5b; }
+.ton-stage, #tonStage { border-radius: 12px; }
+.etm-own.right .ton-stage, #earTonal.right #tonStage { background: color-mix(in srgb, var(--right) 16%, var(--panel)); }
 
 /* In the song: Sing, then play (SLP.earSong). The same display as the Tonal ear; under it his two lines as degree tiles */
 .sg-mic { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
@@ -359,19 +378,26 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .sg-lines { grid-area: lines; grid-auto-rows: minmax(0, 1fr); align-content: stretch; gap: 8px; min-height: 0; }
   .sg-line { overflow-y: auto; }
   /* Melodies: Name it's grid; the tiles take the message slot (messages go to the line under the title), the degree map (melodies) last */
-  #melPlay.scr:not([hidden]) { --keys-min: 112px; display: grid; gap: 8px; padding: 8px 10px; height: 100%; min-height: min-content; align-content: start; grid-template-columns: minmax(0, 1fr);
+  .etm-own.scr:not([hidden]) { --keys-min: 112px; display: grid; gap: 8px; padding: 8px 10px; height: 100%; min-height: min-content; align-content: start; grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 44px 44px 112px 56px minmax(var(--keys-min), 190px) 50px auto; grid-template-areas: "head" "opts" "stage" "tiles" "keys" "acts" "map"; }
-  #melPlay .ml-msg { display: none; }
-  #melPlay .ton-acts { gap: 4px; } #melPlay .ton-acts button { padding: 0 2px; font-size: 13.5px; }
-  #melPlay .ton-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #melPlay::before { content: ""; grid-row: 3 / span 2; grid-column: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .etm-own .ml-msg { display: none; }
+  .etm-own .ton-acts { gap: 4px; } .etm-own .ton-acts button { padding: 0 2px; font-size: 13.5px; }
+  .etm-own .ton-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .etm-own::before { content: ""; grid-row: 3 / span 2; grid-column: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
   .ml-opts { grid-area: opts; gap: 4px; } .ml-opts button, .ml-opts select { height: 44px; font-size: 13px; }
   .ml-tiles { grid-area: tiles; position: relative; margin: 0 10px 8px; min-height: 0; gap: 3px; }
   .ml-t b { font-size: 18px; } .ml-t small { font-size: 9.5px; }
   /* the phone's display is one panel behind the title and the tiles: that whole panel turns green */
-  #melPlay.right #mlStage, #earTonal.right #tonStage { background: none; }
-  #melPlay.right::before, #earTonal.right::before { background: color-mix(in srgb, var(--right) 16%, var(--panel)); border-color: color-mix(in srgb, var(--right) 45%, var(--line)); }
-  #melPlay .ton-line { font-size: 17px; }
+  .etm-own.right .ton-stage, #earTonal.right #tonStage { background: none; }
+  .etm-own.right::before, #earTonal.right::before { background: color-mix(in srgb, var(--right) 16%, var(--panel)); border-color: color-mix(in srgb, var(--right) 45%, var(--line)); }
+  .etm-own .ton-line { font-size: 17px; }
+  .cl-chord, #chPlay .own-msg { grid-area: tiles; position: relative; margin: 0 12px 6px; min-height: 0; }
+  .own-msg { font-size: 12.5px; line-height: 16px; min-height: 0; overflow: hidden; }
+  #nxPlay .own-msg { grid-area: map; padding: 0 4px; min-height: 48px; align-content: start; }
+  #chPlay.scr:not([hidden]) { grid-template-rows: 44px 44px 112px 56px minmax(168px, 340px) 50px; grid-template-areas: "head" "opts" "stage" "tiles" "keys" "acts"; }
+  .ch-form { grid-area: keys; height: 100%; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+  .ch-c { padding: 3px 2px; }
+  .nx-say { grid-area: keys; height: 100%; min-height: 0; } .nx-say button { height: 100%; }
   /* the bottom inset (34 pt for the home bar) is mostly wasted, and this iPhone asks for it under a page that already ends
      59 pt above the screen's edge: 16 pt clears the home bar itself. CSS only: innerHeight could not be trusted there */
   .etm-bottom { padding-bottom: max(6px, min(var(--sa-b), 16px)); }
@@ -396,7 +422,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 }
 @media (pointer: fine) and (max-width: 520px) { .ton-acts kbd { display: none; } }
 @media (max-height: 700px) and (max-width: 699px) {
-  #earTonal.scr:not([hidden]), #melPlay.scr:not([hidden]) { --keys-min: 98px; }
+  #earTonal.scr:not([hidden]), .etm-own.scr:not([hidden]) { --keys-min: 98px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -463,8 +489,109 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         <div class="tm-tiles" id="tonMapTiles" role="list" aria-label="How each degree is going (words only)"></div></div>
     </section>
 
+    <!-- Play: Colours (SLP.earColours) -->
+    <section class="scr ton etm-own" id="clPlay" aria-label="Play: Colours" hidden>
+      <div class="ton-card">
+        <div class="ton-head">
+          <span class="etm-stage-name">Colours</span>
+          <span class="spacer"></span>
+          <button type="button" id="clStart" class="primary" title="Start or Stop (Space starts; Esc stops)">Start</button>
+        </div>
+        <div class="ml-opts one"><select id="clSet" aria-label="Which chords and colours" title="Auto opens a new chord or colour when the last one is felt; or choose what to work on"></select></div>
+        <div class="ton-stage" id="clStage" data-phase="idle">
+          <div class="ton-ring-box">
+            <svg class="ton-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="arc" id="clArc" cx="50" cy="50" r="46"/></svg>
+            <span class="ton-big" id="clBig"></span>
+          </div>
+          <div class="ton-text">
+            <span class="ton-line" id="clLine" role="status" aria-live="polite"></span>
+            <span class="ton-sub" id="clSub"></span>
+          </div>
+        </div>
+        <div class="cl-chord" id="clChord" aria-label="The chord that sounds"></div>
+        <div class="ton-pad" id="clPad" role="group" aria-label="Answer: the note's degree over the chord"></div>
+        <div class="ton-acts three">
+          <button type="button" id="clReplay" title="Hear the chord and the note again (R)">Replay<kbd>R</kbd></button>
+          <button type="button" id="clHarm" title="Hear the chord alone (C)">Chord<kbd>C</kbd></button>
+          <button type="button" id="clNext" title="Next (Space): show the answer, or go on"><span id="clNextT">Next</span><kbd>Space</kbd></button>
+        </div>
+      </div>
+      <div class="ton-map" id="clMap"><div class="tm-head"><span class="tm-h">Colour map</span><span class="tm-next" id="clMapNext"></span></div>
+        <div class="tm-tiles" id="clMapTiles" role="list" aria-label="How each note over this chord is going (words only)"></div></div>
+    </section>
+
+    <!-- Play: Sing the changes (SLP.earChanges) -->
+    <section class="scr ton etm-own" id="chPlay" aria-label="Play: Sing the changes" hidden>
+      <div class="ton-card">
+        <div class="ton-head">
+          <span class="etm-stage-name">Sing the changes</span>
+          <span class="spacer"></span>
+          <button type="button" id="chStart" class="primary" title="Start or Stop (Space starts; Esc stops)">Start</button>
+        </div>
+        <div class="ml-opts three" role="group" aria-label="Settings">
+          <select id="chStep" aria-label="What to sing" title="What to sing over every chord"></select>
+          <select id="chSup" aria-label="How much sounds" title="How much sounds under you: from the note itself to the ride alone"></select>
+          <button type="button" id="chTempo" title="Tempo, 50 to 90 bpm. Tap to change">60 bpm</button>
+        </div>
+        <div class="ton-stage" id="chStage" data-phase="idle">
+          <div class="ton-ring-box">
+            <svg class="ton-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="arc" id="chArc" cx="50" cy="50" r="46"/></svg>
+            <span class="ton-big" id="chBig"></span>
+          </div>
+          <div class="ton-text">
+            <span class="ton-line" id="chLine" role="status" aria-live="polite"></span>
+            <span class="ton-sub" id="chSub"></span>
+          </div>
+        </div>
+        <div class="own-msg" id="chMsg" role="status" aria-live="polite"></div>
+        <div class="ch-form" id="chForm" role="list" aria-label="The 12 bars: chord, degree to sing, note once heard"></div>
+        <div class="ton-acts two">
+          <button type="button" id="chNotYet" title="Not yet (N): more help from the next bar">Not yet<kbd>N</kbd></button>
+          <button type="button" id="chSteady" title="Steady (S): less help from the next bar, then the next step">Steady<kbd>S</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Play: What comes next (SLP.earNext) -->
+    <section class="scr ton etm-own" id="nxPlay" aria-label="Play: What comes next" hidden>
+      <div class="ton-card">
+        <div class="ton-head">
+          <span class="etm-stage-name">What comes next</span>
+          <span class="spacer"></span>
+          <button type="button" id="nxStart" class="primary" title="Start or Stop (Space starts; Esc stops)">Start</button>
+        </div>
+        <div class="ml-opts three" role="group" aria-label="Settings">
+          <button type="button" id="nxWhere" title="Which bars. Tap to change"></button>
+          <button type="button" id="nxSound" title="The record, or the app's piano at 60 % of the tempo. Tap to change"></button>
+          <button type="button" id="nxLoad" title="Choose your own file of Freddie Freeloader (Kind of Blue). Only chorus 1 is kept, on this device only">Add the record</button>
+          <input type="file" id="nxFile" accept="audio/*,.m4a,.mp3,.flac,.wav,.aif,.aiff" hidden>
+        </div>
+        <div class="ton-stage" id="nxStage" data-phase="idle">
+          <div class="ton-ring-box">
+            <svg class="ton-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="arc" id="nxArc" cx="50" cy="50" r="46"/></svg>
+            <span class="ton-big" id="nxBig"></span>
+          </div>
+          <div class="ton-text">
+            <span class="ton-line" id="nxLine" role="status" aria-live="polite"></span>
+            <span class="ton-sub" id="nxSub"></span>
+          </div>
+        </div>
+        <div class="ml-tiles" id="nxTiles" role="list" aria-label="Kelly's next notes: degree of Bb, and over the chord"></div>
+        <div class="nx-say">
+          <button type="button" id="nxHad" title="You sang the note that came (Y)">That was it<kbd>Y</kbd></button>
+          <button type="button" id="nxElse" title="You sang another note (N): this place comes back">Something else<span class="sub">it comes back</span><kbd>N</kbd></button>
+        </div>
+        <div class="ton-acts three">
+          <button type="button" id="nxReplay" title="Hear it again (R)">Replay<kbd>R</kbd></button>
+          <button type="button" id="nxAll" title="Hear the whole place again, from before the stop">From before</button>
+          <button type="button" id="nxNext" title="Go on now (Space): do not wait for the end of the silence"><span id="nxNextT">Start</span><kbd>Space</kbd></button>
+        </div>
+      </div>
+      <div class="own-msg" id="nxMsg" role="status" aria-live="polite"></div>
+    </section>
+
     <!-- Play: Melodies (SLP.earMelody) -->
-    <section class="scr ton" id="melPlay" aria-label="Play: Melodies" hidden>
+    <section class="scr ton etm-own" id="melPlay" aria-label="Play: Melodies" hidden>
       <div class="ton-card">
         <div class="ton-head">
           <span class="etm-stage-name" id="mlName">Melodies</span>
@@ -492,7 +619,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         <div class="ton-acts">
           <button type="button" id="mlReplay" title="Hear the melody again (R). After the answer: again with its numbers">Replay<kbd>R</kbd></button>
           <button type="button" id="mlHarm" title="Hear the harmony again (H): the cadence alone, to bring the key back to your ear">Harmony<kbd>H</kbd></button>
-          <button type="button" id="mlSing" title="Sing it back first (S): a silence as long as the melody, to sing it from memory before you name it">Sing it back<kbd>S</kbd></button>
+          <button type="button" id="mlSing" aria-pressed="true" title="Sing first (S), on or off: after every melody a silence as long as it, to sing it from memory; then the keys open">Sing first<kbd>S</kbd></button>
           <button type="button" id="mlUndo" title="Take the last note back (Backspace)">Undo<kbd>⌫</kbd></button>
           <button type="button" id="mlNext" title="Next (Space): before you finish, show the melody's numbers; after, the next melody"><span id="mlNextT">Next</span><kbd>Space</kbd></button>
         </div>
@@ -1662,6 +1789,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     'stage:keep': 'No drone today', 'home:first': 'First home check landed', 'warm:5': 'The whole band played',
     'stage:melodies': 'Melodies open', 'mel:4': 'Four-note melodies', 'mel:8': 'Eight notes',
     'stage:kelly': "Kelly's chorus 1 opens", 'kelly:bar6': 'Kelly bar 6',
+    'changes:line': 'The 3 and b7 line, time only',
   };
   for (const x of TENSIONS) MILESTONES['colour:' + x.id] = 'New colour: ' + x.id + ' (the ' + LABEL(x.deg) + ') over ' + CHORD_NAME[x.chord];
   const joinText = (ctx, deg) => LABEL(deg) + ' joins' + (ctx === 'drone' ? '' : ' (' + ctx + ')');
@@ -2219,17 +2347,19 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 
   // ---- Journey ----
   const STAGES = [
-    { id: 'colours', name: 'Colours', line: 'Tensions over the chord, one new each run' },
+    { id: 'colours', name: 'Colours', line: 'Name each note over the chord: 1 3 5 7 first, then the tensions' },
     { id: 'name', name: 'Name it', line: 'Name single notes over the drone' },
     { id: 'keep', name: 'Keep the key', line: 'No drone: hold the key in your head' },
     { id: 'melodies', name: 'Melodies', line: 'Name short melodies after a cadence' },
     { id: 'kelly', name: "Kelly's chorus 1", line: "Name Kelly's own lines, bar 6 first" },
+    { id: 'changes', name: 'Sing the changes', line: 'Root, 3 and b7 of every chord of the blues, then the line that joins them' },
+    { id: 'next', name: 'What comes next', line: 'Kelly stops: sing his next note, then hear it' },
     { id: 'song', name: 'In the song', line: 'Sing, then play: your own lines over the Freddie Freeloader changes' },
   ];
   const STAGE_CTX = { name: 'drone', keep: 'nodrone', melodies: 'melody', kelly: 'kelly' };
   const UNLOCK = {
     colours: 'Always open', name: 'Always open', keep: 'Opens when Name it is felt',
-    melodies: 'Opens when Keep the key is felt', kelly: 'Opens when Melodies is felt', song: 'Always open',   // the owner asked for it before Melodies and Kelly are built (2026-12-16)
+    melodies: 'Opens when Keep the key is felt', kelly: 'Opens when Melodies is felt', changes: 'Always open', next: 'Always open', song: 'Always open',   // the owner asked for it before Melodies and Kelly are built (2026-12-16)
   };
   const keepOpen = (s) => (s.opened || []).indexOf('keep') >= 0 || s.milestones.indexOf('stage:keep') >= 0 ||
     s.joined.drone.length > 0 || setFelt(s, 'drone');
@@ -5450,7 +5580,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * Pure (no DOM); the notes are SLP.kellyNotes (kelly-notes.js). The screen and the drill are SLP.earMelody (melodies.js).
  *
  *   BPM the record's tempo · WHERES [{ id, name }] · LINES the 11 unbroken lines (cut at rests and phrase ends)
- *   fragment({ len, where, rng, recent, first, tempo }) → { notes: [{ deg, midi, s, t, dur }], dur, source: 'kelly', id, place, bar6 }
+ *   fragment({ len, where, rng, recent, first, tempo }) → { notes: [{ deg, midi, s, t, dur, beat }], dur, source: 'kelly', id, place, bar6 }
  *     len consecutive notes of one line (fewer when the chosen bars have no line that long). A start never falls inside a run of
  *     sixteenths, unless the line ends there. Bar 6 (the owner's shape: 4 b3 4 b3 1 b7 5) is weighted most, then the openings of
  *     the lines; first: true = the end of bar 6 (1 b7 5 with three notes), where he sang a whole step too high. recent: ids not
@@ -5511,7 +5641,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       const gap = i + 1 < ns.length ? ns[i + 1].beat - n.beat : 2;
       // the lengths heard on the record are short; sung back they need a little more, never into the next note
       const len = i + 1 < ns.length ? Math.min(gap * 0.97, Math.max(n.len, Math.min(0.45, gap * 0.9))) : Math.max(1, Math.min(1.5, n.len));
-      return { deg: T.degOf(n.midi - TONIC), midi: n.midi, s: n.midi - tm, t: (n.beat - t0) * b, dur: len * b };
+      return { deg: T.degOf(n.midi - TONIC), midi: n.midi, s: n.midi - tm, t: (n.beat - t0) * b, dur: len * b, beat: n.beat };
     });
     const last = notes[notes.length - 1], b0 = ns[0].bar, b1 = ns[ns.length - 1].bar, chords = [];
     for (let x = b0; x <= b1; x++) if (chords[chords.length - 1] !== CHART[x - 1]) chords.push(CHART[x - 1]);
@@ -5519,6 +5649,368 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       place: 'Kelly, ' + (b0 === b1 ? 'bar ' + b0 : 'bars ' + b0 + '–' + b1) + ' · over ' + chords.join(' ') };
   }
   SLP.kelly = { BPM, WHERES, LINES, windows, fragment };
+})();
+// ---- eartrain/chord-ear.js ----
+/* SLP.chordEar (EarTrainMine only, owner 2026-12-22 "build all"): notes heard against the CHORD that sounds. Pure: no DOM, no
+ * audio; runs under jsc. Needs SLP.tonal, SLP.theory, SLP.songLine and, for the stops of "What comes next", SLP.kelly.
+ *
+ * Sing the changes (stage "changes"): the 12 bars of Freddie Freeloader, one note a bar, sung before the app plays it
+ *   STEPS                    roots · 3 · 7 · the line from the 3 · the line from the 7 (each chord's 3 or b7, whichever is nearest)
+ *   SUPPORTS                 how much sounds: the note with you · chords · short chords · bass · time only
+ *   targets(step, range)     → 12 × { bar (1…12), chord, semi (over the chord), deg, midi, note, keyDeg }
+ *   band({ bar, support, tempo })  → events of one bar (bar −2, −1 = the count-in: Bb7, full)
+ *   judge({ step, support }, steady) → { step, support, moved: 'less' | 'more' | 'step' | null }   steady: one help less, after the last
+ *                            one the next step (from "chords"); not steady: one help more
+ * Colours (stage "colours"): one note over a chord, named by its degree over THAT chord
+ *   KINDS                    maj7 · 7 · m7 · m7b5: { sym, labels by semitone, shell }
+ *   GROUPS                   what joins, in order: 1 3 5 7 of each chord, then one tension at a time
+ *   opened(state, least)     → how many groups are open (each opens when the one before it is felt; never under least)
+ *   tonesOf(kind, n)         the semitones in play over a kind with n groups open · label(kind, semi) · ctx(kind) the engine's context
+ *   voicing(root, kind)      → { bass, shell } · ask({ state, open, only, rng, last, range, chord }) → { root, kind, semi, midi, group }
+ *   lean(kind, semi)         → the semitone a tension leans to (with its direction), or null: a chord tone rests
+ * Kelly against the chords
+ *   overChord(notes)         [{ midi, beat }] of one line → the same + { chord, cdeg }
+ *   backing({ from, to, tempo, rng }) → events: the band on the chart from beat `from` (0 at the event list's start) to `to`
+ *   stops() · stop({ rng, bars, recent }) · timeOf(beat) → song seconds in the record */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  const mod = (x, m) => ((x % m) + m) % m;
+  const T = () => SLP.tonal, TH = () => SLP.theory, KEY = 10;
+  const CHART = ['Bb7', 'Bb7', 'Bb7', 'Bb7', 'Eb7', 'Eb7', 'Bb7', 'Bb7', 'F7', 'Eb7', 'Ab7', 'Ab7'];
+  const rootOf = (sym) => TH().parseChord(sym).root;
+
+  // ---------- Sing the changes ----------
+  const STEPS = [
+    { id: '1', name: 'Roots', say: 'the root' }, { id: '3', name: 'The 3', say: 'the 3' }, { id: '7', name: 'The b7', say: 'the b7' },
+    { id: 'l3', name: 'Line from 3', say: 'the line from the 3' }, { id: 'l7', name: 'Line from b7', say: 'the line from the b7' },
+  ];
+  const SUPPORTS = [
+    { id: 'with', name: 'Note with you' }, { id: 'chords', name: 'Chords' }, { id: 'short', name: 'Short chords' },
+    { id: 'bass', name: 'Bass only' }, { id: 'time', name: 'Time only' },
+  ];
+  const near = (from, pc) => { const d = mod(pc - from, 12); return from + (d > 6 ? d - 12 : d); };
+  function targets(step, range) {
+    const [lo, hi] = T().rangeOf(range), semis = [];
+    if (step === 'l3' || step === 'l7') {
+      let m = null;
+      CHART.forEach((c, i) => {
+        const r = rootOf(c);
+        if (i === 0) { semis.push(step === 'l3' ? 4 : 10); m = r + semis[0]; return; }
+        if (c === CHART[i - 1]) { semis.push(semis[i - 1]); return; }
+        const s = [4, 10].map((x) => [x, near(m, r + x)]).sort((a, b) => Math.abs(a[1] - m) - Math.abs(b[1] - m))[0];
+        semis.push(s[0]); m = s[1];
+      });
+    } else CHART.forEach(() => semis.push(step === '3' ? 4 : step === '7' ? 10 : 0));
+    let m = null;
+    let ms = CHART.map((c, i) => (m = m == null ? near(Math.round((lo + hi) / 2), rootOf(c) + semis[i]) : near(m, rootOf(c) + semis[i])));
+    const out = (k) => ms.reduce((a, x) => a + Math.max(0, lo - x - k) + Math.max(0, x + k - hi), 0);
+    const by = [0, -12, 12].reduce((b, k) => (out(k) < out(b) ? k : b), 0);
+    ms = ms.map((x) => x + by);
+    return CHART.map((chord, i) => ({ bar: i + 1, chord, semi: semis[i], deg: T().degOf(semis[i]), midi: ms[i], note: T().keyName(ms[i]), keyDeg: T().LABEL(T().degOf(ms[i] - KEY)) }));
+  }
+  function band(o) {
+    const L = T().LEVELS, beat = 60 / o.tempo, lead = o.bar < 0, s = lead ? 'chords' : o.support, r = rootOf(lead ? CHART[0] : CHART[mod(o.bar, 12)]);
+    const out = T().plan.ride({ tempo: o.tempo, beats: 4, vel: L.ride }).map((e) => Object.assign(e, { layer: 3 }));
+    if (s === 'time') return out;
+    const b = 33 + mod(r - 33, 12);
+    out.push({ t: 0, kind: 'bass', midi: b, dur: 1.9 * beat, vel: 1.2 * L.bass, layer: 2 }, { t: 2 * beat, kind: 'bass', midi: b + 7 <= 47 ? b + 7 : b - 5, dur: 1.9 * beat, vel: L.bass, layer: 2 });
+    if (s === 'bass') return out;
+    const midis = [4, 7, 10].map((x) => 50 + mod(r + x - 50, 12)).sort((x, y) => x - y);
+    for (const k of s === 'short' ? [0] : [0, 2]) out.push({ t: k * beat, kind: 'shell', midis, dur: (s === 'short' ? 0.8 : 1.9) * beat, vel: 1.5 * L.comp, layer: 4 });
+    return out;
+  }
+  function judge(p, steady) {
+    const si = Math.max(0, STEPS.findIndex((x) => x.id === p.step)), hi = Math.max(0, SUPPORTS.findIndex((x) => x.id === p.support));
+    if (!steady) return { step: STEPS[si].id, support: SUPPORTS[Math.max(0, hi - 1)].id, moved: hi > 0 ? 'more' : null };
+    if (hi < SUPPORTS.length - 1) return { step: STEPS[si].id, support: SUPPORTS[hi + 1].id, moved: 'less' };
+    if (si < STEPS.length - 1) return { step: STEPS[si + 1].id, support: 'chords', moved: 'step' };
+    return { step: STEPS[si].id, support: SUPPORTS[hi].id, moved: null };
+  }
+
+  // ---------- Colours ----------
+  const ANY = { 0: '1', 1: 'b9', 2: '9', 3: 'b3', 4: '3', 5: '11', 6: '#11', 7: '5', 8: 'b13', 9: '13', 10: 'b7', 11: '7' };
+  const KINDS = {
+    maj7: { sym: 'maj7', labels: {}, shell: [4, 11] },
+    '7': { sym: '7', labels: { 3: '#9' }, shell: [4, 10] },
+    m7: { sym: 'm7', labels: {}, shell: [3, 10] },
+    m7b5: { sym: 'm7b5', labels: { 6: 'b5' }, shell: [3, 6, 10] },
+  };
+  const label = (kind, semi) => (KINDS[kind] && KINDS[kind].labels[semi]) || ANY[mod(semi, 12)];
+  const ctx = (kind) => 'c-' + kind;
+  // colour: the old milestones "New colour" (Solo Loop Player's Ear tab gives them too) go with the same tension here
+  const GROUPS = [
+    { kind: 'maj7', semis: [0, 4, 7, 11] }, { kind: '7', semis: [0, 4, 7, 10] }, { kind: 'm7', semis: [0, 3, 7, 10] }, { kind: 'm7b5', semis: [0, 3, 6, 10] },
+    { kind: 'maj7', semis: [2], ms: 'colour:9' }, { kind: 'maj7', semis: [9], ms: 'colour:13' }, { kind: 'maj7', semis: [6], ms: 'colour:#11' },
+    { kind: '7', semis: [2] }, { kind: '7', semis: [9] }, { kind: '7', semis: [6] },
+    { kind: '7', semis: [1], ms: 'colour:b9' }, { kind: '7', semis: [3], ms: 'colour:#9' }, { kind: '7', semis: [8], ms: 'colour:b13' },
+    { kind: 'm7', semis: [2] }, { kind: 'm7', semis: [5] }, { kind: 'm7', semis: [9] },
+  ];
+  const groupName = (g) => (g.semis.length > 1 ? KINDS[g.kind].sym + ': ' + g.semis.map((s) => label(g.kind, s)).join(' ') : label(g.kind, g.semis[0]) + ' over ' + KINDS[g.kind].sym);
+  const rec = (state, kind, semi) => ((((state || {}).degrees || {})[ctx(kind)] || {})[T().degOf(semi)]) || null;
+  const felt = (state, g) => { const r = g.semis.map((s) => rec(state, g.kind, s)); return r.every((x) => x && x.n >= 2) && r.reduce((a, x) => a + x.p, 0) / r.length >= 0.8; };
+  function opened(state, least) {
+    let n = 1;
+    while (n < GROUPS.length && felt(state, GROUPS[n - 1])) n++;
+    return Math.min(GROUPS.length, Math.max(n, least || 1));
+  }
+  const tonesOf = (kind, n) => { const s = new Set(); GROUPS.slice(0, n).forEach((g) => { if (g.kind === kind) g.semis.forEach((x) => s.add(x)); }); return Array.from(s).sort((a, b) => a - b); };
+  const LEAN = { 1: [0, -1], 2: [0, -1], 5: [3, -1], 6: [7, 1], 8: [7, -1], 9: [7, -1] };
+  function lean(kind, semi) {
+    if (kind === '7' && semi === 3) return { semi: 4, dir: 1 };        // #9 up to the 3
+    if (kind === 'maj7' && semi === 11) return { semi: 0, dir: 1 };    // 7 up to 1
+    if (kind === 'm7b5' && semi === 6) return null;                    // the chord's own b5
+    return LEAN[semi] ? { semi: LEAN[semi][0], dir: LEAN[semi][1] } : null;
+  }
+  const leanMidi = (midi, semi, l) => (l.dir > 0 ? midi + mod(l.semi - semi, 12) : midi - mod(semi - l.semi, 12));
+  // the chord under the note: its root low, the shell in 47…58 (the note always lies above it). No 5 in the shell: a b13 or a
+  // #11 would rub against it, and a 5 that comes and goes would tell what is asked
+  function voicing(root, kind) {
+    return { bass: 36 + mod(root - 36, 12), shell: KINDS[kind].shell.map((x) => 47 + mod(root + x - 47, 12)).sort((a, b) => a - b) };
+  }
+  const TOP = { low: 71, middle: 74, high: 77 };
+  function placed(root, semi, range, last, R) {
+    const hi = TOP[range] || TOP.middle, all = [];
+    for (let m = 59; m <= hi; m++) if (mod(m - root - semi, 12) === 0) all.push(m);
+    const c = all.filter((m) => m !== last);
+    return (c.length ? c : all)[Math.floor(R() * (c.length || all.length))];
+  }
+  function ask(o) {
+    const R = o.rng || Math.random, last = o.last || null, groups = GROUPS.slice(0, o.open).filter((g) => !o.only || g.kind === o.only), use = groups.length ? groups : [GROUPS.find((g) => g.kind === o.only) || GROUPS[0]];
+    let root, kind;
+    if (o.chord) ({ root, kind } = o.chord);
+    else {
+      // the newest group's chord every second time, else any open one; the root always moves
+      const newest = use[use.length - 1].kind, kinds = Array.from(new Set(use.map((g) => g.kind)));
+      kind = R() < 0.5 ? newest : kinds[Math.floor(R() * kinds.length)];
+      do root = Math.floor(R() * 12); while (last && root === last.root);
+    }
+    const set = Array.from(new Set(use.filter((g) => g.kind === kind).reduce((a, g) => a.concat(g.semis), []))), fresh = use[use.length - 1];
+    const pool = set.filter((s) => !last || last.kind !== kind || last.semi !== s || set.length < 2);
+    const w = pool.map((s) => { const r = rec(o.state, kind, s); return Math.max(0.1, 1.05 - (r ? r.p : 0.5)) * (fresh.semis.length === 1 && fresh.kind === kind && fresh.semis[0] === s ? 2.5 : 1); });
+    let x = R() * w.reduce((a, b) => a + b, 0), semi = pool[pool.length - 1];
+    for (let i = 0; i < pool.length; i++) { x -= w[i]; if (x < 0) { semi = pool[i]; break; } }
+    return { root, kind, semi, midi: placed(root, semi, o.range, last ? last.midi : null, R) };
+  }
+
+  // ---------- Kelly against the chords ----------
+  // against the chord of the bar the note is in, as in data/kelly-chorus1-melody.json (chordDeg)
+  function overChord(notes) {
+    return notes.map((n) => { const chord = CHART[mod(Math.floor(n.beat / 4 + 1e-6), 12)], c = TH().parseChord(chord); return Object.assign({}, n, { chord, cdeg: TH().shortLabel(TH().degreeLabel(c, n.midi - c.root)) }); });
+  }
+  function backing(o) {
+    const b0 = Math.floor(o.from), b1 = Math.max(b0 + 1, Math.ceil(o.to)), beat = 60 / o.tempo, bar0 = Math.floor(b0 / 4), bars = Math.floor((b1 - 1) / 4) - bar0 + 1, off = (b0 - bar0 * 4) * beat, end = (b1 - bar0 * 4) * beat, L = T().LEVELS;
+    const out = SLP.songLine.band({ from: mod(bar0, 12), bars, tempo: o.tempo, rng: o.rng || T().rng(7) }).filter((e) => (e.kind === 'bass' || e.kind === 'ride') && e.t >= off - 1e-6 && e.t < end - 1e-6).map((e) => Object.assign(e, { t: e.t - off }));
+    for (let b = b0; b < b1; b++) {
+      if (b !== b0 && mod(b, 4) !== 0 && mod(b, 4) !== 2) continue;
+      const r = rootOf(CHART[mod(Math.floor(b / 4), 12)]), nx = Math.min(b1, b + (mod(b, 2) ? 1 : 2));
+      out.push({ t: (b - b0) * beat, kind: 'shell', midis: [4, 10, 14].map((x) => 46 + mod(r + x - 46, 12)).sort((x, y) => x - y), dur: (nx - b) * beat * 0.9, vel: 1.4 * L.comp });
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+  // chorus 1's bar lines in the record, from two bars before it to two bars after (data/freddie-grid.json, song seconds)
+  const BARS = [41.0426, 42.8991, 44.7823, 46.6439, 48.5205, 50.3788, 52.239, 54.1081, 55.953, 57.7998, 59.6438, 61.491, 63.3444, 65.1828, 67.02, 68.8856, 70.7341];
+  const DURATION = 586.4;   // the whole track, as these times were measured
+  function timeOf(beat) {
+    const x = Math.max(-8, Math.min(55.999, beat)) / 4 + 2, k = Math.floor(x);
+    return BARS[k] + (x - k) * (BARS[k + 1] - BARS[k]);
+  }
+  // where the music may stop: before a note that is not in the middle of a fast run. why: 'open' (a line begins), 'land' (it
+  // ends), 'chord' (the first note over a new chord), 'in' (on the way)
+  let made = null;
+  function stops() {
+    if (made) return made;
+    made = [];
+    SLP.kelly.LINES.forEach((raw, li) => {
+      const line = overChord(raw);
+      line.forEach((n, i) => {
+        if (li === 0 && i === 0) return;
+        const pr = line[i - 1], why = i === 0 ? 'open' : i === line.length - 1 ? 'land' : pr.chord !== n.chord ? 'chord' : 'in';
+        if (pr && n.beat - pr.beat < 0.3) return;
+        const next = line.slice(i, i + 4);
+        made.push({ id: li + ':' + i, why, w: { open: 2, land: 3, chord: 3, in: 1 }[why], bar: n.bar, beat: n.beat, line: li, from: Math.max(-8, Math.floor((n.beat - 6) / 4) * 4),
+          notes: next.map((x) => ({ midi: x.midi, beat: x.beat, len: x.len, deg: T().degOf(x.midi - KEY), chord: x.chord, cdeg: x.cdeg })) });
+      });
+    });
+    return made;
+  }
+  function stop(o) {
+    const R = o.rng || Math.random, bars = o.bars || [1, 12], rc = o.recent || [];
+    let pool = stops().filter((s) => s.bar >= bars[0] && s.bar <= bars[1]);
+    const freshOnes = pool.filter((s) => !rc.includes(s.id));
+    if (freshOnes.length) pool = freshOnes;
+    let x = R() * pool.reduce((a, s) => a + s.w, 0);
+    for (const s of pool) { x -= s.w; if (x < 0) return s; }
+    return pool[pool.length - 1];
+  }
+
+  SLP.chordEar = { CHART, KEY, STEPS, SUPPORTS, targets, band, judge, KINDS, GROUPS, groupName, label, ctx, opened, tonesOf, lean, leanMidi, voicing, ask, overChord, backing, BARS, DURATION, timeOf, stops, stop };
+})();
+// ---- eartrain/stage-kit.js ----
+/* SLP.stageKit (EarTrainMine only): what the stages Colours, Sing the changes and What comes next share: one session with its
+ * timers on the audio clock, the ring, the text and pad helpers.
+ *   kit(ses, api) → { now, clear, later(at, fn), sound(events, at), piano({ t, midi, dur, vel }) , ring(sel, end), put(sel, text) }
+ *   pad(box, colourOf, onTap) the 12 keys of the other stages (labels are set by relabel(box, fn)) · KEYS the digits · setPref-free */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal;
+  const PADPOS = { '1': [2, 1], '2': [2, 3], '3': [2, 5], '4': [2, 7], '5': [2, 9], '6': [2, 11], '7': [2, 13], 'b2': [1, 2], 'b3': [1, 4], '#4': [1, 8], 'b6': [1, 10], 'b7': [1, 12] };
+  const HINT = { 'b2': '⇧2', 'b3': '⇧3', '#4': '⇧5', 'b6': '⇧6', 'b7': '⇧7' }, SHIFTED = { 2: 'b2', 3: 'b3', 5: '#4', 6: 'b6', 7: 'b7' };
+  const put = (sel, text) => { const el = $(sel); if (el && el.textContent !== text) el.textContent = text; };
+  function kit(ses, api) {
+    const out = () => api().engine.output, now = () => { const o = out(); return o ? o.context.currentTime : 0; };
+    let arc = null;
+    return { out, now, put,
+      clear() { for (const t of ses.timers) clearTimeout(t); ses.timers = []; },
+      later(at, fn) { const g = ses.gen; ses.timers.push(setTimeout(() => { if (g === ses.gen && ses.on) fn(); }, Math.max(0, (at - now()) * 1000))); },
+      sound(events, at) { const r = A.play(events, { out: out(), cents: 0, at: at > 0 ? at : undefined }); return r ? r.start : now(); },
+      // one note on the recorded piano (the computed one until it is decoded)
+      piano: (n) => (SLP.earPiano && SLP.earPiano.event(n)) || { t: n.t, kind: 'tone', midi: n.midi, dur: n.dur, timbre: 'piano', vel: n.vel == null ? 1 : n.vel },
+      ring(sel, end) {
+        if (arc) { try { arc.cancel(); } catch (e) { /* gone */ } arc = null; }
+        const el = $(sel);
+        if (end && el && el.animate) arc = el.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 289.03 }], { duration: Math.max(50, (end - now()) * 1000), fill: 'forwards' });
+      } };
+  }
+  function pad(box, colourOf, onTap) {
+    for (const d of T().DEGREES) {
+      const [row, col] = PADPOS[d], flat = row === 1;
+      const b = h('button', { type: 'button', class: 'ton-k' + (flat ? ' flat' : ''), 'data-deg': d }, h('span', { class: 'tk-l', text: d }), flat ? h('span', { class: 'tk-k', text: HINT[d] }) : null);
+      b.style.gridRow = String(row); b.style.gridColumn = col + ' / span 2';
+      b.style.setProperty('--dc', colourOf(d));
+      box.append(b);
+    }
+    box.addEventListener('click', (e) => { const b = e.target.closest('button[data-deg]'); if (b) onTap(b.dataset.deg); });
+  }
+  // a digit key → the pad's degree (1–7, Shift = flat, Shift+5 = the #4 / b5 key), or null
+  function digit(e) {
+    const m = /^Digit([1-7])$/.exec(e.code || '');
+    return !m || e.altKey ? null : e.shiftKey ? SHIFTED[m[1]] || null : m[1];
+  }
+  // a stage's own settings on this device
+  function store(key, prefs, check) {
+    try { check(JSON.parse(localStorage.getItem(key) || '{}'), prefs); } catch (e) { /* storage blocked */ }
+    return () => { try { localStorage.setItem(key, JSON.stringify(prefs)); } catch (e) { /* storage blocked */ } };
+  }
+  // keep the engine's state but none of what steers the other stages (support, the recent run, the key-degree confusions)
+  function record(ctx, deg, answer, instant) {
+    const t = T(), E = SLP.earTonal, st = E.getState(), had = (st.milestones || []).slice();
+    const keep = { support: st.support, supportN: st.supportN, supportT: st.supportT, recent: (st.recent || []).slice(), confusions: Object.assign({}, st.confusions) };
+    const s = t.update(st, { ctx, deg, answer, ms: instant ? 0 : 1e6, now: Date.now() }).state;
+    Object.assign(s, keep);
+    s.milestones = had;
+    commit(s);
+    return s;
+  }
+  function commit(s) { SLP.earTonal.setState(s); if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed(); }
+  function reach(id, banner) { const r = T().milestone(SLP.earTonal.getState(), id, Date.now()); if (r.event) { commit(r.state); banner(r.event.text); } return !!r.event; }
+  SLP.stageKit = { kit, pad, digit, store, record, reach, put };
+})();
+// ---- eartrain/record.js ----
+/* SLP.earRecord (EarTrainMine only, owner 2026-12-22): chorus 1 of Freddie Freeloader from HIS copy of the recording, for "What
+ * comes next". The recording is never in the page, in the repository or on the site, and never leaves the device: only about 30
+ * seconds (two bars before the chorus to two bars after) are cut from a file he has and kept in this browser's own storage
+ * (IndexedDB 'eartrain', store 'files', key 'freddie-c1': { sr, t0, ch: [Int16Array] }).
+ *   load() → Promise<boolean>   1. the piece kept here · 2. on the Mac, the song in Solo Loop Player's storage (same browser
+ *                               profile; read only: opened without creating or changing anything), then kept here
+ *   take(file) → Promise<{ ok, msg }>   the same from a file he chooses (the phone). It must be the track the times were taken
+ *                               from: its length, and the notes of chorus 1 found where they should be
+ *   buffer · t0 (song second of its start) · ready · state 'none' | 'looking' | 'ready'  */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const DB = 'eartrain', KEY = 'freddie-c1', SONGS = 'solo-loop-player';
+  let buffer = null, t0 = 0, state = 'none', job = null;
+  const ends = () => { const b = SLP.chordEar.BARS; return [b[0] - 0.2, b[b.length - 1]]; };
+
+  function openDb(name, make) {
+    return new Promise((ok, no) => {
+      if (typeof indexedDB === 'undefined') { no(new Error('no storage')); return; }
+      const r = indexedDB.open(name);
+      // Solo Loop Player's database: if it is not there, opening must not make it
+      r.onupgradeneeded = () => { if (make) r.result.createObjectStore('files'); else r.transaction.abort(); };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
+    });
+  }
+  async function req(db, mode, fn) {
+    return new Promise((ok, no) => { const tx = db.transaction('files', mode), q = fn(tx.objectStore('files')); tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => no(tx.error); });
+  }
+  async function kept() { const db = await openDb(DB, true); try { return await req(db, 'readonly', (s) => s.get(KEY)); } finally { db.close(); } }
+  async function keep(x) { const db = await openDb(DB, true); try { await req(db, 'readwrite', (s) => s.put(x, KEY)); } finally { db.close(); } }
+
+  function use(x) {
+    const n = x.ch[0].length, b = new AudioBuffer({ length: n, numberOfChannels: x.ch.length, sampleRate: x.sr });
+    x.ch.forEach((c, i) => { const y = b.getChannelData(i); for (let j = 0; j < n; j++) y[j] = c[j] / 32768; });
+    buffer = b; t0 = x.t0; state = 'ready';
+  }
+  // Is it this track, at these times? For the notes long enough to measure, the note's own pitch must beat both neighbours
+  // (a record runs a little sharp or flat: ± 40 cents are allowed). Chance gives about a third.
+  function found(x) {
+    const mono = new Float32Array(x.ch[0].length), sr = x.sr;
+    for (const c of x.ch) for (let i = 0; i < mono.length; i++) mono[i] += c[i] / 32768 / x.ch.length;
+    const power = (a, n, hz) => { const w = 2 * Math.PI * hz / sr, c = 2 * Math.cos(w); let s1 = 0, s2 = 0; for (let i = 0; i < n; i++) { const s = mono[a + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)) + c * s1 - s2; s2 = s1; s1 = s; } return s1 * s1 + s2 * s2 - c * s1 * s2; };
+    const ns = SLP.kelly.LINES.flat().filter((n) => n.len >= 0.4).map((n) => ({ a: Math.round((SLP.chordEar.timeOf(n.beat) + 0.03 - x.t0) * sr), n: Math.round(Math.min(0.25, n.len * 0.46) * sr), midi: n.midi }));
+    let best = 0;
+    for (const cents of [-40, -20, 0, 20, 40]) {
+      let hit = 0;
+      for (const m of ns) { const p = [-1, 0, 1].map((d) => { const f = 440 * Math.pow(2, (m.midi + d - 69 + cents / 100) / 12); return power(m.a, m.n, f) + power(m.a, m.n, 2 * f); }); if (p[1] > p[0] && p[1] > p[2]) hit++; }
+      best = Math.max(best, hit / ns.length);
+    }
+    return best;
+  }
+  async function cut(file) {
+    const OC = self.OfflineAudioContext || self.webkitOfflineAudioContext, sr = 44100;
+    const buf = await new OC(1, 1, sr).decodeAudioData(await file.arrayBuffer());
+    if (Math.abs(buf.duration - SLP.chordEar.DURATION) > 1.5) throw Object.assign(new Error('length'), { why: 'length' });
+    const [a, b] = ends(), i0 = Math.round(a * sr), n = Math.round((b - a) * sr), ch = [];
+    for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) { const s = buf.getChannelData(c), y = new Int16Array(n); for (let i = 0; i < n; i++) y[i] = Math.max(-32768, Math.min(32767, Math.round((s[i0 + i] || 0) * 32767))); ch.push(y); }
+    const x = { sr, t0: i0 / sr, ch };
+    x.fit = found(x);
+    if (x.fit < 0.6) throw Object.assign(new Error('notes'), { why: 'notes', fit: x.fit });
+    return x;
+  }
+  async function fromSolo() {
+    let songs = [];
+    try { songs = (JSON.parse(localStorage.getItem('solo-loop-player.v2') || '{}').songs) || []; } catch (e) { /* none */ }
+    const D = SLP.chordEar.DURATION, mine = songs.filter((s) => s && s.id && (/freddie/i.test(s.title || '') || Math.abs((s.duration || s.sourceDuration || 0) - D) < 1.5));
+    if (!mine.length) return null;
+    const db = await openDb(SONGS, false);
+    try {
+      for (const s of mine) {
+        const r = await req(db, 'readonly', (st) => st.get(s.id));
+        if (r && r.blob) { try { return await cut(r.blob); } catch (e) { /* another version: the next one */ } }
+      }
+    } finally { db.close(); }
+    return null;
+  }
+  function load() {
+    if (job) return job;
+    state = 'looking';
+    job = (async () => {
+      let x = null;
+      try { x = await kept(); } catch (e) { /* no storage */ }
+      if (!x) { try { x = await fromSolo(); if (x) await keep(x).catch(() => {}); } catch (e) { x = null; } }
+      if (x) use(x); else state = 'none';
+      return !!x;
+    })();
+    return job;
+  }
+  async function take(file) {
+    try {
+      const x = await cut(file);
+      use(x);
+      let saved = true;
+      try { await keep(x); } catch (e) { saved = false; }
+      return { ok: true, msg: saved ? 'The record is on this device now.' : 'The record plays now, but this device could not keep it.' };
+    } catch (e) {
+      return { ok: false, msg: e && e.why === 'length' ? 'Not this track: Freddie Freeloader from Kind of Blue is 9:46 long.' : e && e.why === 'notes' ? 'Kelly\'s notes are not where they should be in this file: another version of the track.' : 'This file could not be read as audio.' };
+    }
+  }
+  SLP.earRecord = { load, take, cut, found, get buffer() { return buffer; }, get t0() { return t0; }, get state() { return state; }, get ready() { return !!buffer; } };
 })();
 // ---- eartrain/melodies.js ----
 /* SLP.earMelody — EarTrainMine stage 4 "Melodies" (TONAL-EAR-SPEC E4; owner 2026-12-18 "Build Melodies"). This app only:
@@ -5529,18 +6021,21 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * again and every note lights in time with its number; a wrong tile keeps his pick beside the real one. All right: the
  * display is faint green from the first moment of the reveal, then the next melody (owner 2026-12-21: green, and no "hear it as
  * music" pass). The melody's voice is a recorded piano (SLP.earPiano, piano.js). A miss waits: Replay hears it again with the
- * numbers, Next goes on. Sing it back (before the first tap): a silence as long as the melody, to sing it from memory.
+ * numbers, Next goes on. Sing first (on by default, owner 2026-12-22): after the melody a silence as long as it, to sing it from
+ * memory; the keys open after it (Next opens them at once, the button turns the silence off). A missed or shown melody comes back
+ * after two others (owner 2026-12-22), in this session, until it is right.
  * Length: +1 after four melodies right in a row (owner 2026-12-19: was two, too fast), −1 after two misses in a row (3–8; the
  * milestones "Four-note melodies" and "Eight notes" when it grows there). The Notes chooser sets it by hand (back to 3, or more).
  * Source: Auto = diatonic (the video's kind) until "Four-note melodies", then blues and bebop cells mixed in;
  * or one of them by hand. Progress: every note goes to the engine's 'melody' context (degree map, confusions, joins); the
  * support level and the run of recent answers belong to the other stages and are left as they were. No counts on screen.
  *
- *   init({ engine, banner(text), colourOf(deg), onRender() }) · start() · stop() · next() · replay() · harmony() · singBack() · undo()
+ *   init({ engine, banner(text), colourOf(deg), onRender() }) · start() · stop() · next() · replay() · harmony() · singFirst() · undo()
  *   answer(deg, hi) · key(e) → bool · render() · running · debug
  * Stage 5, Kelly's chorus 1 (owner 2026-12-21), is this same screen in the mode 'kelly' (setMode): the melody is a piece of his
  * own line (SLP.kelly, kelly.js), in Bb at his pitch, with his timing; settings: cadence (Blues first), which bars, % of the
- * record's tempo, notes. Progress in its own context 'kelly'; milestone "Kelly bar 6". The reveal says which bar and chord.
+ * record's tempo, notes. Progress in its own context 'kelly'; milestone "Kelly bar 6". The reveal says which bar and chord, and
+ * (owner 2026-12-22) plays the line over the band, each tile with a second number: the degree over the chord. He still answers in Bb.
  * Preferences (this device): localStorage 'eartrain.melodies' { len, run, cadence, source, tempo }, 'eartrain.kelly' { len, run,
  * cadence, where, pct }.
  */
@@ -5562,7 +6057,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   // two stages, one screen (setMode): 'melodies' and 'kelly' (stage 5, SLP.kelly: Kelly's own lines, always in Bb)
   const PCTS = [50, 60, 70, 80, 90, 100], KKEY = 'eartrain.kelly';
   let api = null, mode = 'melodies', padBuilt = false, arc = null;
-  const own = { melodies: { len: 3, run: 0, cadence: 'triads', source: 'auto', tempo: 70 }, kelly: { len: 3, run: 0, cadence: 'blues', where: 'all', pct: 60 } };
+  const own = { melodies: { len: 3, run: 0, cadence: 'triads', source: 'auto', tempo: 70, sing: true }, kelly: { len: 3, run: 0, cadence: 'blues', where: 'all', pct: 60, sing: true } };
   function load(p, key) {
     const o = JSON.parse(localStorage.getItem(key) || '{}');
     if (typeof o.len === 'number' && isFinite(o.len)) p.len = Math.min(8, Math.max(3, Math.round(o.len)));
@@ -5572,6 +6067,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (p.tempo && TEMPOS.includes(o.tempo)) p.tempo = o.tempo;
     if (p.where && SLP.kelly.WHERES.some((w) => w.id === o.where)) p.where = o.where;
     if (p.pct && PCTS.includes(o.pct)) p.pct = o.pct;
+    if (o.sing === false) p.sing = false;
   }
   try { load(own.melodies, KEY); load(own.kelly, KKEY); } catch (e) { /* storage blocked */ }
   let prefs = own.melodies;
@@ -5588,7 +6084,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
 
   const ses = { on: false, gen: 0, timers: [], phase: 'idle', mel: null, picks: [], keyPc: 10, n: 0, newKey: false, lit: null, litHi: false,
-    litI: -1, right: null, marks: null, msg: '', answerT: 0, replays: 0, bloom: 0, ground: false, rng: null };
+    litI: -1, right: null, marks: null, msg: '', answerT: 0, replays: 0, bloom: 0, ground: false, rng: null, again: [], back: false };
   const label = (d) => T().LABEL(d);
   const out = () => api.engine.output;
   const now = () => { const o = out(); return o ? o.context.currentTime : 0; };
@@ -5624,7 +6120,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function start() {
     if (ses.on) return;
     if (!A || !out()) return;
-    ses.on = true; ses.gen++; ses.n = 0; ses.keyPc = null; ses.started = false; ses.msg = ''; ses.recent = [];
+    ses.on = true; ses.gen++; ses.n = 0; ses.keyPc = null; ses.started = false; ses.msg = ''; ses.recent = []; ses.again = [];
     ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
     SLP.pwa.hold({ title: kelly() ? "Kelly's chorus 1" : 'Melodies', play: () => { if (!ses.on) start(); }, pause: stop }, true);
     ask(now() + 0.15);
@@ -5641,14 +6137,17 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const t = T(), p = E().prefs || {}, k = keyNow();
     ses.newKey = !ses.started || k !== ses.keyPc;
     ses.keyPc = k; ses.started = true;
-    if (kelly()) {
+    const back = ses.again.find((x) => ses.n >= x.due);
+    ses.back = !!back;
+    if (back) { ses.again = ses.again.filter((x) => x !== back); ses.mel = moved(back, k); }
+    else if (kelly()) {
       ses.mel = SLP.kelly.fragment({ len: prefs.len, where: prefs.where, rng: ses.rng, recent: ses.recent, first: ses.n === 0, tempo: tempoNow() });
       ses.recent = ses.recent.concat(ses.mel.id).slice(-6);
     } else {
       const set = t.workingSet(E().getState(), 'melody');
       ses.mel = t.melody({ keyPc: k, range: p.range, len: prefs.len, source: sourceNow(), rng: ses.rng, set, tempo: prefs.tempo });
     }
-    ses.picks = []; ses.right = null; ses.marks = null; ses.replays = 0; ses.lit = null; ses.litI = -1; ses.msg = '';
+    ses.picks = []; ses.right = null; ses.marks = null; ses.replays = 0; ses.lit = null; ses.litI = -1; ses.msg = ses.back ? 'This one again' : '';
     const pre = ses.newKey ? t.plan.keyGround({ keyPc: k, tempo: kelly() ? 80 : prefs.tempo, range: p.range })
       : t.plan.cadence({ keyPc: k, kind: prefs.cadence, tempo: kelly() ? 80 : prefs.tempo, deep: true });
     // the single notes of the grounding (1 5 3 1) on the same piano as the melody
@@ -5657,10 +6156,26 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.phase = 'cue'; ses.ground = ses.newKey;
     if (ses.newKey && pre.lit) for (const x of pre.lit) later(st + x.t, () => { if (ses.phase !== 'cue') return; ses.lit = x.deg; ses.litHi = x.hi; ses.bloom++; render(); });
     later(st + pre.dur - 0.05, () => { ses.phase = 'melody'; ses.lit = null; render(); });
-    later(st + pre.dur + ses.mel.dur, () => { ses.phase = 'answer'; ses.answerT = now(); render(); });
+    later(st + pre.dur + ses.mel.dur, heard);
     if (!kelly() && ses.newKey && (p.key === 'each') && ses.n > 0) ses.msg = 'New key: ' + t.keyName(k) + '.';
     render();
   }
+  // a melody that comes back: in the key and at the tempo of now
+  function moved(x, k) {
+    const by = ((k - x.keyPc + 18) % 12) - 6, f = x.tempo / tempoNow();
+    return Object.assign({}, x.mel, { dur: x.mel.dur * f, notes: x.mel.notes.map((n) => Object.assign({}, n, { midi: n.midi + by, t: n.t * f, dur: n.dur * f })) });
+  }
+  // the melody has been heard: the silence to sing it, then the keys
+  function heard() { if (prefs.sing) gap(); else keys(); }
+  function gap() {
+    clear();
+    ses.phase = 'sing';
+    const end = now() + ses.mel.dur + 0.6;
+    ring(end);
+    later(end, keys);
+    render();
+  }
+  function keys() { clear(); ring(0); ses.phase = 'answer'; ses.answerT = now(); ses.msg = ''; render(); }
   function answer(deg, hi) {
     const d = T().canon(deg);
     if (!ses.on || ses.phase !== 'answer' || !d || !ses.mel) return false;
@@ -5679,6 +6194,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.right = skipped ? null : all;
     if (!skipped) record(all);
     ses.n++;
+    if (!all) { ses.again.push({ mel: ses.mel, keyPc: ses.keyPc, tempo: tempoNow(), due: ses.n + 2 }); if (ses.again.length > 4) ses.again.shift(); }
     show(now() + 0.35, all ? ask : null);
   }
   // the engine: every note in the 'melody' context (Kelly's lines: 'kelly'); support and the recent run stay as they were (they steer the other stages)
@@ -5704,7 +6220,11 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     clear();
     ses.phase = 'reveal'; ses.lit = null; ses.litI = -1;
     if (ses.right === true) ses.msg = ses.lenMsg || ses.mel.place || '';
-    const notes = ses.mel.notes, st = sound(tones(notes, octave()), at);
+    // Kelly: over the band, from the beat his line starts in; each note's degree over the chord goes on its tile
+    const notes = ses.mel.notes, last = notes[notes.length - 1], beat = 60 / tempoNow(), band = kelly() && SLP.chordEar;
+    const pre = band ? (notes[0].beat - Math.floor(notes[0].beat)) * beat : 0;
+    const evs = tones(notes, octave()).map((e) => Object.assign(e, { t: e.t + pre }));
+    const st = sound(band ? SLP.chordEar.backing({ from: notes[0].beat, to: last.beat + last.dur / beat, tempo: tempoNow() }).concat(evs) : evs, at) + pre;
     notes.forEach((n, i) => later(st + n.t, () => { ses.litI = i; ses.lit = n.deg; ses.litHi = n.deg === '1' && n.s >= 12; ses.bloom++; render(); }));
     later(st + ses.mel.dur + 0.15, () => {
       ses.lit = null;
@@ -5718,29 +6238,30 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function next() {
     if (!ses.on) { start(); return; }
     if (ses.phase === 'answer') finish(true);
+    else if (ses.phase === 'sing') keys();
     else if (ses.phase === 'missed' || ses.phase === 'skipped') { A.stop(); ask(now() + 0.15); }
   }
   // the harmony again (owner 2026-12-22: "4 notes cells has their internal key which divert my ear"): the cadence alone, any time
   // before the last note is named and after a miss; the picks stay. It counts as help, like Replay
-  const harmonyOk = () => ses.on && !!ses.mel && ['answer', 'missed', 'skipped'].includes(ses.phase);
+  const harmonyOk = () => ses.on && !!ses.mel && ['answer', 'sing', 'missed', 'skipped'].includes(ses.phase);
   function harmony() {
     if (!harmonyOk()) return;
+    if (ses.phase === 'sing') keys();   // heard again, sung in his own time
     sound(T().plan.cadence({ keyPc: ses.keyPc, kind: prefs.cadence, tempo: kelly() ? 80 : prefs.tempo, deep: true }).events, now() + 0.1);
     if (ses.phase === 'answer') { ses.replays++; ses.msg = 'The key again: ' + T().keyName(ses.keyPc); render(); }
   }
   function replay() {
     if (!ses.on || !ses.mel) return;
     if (ses.phase === 'answer') { ses.replays++; sound(tones(ses.mel.notes, octave()), now() + 0.1); }
+    else if (ses.phase === 'sing') { clear(); ring(0); ses.phase = 'melody'; later(sound(tones(ses.mel.notes, octave()), now() + 0.1) + ses.mel.dur, heard); render(); }
     else if (ses.phase === 'missed' || ses.phase === 'skipped') show(now() + 0.1, null);
   }
-  function singBack() {
-    if (!ses.on || ses.phase !== 'answer' || ses.picks.length) return;
-    clear();
-    ses.phase = 'sing';
-    const end = now() + ses.mel.dur + 0.6;
-    ring(end);
-    later(end, () => { ses.phase = 'answer'; ses.answerT = now(); ring(0); render(); });
-    render();
+  // the silence to sing in, on or off (kept); in the middle of it off opens the keys, before the first tap on gives it now
+  function singFirst() {
+    prefs.sing = !prefs.sing; save();
+    if (ses.on && ses.phase === 'sing' && !prefs.sing) keys();
+    else if (ses.on && ses.phase === 'answer' && prefs.sing && !ses.picks.length) gap();
+    else render();
   }
   function ring(end) {
     if (arc) { try { arc.cancel(); } catch (e) { /* gone */ } arc = null; }
@@ -5775,7 +6296,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (code === 'Backspace') { undo(); return true; }
     if (code === 'KeyR' && !e.shiftKey) { replay(); return true; }
     if (code === 'KeyH' && !e.shiftKey) { harmony(); return true; }
-    if (code === 'KeyS' && !e.shiftKey) { singBack(); return true; }
+    if (code === 'KeyS' && !e.shiftKey) { singFirst(); return true; }
     return false;
   }
 
@@ -5807,8 +6328,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       case 'idle': return kelly() ? 'A cadence, then ' + prefs.len + ' notes of Kelly\'s: name every note in order' : 'A cadence, then a melody of ' + prefs.len + ' notes: name every note in order';
       case 'cue': return ses.ground ? (ses.lit ? 'Hold it: the drone fades' : 'A new key: listen') : 'The key: listen';
       case 'melody': return kelly() ? 'Kelly: listen' : 'The melody: listen';
-      case 'sing': return 'Sing it back';
-      case 'answer': return ses.picks.length ? 'Note ' + Math.min(n, ses.picks.length + 1) + ' of ' + n : 'Sing it back, then name every note';
+      case 'sing': return 'Sing it back from memory';
+      case 'answer': return ses.picks.length ? 'Note ' + Math.min(n, ses.picks.length + 1) + ' of ' + n : 'Now name every note';
       case 'reveal': return ses.right === true ? 'Right: here are its numbers' : ses.right === false ? 'Here are its numbers' : 'That was';
       case 'missed': return 'Not quite: Replay, with the numbers';
       case 'skipped': return 'That was it: Next for another';
@@ -5823,12 +6344,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     box.dataset.sig = sig;
     box.textContent = '';
     if (!ses.on || !mel) return;
+    const cd = kelly() && SLP.chordEar ? SLP.chordEar.overChord(mel.notes) : null;   // small: over the chord
     for (let i = 0; i < n; i++) {
       const pk = ses.picks[i], real = mel.notes[i].deg, open = shown && i <= ses.litI, wrong = open && ses.marks && ses.marks[i] === false;
       const deg = open ? real : pk ? pk.deg : '';
       const t = h('span', { class: 'ml-t' + (deg ? ' full' : '') + (open ? ' open' : '') + (wrong ? ' wrong' : '') + (shown && i === ses.litI ? ' cur' : '') + (!shown && i === ses.picks.length && ses.phase === 'answer' ? ' next' : ''),
         role: 'listitem', title: open ? 'Note ' + (i + 1) + ': ' + label(real) + (wrong ? ' (you: ' + label(pk.deg) + ')' : '') : pk ? 'Note ' + (i + 1) + ': you named ' + label(pk.deg) : 'Note ' + (i + 1) },
-      h('b', { text: deg ? label(deg) : '' }), wrong ? h('small', { text: 'you ' + label(pk.deg) }) : null);
+      h('b', { text: deg ? label(deg) : '' }), wrong ? h('small', { text: 'you ' + label(pk.deg) }) : null, open && cd ? h('small', { class: 'cd', text: cd[i].cdeg + (i === 0 || cd[i].chord !== cd[i - 1].chord ? '/' + cd[i].chord : '') }) : null);
       if (deg) t.style.setProperty('--dc', api.colourOf(deg));
       box.append(t);
     }
@@ -5882,13 +6404,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       b.classList.toggle('out', !inSet);
       b.classList.toggle('on', lightPad && !!lit && d === lit && (d !== '1' || hi === !!ses.litHi));
     }
-    $('#mlReplay').disabled = !on || !ses.mel || !['answer', 'missed', 'skipped'].includes(ses.phase);
+    $('#mlReplay').disabled = !on || !ses.mel || !['answer', 'sing', 'missed', 'skipped'].includes(ses.phase);
     $('#mlHarm').disabled = !harmonyOk();
-    $('#mlSing').disabled = !on || ses.phase !== 'answer' || ses.picks.length > 0;
+    $('#mlSing').setAttribute('aria-pressed', String(prefs.sing));
     $('#mlUndo').disabled = !on || ses.phase !== 'answer' || !ses.picks.length;
-    $('#mlNext').disabled = on && !['answer', 'missed', 'skipped'].includes(ses.phase);
-    put('#mlNextT', on && ses.phase === 'answer' ? 'Show it' : 'Next');
-    const msg = ses.msg || (on && ses.phase === 'answer' && !ses.picks.length ? 'Sing it, then tap the notes in order. Undo takes one back.'
+    $('#mlNext').disabled = on && !['answer', 'sing', 'missed', 'skipped'].includes(ses.phase);
+    put('#mlNextT', on && ses.phase === 'answer' ? 'Show it' : on && ses.phase === 'sing' ? 'Keys' : 'Next');
+    const msg = ses.msg || (on && ses.phase === 'answer' && !ses.picks.length ? 'Tap the notes in order. Undo takes one back.'
       : !on ? kelly() ? 'Kelly\'s notes and timing, from the record. Bar 6 comes most.' : 'Settings: key and voice range are shared with the other stages.' : '');
     put('#mlMsg', msg);
     renderMap(set);
@@ -5908,7 +6430,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     });
     $('#mlReplay').addEventListener('click', replay);
     $('#mlHarm').addEventListener('click', harmony);
-    $('#mlSing').addEventListener('click', singBack);
+    $('#mlSing').addEventListener('click', (e) => { if (e.detail) e.currentTarget.blur(); singFirst(); });   // after a mouse click Space goes to the drill, not to this switch
     $('#mlUndo').addEventListener('click', undo);
     $('#mlNext').addEventListener('click', next);
     $('#mlPad').addEventListener('click', (e) => { const b = e.target.closest('button[data-deg]'); if (b) answer(b.dataset.deg, b.dataset.hi === '1'); });
@@ -5917,13 +6439,591 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     render();
   }
 
-  SLP.earMelody = { setMode, get mode() { return mode; }, init, start, stop, next, replay, harmony, singBack, undo, answer, key, render, get running() { return ses.on; },
+  SLP.earMelody = { setMode, get mode() { return mode; }, init, start, stop, next, replay, harmony, singFirst, undo, answer, key, render, get running() { return ses.on; },
     debug: {
       get ses() { return { on: ses.on, phase: ses.phase, keyPc: ses.keyPc, n: ses.n, newKey: ses.newKey, picks: ses.picks.map((p) => p.deg), right: ses.right,
-        marks: ses.marks && ses.marks.slice(), litI: ses.litI, lit: ses.lit, msg: ses.msg,
+        marks: ses.marks && ses.marks.slice(), litI: ses.litI, lit: ses.lit, msg: ses.msg, back: ses.back, again: ses.again.length,
         mel: ses.mel && { degs: ses.mel.notes.map((x) => x.deg), midis: ses.mel.notes.map((x) => x.midi), source: ses.mel.source, id: ses.mel.id, dur: ses.mel.dur, place: ses.mel.place, bar6: ses.mel.bar6 } }; },
       get prefs() { return prefs; }, seed(n) { ses.seed = n; },
     } };
+})();
+// ---- eartrain/colours.js ----
+/* SLP.earColours — EarTrainMine stage 1 "Colours", answerable (owner 2026-12-22 "build all"; the approach: jazzadvice.com, "Hearing
+ * in Color": each chord tone is its own colour over the sounding chord). It replaces, in this app only, the old listening run of
+ * tensions (SLP.earTonal's 'colours'; Solo Loop Player's Ear tab still has it). Music: SLP.chordEar (pure).
+ *
+ * A chord sounds, then one note over it: he names its degree over THAT chord (the root moves every four questions; the chord's name
+ * is on screen, never the note). First 1 3 5 7 of maj7, then of 7, m7 and m7b5, then one tension at a time; each new group is
+ * shown once with its numbers. A group opens the next one when it is felt (chooser: Auto, one chord only, or everything).
+ * Right: green, a tension or a 7 moves to where it leans, and the next. A miss: his note, the real one, then on; the same
+ * question comes back after two others. Every reveal shows the number. Progress: the engine's contexts 'c-maj7' … (synced), its
+ * support, recent run and confusions untouched. Old milestones "New colour: 9 …" come when that tension opens.
+ *
+ *   init({ engine, banner, colourOf, onRender }) · start() · stop() · next() · replay() · chord() · answer(deg) · key(e) · render()
+ * Preferences (this device): localStorage 'eartrain.colours' { set, open }. */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal, C = () => SLP.chordEar, K = SLP.stageKit, E = () => SLP.earTonal, put = K.put;
+  const SETS = [['auto', 'Auto'], ['maj7', 'maj7 only'], ['7', '7 only'], ['m7', 'm7 only'], ['m7b5', 'm7b5 only'], ['tones', '1 3 5 7, all'], ['all', 'Everything']];
+  const PER = 4, QUICK = 4;   // questions on one chord · seconds that still count as heard at once
+  let api = null;
+  const prefs = { set: 'auto', open: 1 };
+  const save = K.store('eartrain.colours', prefs, (o, p) => { if (SETS.some((x) => x[0] === o.set)) p.set = o.set; if (o.open >= 1 && o.open <= C().GROUPS.length) p.open = Math.round(o.open); });
+  const ses = { on: false, gen: 0, timers: [], phase: 'idle', q: null, n: 0, left: 0, pick: null, right: null, lit: null, litT: '', again: [], back: false, answerT: 0, helped: false, msg: '', rng: null };
+  const k = K.kit(ses, () => api);
+  const deg = (semi) => T().degOf(semi), sym = (q) => T().keyName(q.root) + C().KINDS[q.kind].sym;
+  const openNow = () => (prefs.set === 'auto' ? prefs.open = C().opened(E().getState(), prefs.open) : prefs.set === 'tones' ? 4 : C().GROUPS.length);
+  const only = () => (['maj7', '7', 'm7', 'm7b5'].includes(prefs.set) ? prefs.set : null);
+  // one chord only: its own tones first, its tensions as they are felt
+  function openOnly(kind) {
+    const G = C().GROUPS, st = E().getState();
+    let n = 0;
+    for (let i = 0; i < G.length; i++) { if (G[i].kind !== kind) continue; n = i + 1; const r = G[i].semis.map((s) => ((st.degrees || {})[C().ctx(kind)] || {})[deg(s)]); if (!r.every((x) => x && x.n >= 2 && x.p >= 0.7)) break; }
+    return n;
+  }
+  const open = () => (only() ? openOnly(only()) : openNow());
+  const tones = (q) => C().tonesOf(q.kind, open());
+
+  const under = (q, t, dur) => { const v = C().voicing(q.root, q.kind); return [{ t, kind: 'root', midi: v.bass, dur, vel: 0.8 }, { t, kind: 'shell', midis: v.shell, dur, vel: 1.1 }]; };
+  function start() {
+    if (ses.on || !A || !k.out()) return;
+    ses.on = true; ses.gen++; ses.n = 0; ses.left = 0; ses.q = null; ses.again = []; ses.msg = '';
+    ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
+    SLP.pwa.hold({ title: 'Colours', play: () => { if (!ses.on) start(); }, pause: stop }, true);
+    const n = open(), g = C().GROUPS[n - 1];
+    ses.shown = n;
+    intro(g, k.now() + 0.15);
+  }
+  function stop() {
+    if (!ses.on) return;
+    ses.on = false; ses.gen++; k.clear(); A.stop(); k.ring('#clArc', 0);
+    ses.phase = 'idle'; ses.lit = null; ses.q = null;
+    SLP.pwa.release();
+    render();
+  }
+  // a new group (and the newest one at Start): the chord, then each of its notes with its number
+  function intro(g, at) {
+    k.clear();
+    const root = Math.floor(ses.rng() * 12), q = { root, kind: g.kind }, ev = [], lit = [];
+    let t = 0.9;
+    ev.push(...under(q, 0, 1.6));
+    g.semis.forEach((s) => {
+      const m = place(root, s);
+      if (g.semis.length > 1) { ev.push(k.piano({ t, midi: m, dur: 0.85 })); lit.push([t, s]); t += 1; if ((g.semis.indexOf(s) + 1) % 2 === 0) ev.push(...under(q, t, 1.8)); return; }
+      const l = C().lean(g.kind, s);
+      for (let i = 0; i < 2; i++) {
+        ev.push(...under(q, t, 2.6), k.piano({ t: t + 0.1, midi: m, dur: 1.5 })); lit.push([t + 0.1, s]);
+        if (l) { ev.push(k.piano({ t: t + 1.7, midi: C().leanMidi(m, s, l), dur: 0.9 })); lit.push([t + 1.7, l.semi]); }
+        t += 3;
+      }
+    });
+    ses.q = Object.assign({ semi: null, midi: null }, q); ses.phase = 'intro'; ses.right = null; ses.pick = null; ses.lit = null; ses.group = g; ses.back = false;
+    const st = k.sound(ev, at);
+    for (const [x, s] of lit) k.later(st + x, () => { ses.lit = s; ses.bloom = (ses.bloom || 0) + 1; render(); });
+    k.later(st + t + 0.3, () => { ses.left = PER; ask(k.now() + 0.1, { root, kind: g.kind }); });
+    render();
+  }
+  function place(root, semi) { const a = 60 + ((root - 60) % 12 + 12) % 12, m = a + semi; return m > 76 ? m - 12 : m; }
+  function ask(at, chord) {
+    k.clear();
+    const back = ses.again.find((x) => ses.n >= x.due), R = ses.rng;
+    let keep = chord || (ses.left > 0 && ses.q ? { root: ses.q.root, kind: ses.q.kind } : null);
+    if (keep && !C().GROUPS.slice(0, open()).some((g) => g.kind === keep.kind)) keep = null;
+    if (keep && only() && keep.kind !== only()) keep = null;
+    if (back) { ses.again = ses.again.filter((x) => x !== back); ses.q = Object.assign({}, back.q); ses.left = 1; }
+    else { if (!keep) ses.left = PER; ses.q = C().ask({ state: E().getState(), open: open(), only: only(), rng: R, last: ses.q && ses.q.semi != null ? ses.q : null, range: (E().prefs && E().prefs.range) || 'middle', chord: keep }); }
+    ses.left--; ses.back = !!back; ses.pick = null; ses.right = null; ses.lit = null; ses.helped = false; ses.msg = '';
+    listen(at);
+  }
+  function listen(at) {
+    const q = ses.q, st = k.sound([...under(q, 0, 2.6), k.piano({ t: 0.75, midi: q.midi, dur: 1.4 })], at);
+    if (ses.phase !== 'answer') { ses.phase = 'listen'; k.later(st + 0.8, () => { ses.phase = 'answer'; ses.answerT = st + 2.1; render(); }); }
+    render();
+  }
+  function answer(d) {
+    if (!ses.on || ses.phase !== 'answer') return;
+    const q = ses.q, semi = T().semis(d);
+    if (semi == null || !tones(q).concat(q.semi).includes(semi)) return;
+    finish(semi);
+  }
+  function finish(pick) {
+    k.clear();
+    const q = ses.q, right = pick === q.semi, at = k.now() + 0.08;
+    ses.pick = pick; ses.right = pick == null ? null : right; ses.n++;
+    if (pick != null) K.record(C().ctx(q.kind), deg(q.semi), deg(pick), right && !ses.helped && k.now() - ses.answerT < QUICK);
+    if (!right) ses.again.push({ q: Object.assign({}, q), due: ses.n + 2 });
+    if (ses.again.length > 4) ses.again.shift();
+    const l = C().lean(q.kind, q.semi), ev = [], lit = [];
+    let t = 0;
+    if (pick != null && !right) { ev.push(...under(q, 0, 1.5), k.piano({ t: 0.05, midi: nearTo(q, pick), dur: 1.1 })); t = 1.6; }
+    ev.push(...under(q, t, l ? 2.3 : 1.7), k.piano({ t: t + 0.03, midi: q.midi, dur: l ? 1.1 : 1.4 })); lit.push([t, q.semi]);
+    if (l) { ev.push(k.piano({ t: t + 1.25, midi: C().leanMidi(q.midi, q.semi, l), dur: 0.9 })); lit.push([t + 1.25, l.semi]); }
+    t += l ? 2.4 : 1.7;
+    ses.phase = 'reveal'; ses.lit = right ? q.semi : null;
+    const st = k.sound(ev, at);
+    for (const [x, s] of lit) k.later(st + x, () => { ses.lit = s; ses.bloom = (ses.bloom || 0) + 1; render(); });
+    k.later(st + t + (right ? 0.15 : 0.7), onward);
+    render();
+  }
+  const nearTo = (q, semi) => { let m = q.midi - q.semi + semi; if (m - q.midi > 6) m -= 12; if (q.midi - m > 6) m += 12; return m < 59 ? m + 12 : m; };
+  // the next question; when a group has just opened, that group first
+  function onward() {
+    const n = open();
+    if (n > ses.shown) {
+      ses.shown = n; save();
+      const g = C().GROUPS[n - 1];
+      if (!(g.ms && K.reach(g.ms, api.banner))) api.banner('New: ' + C().groupName(g));
+      intro(g, k.now() + 1.2);
+      return;
+    }
+    ask(k.now() + 0.1);
+  }
+  function next() {
+    if (!ses.on) { start(); return; }
+    if (ses.phase === 'answer') finish(null); else if (ses.phase === 'intro') { A.stop(); ses.left = PER; ask(k.now() + 0.1, { root: ses.q.root, kind: ses.q.kind }); } else if (ses.phase === 'reveal') { A.stop(); k.clear(); onward(); }
+  }
+  function replay() { if (ses.on && ses.phase === 'answer') { listen(k.now() + 0.08); ses.answerT = k.now() + 2.1; } }
+  function chord() { if (ses.on && ses.phase === 'answer') { k.sound(under(ses.q, 0, 2.6), k.now() + 0.08); ses.helped = true; } }
+  function key(e) {
+    if (e.metaKey || e.ctrlKey) return false;
+    const b = e.target && e.target.closest && e.target.closest('button');
+    if (e.code === 'Escape') { if (!ses.on) return false; stop(); return true; }
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (b && b.id !== 'clStart' && b.id !== 'clNext') return false;
+      if (!e.repeat) { if (b && b.id === 'clStart' && ses.on) stop(); else next(); }
+      return true;
+    }
+    if (!ses.on) return false;
+    const d = K.digit(e);
+    if (d) { if (!e.repeat) answer(d === '7' && !tones(ses.q || { kind: 'maj7' }).includes(11) ? 'b7' : d === '3' && ses.q && tones(ses.q).includes(3) && !tones(ses.q).includes(4) ? 'b3' : d); return true; }
+    if (e.code === 'KeyR') { replay(); return true; }
+    if (e.code === 'KeyC') { chord(); return true; }
+    return false;
+  }
+
+  // ---------- the screen ----------
+  function line() {
+    const q = ses.q;
+    switch (ses.phase) {
+      case 'idle': return 'A chord, then one note over it: name its colour';
+      case 'intro': return (ses.group.semis.length > 1 ? 'The colours of ' : 'A new colour over ') + sym(q) + ': listen';
+      case 'listen': return ses.back ? 'This one again: listen' : 'Listen: ' + sym(q);
+      case 'answer': return 'Sing it, then name it over ' + sym(q);
+      case 'reveal': { const l = C().label(q.kind, q.semi); return ses.right ? 'Yes: ' + l + ' over ' + sym(q) : ses.pick == null ? 'It was ' + l + ' over ' + sym(q) : 'You: ' + C().label(q.kind, ses.pick) + ' · It was: ' + l; }
+      default: return '';
+    }
+  }
+  function sub() {
+    const q = ses.q;
+    if (!ses.on) return 'Open now: ' + (only() ? C().KINDS[only()].sym : C().groupName(C().GROUPS[open() - 1]));
+    if (ses.phase === 'reveal') { const l = C().lean(q.kind, q.semi); return l ? C().label(q.kind, q.semi) + ' leans to ' + C().label(q.kind, l.semi) : C().label(q.kind, q.semi) + ' rests: a note of the chord'; }
+    if (ses.phase === 'intro') return C().groupName(ses.group);
+    return 'In play: ' + tones(q).map((s) => C().label(q.kind, s)).join(' ');
+  }
+  function render() {
+    if (!api || !$('#clPlay')) return;
+    const on = ses.on, q = ses.q, st = $('#clStage'), kind = q ? q.kind : only() || 'maj7';
+    st.dataset.phase = on ? ses.phase : 'idle';
+    $('#clPlay').classList.toggle('right', on && ses.phase === 'reveal' && ses.right === true);
+    put('#clStart', on ? 'Stop' : 'Start');
+    if ($('#clSet').value !== prefs.set) $('#clSet').value = prefs.set;
+    put('#clChord', on && q ? sym(q) : 'The chord');
+    const lit = on && ses.lit != null ? ses.lit : null;
+    put('#clBig', lit != null ? C().label(kind, lit) : '');
+    st.classList.toggle('lit', lit != null);
+    if (lit != null) st.style.setProperty('--dc', api.colourOf(deg(lit)));
+    if (st.dataset.bloom !== String(ses.bloom)) { st.dataset.bloom = String(ses.bloom); if (lit != null) { st.classList.remove('bloom'); void st.offsetWidth; st.classList.add('bloom'); } }
+    put('#clLine', line()); put('#clSub', sub());
+    const set = q ? tones(q).concat(q.semi == null ? [] : q.semi) : C().tonesOf(kind, open());
+    for (const b of $('#clPad').children) {
+      const s = T().semis(b.dataset.deg), l = C().label(kind, s), t = b.querySelector('.tk-l');
+      if (t.textContent !== l) t.textContent = l;
+      b.title = l; b.setAttribute('aria-label', l);
+      b.disabled = !(on && ses.phase === 'answer' && set.includes(s));
+      b.classList.toggle('out', !set.includes(s));
+      b.classList.toggle('on', on && lit === s && ['intro', 'reveal'].includes(ses.phase));
+    }
+    $('#clReplay').disabled = $('#clHarm').disabled = !(on && ses.phase === 'answer');
+    $('#clNext').disabled = on && ses.phase === 'listen';
+    put('#clNextT', on && ses.phase === 'answer' ? 'Show it' : 'Next');
+    map(kind, set);
+    api.onRender();
+  }
+  function map(kind, set) {
+    const st = E().getState(), box = $('#clMapTiles'), semis = Array.from({ length: 12 }, (_, i) => i);
+    const words = semis.map((s) => (set.includes(s) ? T().status(st, C().ctx(kind), deg(s)) : 'not yet')), sig = kind + words.join('|');
+    put('#clMapNext', 'Over ' + C().KINDS[kind].sym + '.' + (prefs.set === 'auto' ? open() < C().GROUPS.length ? ' Next: ' + C().groupName(C().GROUPS[open()]) : ' Everything is open.' : ''));
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig; box.textContent = '';
+    semis.forEach((s) => {
+      const w = words[s], el = h('div', { class: 'tm-t ' + (w === 'not yet' ? 'out' : w === 'working it out' ? 'work' : w), role: 'listitem', title: C().label(kind, s) + ' over ' + C().KINDS[kind].sym + ': ' + w }, h('b', { text: C().label(kind, s) }), h('span', w === 'working it out' ? { text: w, 'data-s': 'working' } : { text: w }));
+      el.style.setProperty('--dc', api.colourOf(deg(s)));
+      box.append(el);
+    });
+  }
+  function init(o) {
+    api = Object.assign({ onRender: () => {}, banner: () => {}, colourOf: () => 'currentColor' }, o);
+    for (const [v, t] of SETS) $('#clSet').append(h('option', { value: v, text: t }));
+    K.pad($('#clPad'), api.colourOf, answer);
+    $('#clStart').addEventListener('click', () => (ses.on ? stop() : start()));
+    $('#clSet').addEventListener('change', (e) => { prefs.set = e.target.value; save(); e.target.blur(); ses.again = []; ses.left = 0; ses.shown = open(); render(); });
+    $('#clReplay').addEventListener('click', replay); $('#clHarm').addEventListener('click', chord); $('#clNext').addEventListener('click', next);
+    window.addEventListener('pagehide', stop);
+    render();
+  }
+  SLP.earColours = { init, start, stop, next, replay, chord, answer, key, render, get running() { return ses.on; },
+    debug: { get ses() { return { on: ses.on, phase: ses.phase, q: ses.q && Object.assign({}, ses.q), n: ses.n, right: ses.right, pick: ses.pick, lit: ses.lit, back: ses.back, again: ses.again.length, shown: ses.shown }; }, prefs, get open() { return open(); }, seed(n) { ses.seed = n; } } };
+})();
+// ---- eartrain/changes.js ----
+/* SLP.earChanges — EarTrainMine stage "Sing the changes" (owner 2026-12-22 "build all"; the approach: jazzadvice.com, "The Ear
+ * Training Test" and "The Path to Playing What You're Hearing": sing the root, then the 3, then the 7 of every chord through a
+ * blues, then join them). Music: SLP.chordEar (pure). This app only. No microphone, nothing recorded.
+ *
+ * The 12 bars of Freddie Freeloader go round slowly (two bars of Bb7 first). In every bar he sings the asked note on beats 1–2,
+ * and the app's piano plays it on beat 3 (with "Note with you": on beat 1 too). The grid shows the form: the chord, the degree
+ * to sing, and the note's name once it has sounded; the last beat of a bar says what comes next.
+ * After a chorus: Steady → one help less (Chords → Short chords → Bass only → Time only), then the next step (Roots → 3 → b7 →
+ * Line from 3 → Line from b7); Not yet → one help more. No answer changes nothing, and the band never stops for it. Both can be
+ * set by hand. Milestone "The 3 and 7 line, time only".
+ *
+ *   init({ engine, banner, colourOf, onRender }) · start() · stop() · judge(steady) · key(e) · render() · running · debug
+ * Preferences (this device): localStorage 'eartrain.changes' { step, support, tempo }. */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, C = () => SLP.chordEar, K = SLP.stageKit, E = () => SLP.earTonal, put = K.put;
+  const TEMPOS = [50, 60, 70, 80, 90], LEAD = 2, LAYERS = ['bass', 'ride', 'comp', 'fill'];   // LEAD: bars of count-in
+  let api = null;
+  const prefs = { step: '1', support: 'chords', tempo: 60 };
+  const save = K.store('eartrain.changes', prefs, (o, p) => {
+    if (C().STEPS.some((x) => x.id === o.step)) p.step = o.step;
+    if (C().SUPPORTS.some((x) => x.id === o.support)) p.support = o.support;
+    if (TEMPOS.includes(o.tempo)) p.tempo = o.tempo;
+  });
+  const ses = { on: false, gen: 0, timers: [], tick: 0, bar: -9, beat: 0, sang: -1, notes: [], played: [], ask: false, judged: -1, msg: '' };
+  const k = K.kit(ses, () => api);
+  const range = () => (E().prefs && E().prefs.range) || 'middle', octave = () => (E().prefs && E().prefs.pianoOctave) || 0;
+  const plan = () => C().targets(prefs.step, range());
+  const barLen = () => 240 / prefs.tempo;
+  const lat = () => { const c = api.engine.output.context, l = c.outputLatency; return typeof l === 'number' && l >= 0 && l < 1 ? l : 0.03; };
+
+  function start() {
+    if (ses.on || !A || !k.out()) return;
+    ses.on = true; ses.msg = ''; ses.ask = false; ses.judged = -1;
+    roll();
+  }
+  // the form from the top (Start, a new tempo or step)
+  function roll() {
+    ses.gen++; k.clear(); clearInterval(ses.tick); A.stop();
+    ses.bar = -9; ses.beat = 0; ses.sang = -1; ses.next = -LEAD; ses.half = 0; ses.plan = plan(); ses.ask = false; ses.from = 0;
+    for (const l of LAYERS) A.bed.mute(l, false);   // here the support says what plays; his mutes come back at Stop
+    const tempo = prefs.tempo;
+    A.bed.start({ out: k.out(), midis: [], tempo, bpb: 4, ride: null, band: { bars: 1, level: 4, make: (ph) => C().band({ bar: ph - LEAD, support: prefs.support, tempo }) } });
+    SLP.pwa.hold({ title: 'Sing the changes', play: () => { if (!ses.on) start(); }, pause: stop }, true);
+    const g = ses.gen;
+    ses.tick = setInterval(() => { if (g === ses.gen && ses.on) tick(); }, 40);
+    render();
+  }
+  function stop() {
+    if (!ses.on) return;
+    ses.on = false; ses.gen++; k.clear(); clearInterval(ses.tick); A.stop(); A.bed.stop(0.6); k.ring('#chArc', 0);
+    const m = (E().prefs && E().prefs.bandMute) || [];
+    for (const l of LAYERS) A.bed.mute(l, m.includes(l));
+    ses.bar = -9; ses.sang = -1; ses.ask = false;
+    SLP.pwa.release();
+    render();
+  }
+  // the app's note, a moment ahead on the band's clock: beat 3 of every bar; "Note with you" beat 1 too
+  function notes() {
+    const beat = barLen() / 4;
+    for (;;) {
+      const with1 = prefs.support === 'with';
+      if (ses.next < 0) { ses.next = 0; ses.half = 0; }
+      if (ses.half === 0 && !with1) ses.half = 1;
+      const at = A.bed.t0 + ((ses.next + LEAD) * 4 + ses.half * 2) * beat;
+      if (at - A.bed.now > 0.16) return;
+      if (at > A.bed.now - 0.1) {
+        const n = ses.plan[ses.next % 12];
+        k.sound([k.piano({ t: 0, midi: n.midi + octave(), dur: 1.55 * beat, vel: 1 })], at);
+        ses.played.push({ bar: ses.next, half: ses.half, midi: n.midi, at }); if (ses.played.length > 40) ses.played.shift();
+      }
+      if (ses.half === 0) ses.half = 1; else { ses.half = 0; ses.next++; }
+    }
+  }
+  function tick() {
+    if (A.bed.t0 == null) return;
+    notes();
+    const x = (A.bed.now - lat() - A.bed.t0) / barLen() - LEAD, bar = Math.floor(x), beat = Math.floor((x - bar) * 4);
+    if (bar === ses.bar && beat === ses.beat) return;
+    const newBar = bar !== ses.bar;
+    ses.bar = bar; ses.beat = beat;
+    if (newBar && bar >= 0) {
+      k.ring('#chArc', A.bed.t0 + (bar + LEAD + 0.5) * barLen() + lat());
+      if (bar > 0 && bar % 12 === 0 && bar - ses.from >= 12) { ses.ask = true; ses.msg = ''; }
+    }
+    if (bar >= 0 && beat >= 2) ses.sang = Math.max(ses.sang, bar);
+    render();
+  }
+  function judge(steady) {
+    if (!ses.on || !ses.ask) return;
+    ses.ask = false;
+    const was = prefs.support, r = C().judge(prefs, steady), last = was === 'time' && steady && (prefs.step === 'l3' || prefs.step === 'l7');
+    prefs.support = r.support;
+    const word = C().SUPPORTS.find((x) => x.id === r.support).name;
+    ses.msg = r.moved === 'step' ? 'Next step: ' + C().STEPS.find((x) => x.id === r.step).say + '.' : r.moved === 'less' ? 'Less help from the next bar: ' + word.toLowerCase() + '.'
+      : r.moved === 'more' ? 'More help from the next bar: ' + word.toLowerCase() + '.' : steady ? 'That is the whole path. Keep it, or pick a step.' : 'Stay here: the note is with you.';
+    ses.from = ses.bar;   // the next question after a whole chorus from the top
+    if (last) K.reach('changes:line', api.banner);
+    if (r.moved === 'step') { prefs.step = r.step; save(); const m = ses.msg; roll(); ses.msg = m; render(); return; }
+    save(); render();
+  }
+  function set(key, v) {
+    if (prefs[key] === v) return;
+    prefs[key] = v; save(); ses.msg = '';
+    if (ses.on && key !== 'support') roll(); else render();
+  }
+  function key(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return false;
+    const b = e.target && e.target.closest && e.target.closest('button');
+    if (e.code === 'Escape') { if (!ses.on) return false; stop(); return true; }
+    if (e.code === 'Space' || e.code === 'Enter') { if (b && b.id !== 'chStart') return false; if (!e.repeat) { if (ses.on) stop(); else start(); } return true; }
+    if (!ses.on || !ses.ask) return false;
+    if (e.code === 'KeyS') { judge(true); return true; }
+    if (e.code === 'KeyN') { judge(false); return true; }
+    return false;
+  }
+
+  // ---------- the screen ----------
+  function grid() {
+    const box = $('#chForm'), p = ses.on ? ses.plan : plan(), cur = ses.on && ses.bar >= 0 ? ses.bar % 12 : -1, top = ses.bar - Math.max(0, cur);
+    const sig = JSON.stringify([prefs.step, range(), cur, ses.sang, ses.on]);
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.textContent = '';
+    p.forEach((n, i) => {
+      const heard = cur >= 0 && ses.sang >= top + i;
+      const c = h('div', { class: 'ch-c' + (i === cur ? ' cur' : '') + (heard ? ' heard' : ''), role: 'listitem', title: 'Bar ' + n.bar + ', ' + n.chord + ': the ' + n.deg + (heard ? ' = ' + n.note + ', the ' + n.keyDeg + ' of Bb' : '') },
+        h('span', { class: 'ch-n', text: n.chord }), h('b', { text: n.deg }), h('small', { text: heard ? n.note : '' }));
+      c.style.setProperty('--dc', api.colourOf(n.deg));
+      box.append(c);
+    });
+  }
+  function render() {
+    if (!api || !$('#chPlay')) return;
+    const on = ses.on, live = on && ses.bar >= 0, p = on ? ses.plan : null, n = live ? p[ses.bar % 12] : null, nx = on ? p[(Math.max(-1, ses.bar) + 1) % 12] : null;
+    const st = $('#chStage'), sing = live && ses.beat < 2, heard = live && ses.beat >= 2;
+    st.dataset.phase = on ? 'run' : 'idle';
+    put('#chStart', on ? 'Stop' : 'Start');
+    if ($('#chStep').value !== prefs.step) $('#chStep').value = prefs.step;
+    if ($('#chSup').value !== prefs.support) $('#chSup').value = prefs.support;
+    put('#chTempo', prefs.tempo + ' bpm');
+    put('#chBig', n ? n.deg : '');
+    st.classList.toggle('lit', !!heard);
+    if (n) st.style.setProperty('--dc', api.colourOf(n.deg));
+    const step = C().STEPS.find((x) => x.id === prefs.step);
+    put('#chLine', !on ? 'Sing ' + step.say + (prefs.step.length > 1 ? '' : ' of every chord') + '; the piano answers on beat 3' : !live ? (ses.bar < -1 ? 'Listen: Bb7' : 'Get ready: sing the ' + p[0].deg) : sing ? 'Sing the ' + n.deg + ' of ' + n.chord : n.note + ' is the ' + n.deg + ' of ' + n.chord);
+    put('#chSub', !on ? 'Freddie Freeloader, one note a bar' : live ? 'Bar ' + n.bar + ' of 12' + (ses.beat >= 2 ? ' · next ' + nx.chord + ', the ' + nx.deg : ' · ' + n.keyDeg + ' of Bb') : 'Two bars, then you');
+    put('#chMsg', ses.ask ? 'How was that chorus? Steady takes a little help away.' : ses.msg || (on ? '' : 'Sing before the piano: beats 1 and 2 are yours. After a chorus, say how it was.'));
+    for (const id of ['#chSteady', '#chNotYet']) $(id).disabled = !ses.ask;
+    $('#chSteady').classList.toggle('primary', ses.ask);
+    grid();
+    api.onRender();
+  }
+  function init(o) {
+    api = Object.assign({ onRender: () => {}, banner: () => {}, colourOf: () => 'currentColor' }, o);
+    for (const x of C().STEPS) $('#chStep').append(h('option', { value: x.id, text: x.name }));
+    for (const x of C().SUPPORTS) $('#chSup').append(h('option', { value: x.id, text: x.name }));
+    $('#chStart').addEventListener('click', () => (ses.on ? stop() : start()));
+    $('#chStep').addEventListener('change', (e) => { set('step', e.target.value); e.target.blur(); });
+    $('#chSup').addEventListener('change', (e) => { set('support', e.target.value); e.target.blur(); });
+    $('#chTempo').addEventListener('click', () => set('tempo', TEMPOS[(TEMPOS.indexOf(prefs.tempo) + 1) % TEMPOS.length]));
+    $('#chSteady').addEventListener('click', () => judge(true));
+    $('#chNotYet').addEventListener('click', () => judge(false));
+    window.addEventListener('pagehide', stop);
+    render();
+  }
+  SLP.earChanges = { init, start, stop, judge, key, render, get running() { return ses.on; },
+    debug: { get ses() { return { on: ses.on, bar: ses.bar, beat: ses.beat, ask: ses.ask, sang: ses.sang, msg: ses.msg, played: ses.played.slice(), plan: ses.plan }; }, prefs } };
+})();
+// ---- eartrain/next.js ----
+/* SLP.earNext — EarTrainMine stage "What comes next" (TONAL-EAR-SPEC E5; owner 2026-12-22 "build all"). This app only.
+ * Kelly's chorus 1 plays from the record and stops right before one of his notes; in the silence he sings the note he hears
+ * coming; then the record goes on, and the numbers light with it: big = the degree of Bb, small = over the chord. Then he says
+ * himself whether that was it. No microphone and no wrong: another note may be good music too, so that stop simply comes back.
+ * Music: SLP.chordEar.stop (pure). The record: SLP.earRecord (his own copy, on this device only). Without it, or by choice, the
+ * app's piano plays Kelly's notes over the band at 60 % of the tempo.
+ *   init({ engine, banner, colourOf, onRender }) · start() · stop() · next() · replay() · judge(had) · key(e) · render()
+ * Preferences (this device): localStorage 'eartrain.next' { where, sound: 'record' | 'piano' }. */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal, C = () => SLP.chordEar, K = SLP.stageKit, R = () => SLP.earRecord, put = K.put;
+  const GAP = 3.2, SLOW = 0.6;   // seconds to sing · the piano's tempo against the record's
+  let api = null;
+  const prefs = { where: 'all', sound: 'record' };
+  const save = K.store('eartrain.next', prefs, (o, p) => { if (SLP.kelly.WHERES.some((w) => w.id === o.where)) p.where = o.where; if (o.sound === 'piano') p.sound = 'piano'; });
+  const ses = { on: false, gen: 0, timers: [], phase: 'idle', s: null, n: 0, recent: [], again: [], back: false, litI: -1, msg: '', rng: null };
+  const k = K.kit(ses, () => api);
+  const rec = () => prefs.sound === 'record' && R().ready;
+  const tempo = () => SLP.kelly.BPM * SLOW;
+
+  function start() {
+    if (ses.on || !A || !k.out()) return;
+    ses.on = true; ses.gen++; ses.n = 0; ses.recent = []; ses.again = []; ses.msg = '';
+    ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
+    SLP.pwa.hold({ title: 'What comes next', play: () => { if (!ses.on) start(); }, pause: stop }, true);
+    ask(k.now() + 0.15);
+  }
+  function stop() {
+    if (!ses.on) return;
+    ses.on = false; ses.gen++; k.clear(); A.stop(); k.ring('#nxArc', 0);
+    ses.phase = 'idle'; ses.litI = -1;
+    SLP.pwa.release();
+    render();
+  }
+  function ask(at) {
+    const back = ses.again.find((x) => ses.n >= x.due);
+    if (back) ses.again = ses.again.filter((x) => x !== back);
+    ses.s = back ? back.s : C().stop({ rng: ses.rng, bars: SLP.kelly.WHERES.find((w) => w.id === prefs.where).bars, recent: ses.recent });
+    ses.recent = ses.recent.concat(ses.s.id).slice(-8);
+    ses.back = !!back; ses.msg = '';
+    listen(at);
+  }
+  // Kelly's notes of [from, to) on the app's piano over the band; t = 0 at beat `from`
+  function played(from, to) {
+    const b = 60 / tempo(), ns = SLP.kelly.LINES.flat().filter((n) => n.beat >= from - 1e-6 && n.beat < to - 1e-6);
+    return C().backing({ from, to, tempo: tempo() }).map((e) => (e.t + (e.dur || 0) > (to - Math.floor(from)) * b ? Object.assign(e, { dur: Math.max(0.05, (to - Math.floor(from)) * b - e.t) }) : e)).filter((e) => e.t < (to - Math.floor(from)) * b - 0.02)
+      .concat(ns.map((n, i) => k.piano({ t: (n.beat - Math.floor(from)) * b, midi: n.midi, dur: Math.max(0.12, Math.min((ns[i + 1] ? ns[i + 1].beat - n.beat : to - n.beat) * b * 0.95, Math.max(n.len, 0.45) * b)), vel: 1 })));
+  }
+  function listen(at) {
+    k.clear(); k.ring('#nxArc', 0);
+    const s = ses.s;
+    ses.phase = 'listen'; ses.litI = -1;
+    let st, len;
+    if (rec()) {
+      const a = C().timeOf(s.from), z = C().timeOf(s.beat) - 0.02;
+      len = z - a;
+      st = k.sound([{ t: 0, kind: 'rec', buffer: R().buffer, base: R().t0, offset: a, dur: len, db: -6, fadeOut: 0.012 }], at);
+    } else { len = (s.beat - s.from) * 60 / tempo(); st = k.sound(played(s.from, s.beat), at); }
+    k.later(st + len, () => { ses.phase = 'sing'; const end = k.now() + GAP; k.ring('#nxArc', end); k.later(end, reveal); render(); });
+    render();
+  }
+  // the music goes on from the note he sang: up to four notes of the line, each lit with its numbers
+  function reveal() {
+    k.clear(); k.ring('#nxArc', 0);
+    const s = ses.s, last = s.notes[s.notes.length - 1], to = last.beat + Math.max(1, Math.min(2, last.len + 0.6));
+    ses.phase = 'reveal'; ses.litI = -1;
+    let st, tOf, len;
+    if (rec()) {
+      const a = C().timeOf(s.beat) - 0.03, z = C().timeOf(to);
+      len = z - a; tOf = (b) => C().timeOf(b) - a;
+      st = k.sound([{ t: 0, kind: 'rec', buffer: R().buffer, base: R().t0, offset: a, dur: len, db: -6, fadeOut: 0.2 }], k.now() + 0.08);
+    } else {
+      // the band's bar line stays under it, but the note itself comes at once
+      const b = 60 / tempo(), lead = (s.beat - Math.floor(s.beat)) * b;
+      len = (to - s.beat) * b; tOf = (x) => (x - s.beat) * b;
+      st = k.sound(played(s.beat, to).filter((e) => e.kind !== 'ride' || e.t >= lead).map((e) => Object.assign(e, { t: Math.max(0, e.t - lead) })), k.now() + 0.08);
+    }
+    s.notes.forEach((n, i) => k.later(st + tOf(n.beat), () => { ses.litI = i; ses.bloom = (ses.bloom || 0) + 1; render(); }));
+    k.later(st + len + 0.1, () => { ses.phase = 'judge'; ses.litI = s.notes.length; render(); });
+    render();
+  }
+  function judge(had) {
+    if (!ses.on || !['reveal', 'judge'].includes(ses.phase) || ses.litI < 0) return;
+    ses.n++;
+    if (!had) { ses.again.push({ s: ses.s, due: ses.n + 2 }); if (ses.again.length > 4) ses.again.shift(); }
+    A.stop(); ask(k.now() + 0.35);
+  }
+  function next() {
+    if (!ses.on) start();
+    else if (ses.phase === 'sing') reveal();
+    else if (ses.phase === 'judge') judge(true);
+  }
+  function replay() { if (!ses.on) return; if (ses.phase === 'judge') { reveal(); return; } if (['listen', 'sing'].includes(ses.phase)) listen(k.now() + 0.1); }
+  const from = () => { if (ses.on && ses.phase === 'judge') listen(k.now() + 0.1); };   // hear the whole place again
+  function key(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return false;
+    const b = e.target && e.target.closest && e.target.closest('button');
+    if (e.code === 'Escape') { if (!ses.on) return false; stop(); return true; }
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (b && b.id !== 'nxStart' && b.id !== 'nxNext') return false;
+      if (!e.repeat) { if (b && b.id === 'nxStart' && ses.on) stop(); else if (ses.phase !== 'judge') next(); }
+      return true;
+    }
+    if (!ses.on) return false;
+    if (e.code === 'KeyR') { replay(); return true; }
+    if (e.code === 'KeyY') { judge(true); return true; }
+    if (e.code === 'KeyN') { judge(false); return true; }
+    return false;
+  }
+  async function pick(file) {
+    if (!file) return;
+    stop(); ses.msg = 'Reading the file…'; render();
+    const r = await R().take(file);
+    if (r.ok) { prefs.sound = 'record'; save(); }
+    ses.msg = r.msg; render();
+  }
+
+  // ---------- the screen ----------
+  function tiles() {
+    const box = $('#nxTiles'), s = ses.s, open = ses.on && ['reveal', 'judge'].includes(ses.phase), sig = JSON.stringify([ses.on, ses.phase === 'judge', s && s.id, open ? ses.litI : -2]);
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig; box.textContent = '';
+    if (!ses.on || !s) return;
+    s.notes.forEach((n, i) => {
+      const on = open && i <= ses.litI, t = h('span', { class: 'ml-t' + (on ? ' full open' : '') + (open && i === ses.litI ? ' cur' : '') + (i === 0 && !on ? ' next' : ''), role: 'listitem', title: on ? T().LABEL(n.deg) + ' of Bb, ' + n.cdeg + ' over ' + n.chord : i ? 'After it' : 'The note that comes next' },
+        h('b', { text: on ? T().LABEL(n.deg) : i ? '' : '?' }), on ? h('small', { class: 'cd', text: n.cdeg + ' / ' + n.chord }) : null);
+      t.style.setProperty('--dc', on ? api.colourOf(n.deg) : '');
+      box.append(t);
+    });
+  }
+  function render() {
+    if (!api || !$('#nxPlay')) return;
+    const on = ses.on, s = ses.s, st = $('#nxStage'), n = on && ses.phase === 'reveal' && s.notes[ses.litI] ? s.notes[ses.litI] : on && ses.phase === 'judge' ? s.notes[0] : null;
+    st.dataset.phase = on ? ses.phase : 'idle';
+    put('#nxStart', on ? 'Stop' : 'Start');
+    put('#nxWhere', SLP.kelly.WHERES.find((w) => w.id === prefs.where).name);
+    put('#nxSound', rec() ? 'The record' : prefs.sound === 'record' && R().state === 'looking' ? 'Looking…' : 'Piano');
+    put('#nxLoad', R().ready ? 'Record: here' : 'Add the record');
+    $('#nxSound').disabled = !R().ready;
+    $('#nxLoad').disabled = R().ready || R().state === 'looking';
+    put('#nxBig', n ? T().LABEL(n.deg) : '');
+    st.classList.toggle('lit', !!n);
+    if (n) st.style.setProperty('--dc', api.colourOf(n.deg));
+    if (st.dataset.bloom !== String(ses.bloom)) { st.dataset.bloom = String(ses.bloom); if (n) { st.classList.remove('bloom'); void st.offsetWidth; st.classList.add('bloom'); } }
+    const first = s && s.notes[0];
+    put('#nxLine', !on ? 'Kelly stops; you sing his next note' : ses.phase === 'listen' ? (ses.back ? 'This place again: listen' : 'Listen: where is it going?') : ses.phase === 'sing' ? 'Sing the note that comes' : ses.phase === 'reveal' ? 'Kelly goes on' : 'It was ' + (T().LABEL(first.deg) === first.cdeg ? '' : T().LABEL(first.deg) + ', ') + first.cdeg + ' over ' + first.chord);
+    put('#nxSub', !on ? "Kelly's chorus 1, " + (rec() ? 'from the record' : 'on the piano, slowly') : ['reveal', 'judge'].includes(ses.phase) ? 'Bar ' + s.bar + (s.why === 'open' ? ', a new line begins' : s.why === 'land' ? ', the line ends here' : '') : 'Key of Bb');
+    put('#nxMsg', ses.msg || (on ? ses.phase === 'judge' ? 'Another note can be good music too. Something else brings this place back.' : '' : R().ready ? 'The record is on this device only.' : 'With your own file of the track, the record itself plays. It stays on this device.'));
+    const j = on && ['reveal', 'judge'].includes(ses.phase) && ses.litI >= 0;
+    $('#nxHad').disabled = $('#nxElse').disabled = !j;
+    $('#nxReplay').disabled = !on || ses.phase === 'reveal';
+    $('#nxAll').disabled = !on || ses.phase !== 'judge';
+    $('#nxNext').disabled = on && ses.phase !== 'sing';
+    put('#nxNextT', on ? 'Go on' : 'Start');
+    tiles();
+    api.onRender();
+  }
+  function init(o) {
+    api = Object.assign({ onRender: () => {}, banner: () => {}, colourOf: () => 'currentColor' }, o);
+    $('#nxStart').addEventListener('click', () => (ses.on ? stop() : start()));
+    $('#nxWhere').addEventListener('click', () => { const ks = SLP.kelly.WHERES.map((w) => w.id); prefs.where = ks[(ks.indexOf(prefs.where) + 1) % ks.length]; save(); render(); });
+    $('#nxSound').addEventListener('click', () => { prefs.sound = prefs.sound === 'record' ? 'piano' : 'record'; save(); if (ses.on && ['listen', 'sing'].includes(ses.phase)) listen(k.now() + 0.1); else render(); });
+    $('#nxLoad').addEventListener('click', () => $('#nxFile').click());
+    $('#nxFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; pick(f); });
+    $('#nxHad').addEventListener('click', () => judge(true)); $('#nxElse').addEventListener('click', () => judge(false));
+    $('#nxReplay').addEventListener('click', replay); $('#nxAll').addEventListener('click', from); $('#nxNext').addEventListener('click', next);
+    window.addEventListener('pagehide', stop);
+    render();
+  }
+  // the first time the screen shows: look for the record on this device
+  function shown() { if (R().state === 'none' && !ses.looked) { ses.looked = true; R().load().then(render); render(); } }
+  SLP.earNext = { init, shown, start, stop, next, replay, judge, key, render, pick, get running() { return ses.on; },
+    debug: { get ses() { return { on: ses.on, phase: ses.phase, n: ses.n, s: ses.s, litI: ses.litI, back: ses.back, again: ses.again.length, rec: rec(), msg: ses.msg }; }, prefs, seed(n) { ses.seed = n; } } };
 })();
 // ---- eartrain/main.js ----
 /* SLP.eartrain — EarTrainMine (EARTRAIN-SPEC.md): the Tonal ear of Solo Loop Player as its own musical game, the same engine
@@ -5938,8 +7038,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * Progress: localStorage 'solo-loop-player.ear.tonal' (on the Mac the same storage as Solo Loop Player's Ear tab, so both
  * apps see one progress at once); between devices SLP.tonalSync (the private sync gist, file ear-tonal.json) once a token
  * is saved here (iPhone: each Home Screen app has its own storage, so the token is pasted once in this app).
- * The Play tab shows the Tonal ear, or (ui.mel: 'melodies' | 'kelly') stages 4 and 5,
- * Melodies and Kelly's chorus 1 (SLP.earMelody, src/eartrain/melodies.js), or (ui.song) the stage "In the song" (SLP.earSong, src/eartrain/song.js: the only screen with
+ * The Play tab shows the Tonal ear (Name it, Keep the key), or (ui.mel = the stage's id) a stage with its own screen: Colours
+ * (SLP.earColours), Melodies and Kelly's chorus 1 (SLP.earMelody), Sing the changes (SLP.earChanges), What comes next
+ * (SLP.earNext), or (ui.song) the stage "In the song" (SLP.earSong, src/eartrain/song.js: the only screen with
  * a microphone); starting one ends the other.
  * UI prefs of this app only: localStorage 'eartrain.ui' { screen, mapCtx, song }.
  *
@@ -5951,18 +7052,22 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   if (typeof document === 'undefined') return;
   const U = SLP.ui, $ = U.$, h = U.h;
   const T = () => SLP.tonal, E = () => SLP.earTonal, S6 = () => SLP.earSong, M = () => SLP.earMelody;
+  // the stages with their own screen (ui.mel): [module, section, its Start button]
+  const OWN = { colours: [() => SLP.earColours, '#clPlay', '#clStart'], melodies: [M, '#melPlay', '#mlStart'], kelly: [M, '#melPlay', '#mlStart'],
+    changes: [() => SLP.earChanges, '#chPlay', '#chStart'], next: [() => SLP.earNext, '#nxPlay', '#nxStart'] };
+  const MODS = () => [SLP.earColours, M(), SLP.earChanges, SLP.earNext], busy = () => MODS().find((x) => x.running), quietMods = (but) => { for (const x of MODS()) if (x !== but) x.stop(); };
+  const busyId = () => { const x = busy(); return !x ? null : x === M() ? M().mode : Object.keys(OWN).find((id) => OWN[id][0]() === x); };
   const UI_KEY = 'eartrain.ui';
   const SCREENS = [['journey', 'Journey', '#scrJourney'], ['play', 'Play', '#earTonal'], ['map', 'Map', '#scrMap'],
     ['milestones', 'Milestones', '#scrMilestones'], ['settings', 'Settings', '#tonSet']];
   const HUE = { '1': 80, 'b2': 20, '2': 140, 'b3': 290, '3': 50, '4': 200, '#4': 350, '5': 260, 'b6': 170, '6': 110, 'b7': 230, '7': 320 };
   const colourOf = (deg) => 'oklch(var(--deg-l) var(--deg-c) ' + (HUE[deg] == null ? 0 : HUE[deg]) + ')';
-  const LINES2 = ['melodies', 'kelly'];   // the two stages of SLP.earMelody's screen
   const CTX_WORD = { drone: '', nodrone: ' with no drone', melody: ' in melodies', song: ' in the song' };
 
   let ui = { screen: 'journey', mapCtx: 'drone', song: false, mel: false };   // song / mel: the Play tab shows that stage's own screen
   try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY) || '{}')); } catch (e) { /* storage blocked */ }
   if (ui.mel === true) ui.mel = 'melodies';   // saved before Kelly's chorus existed
-  if (ui.mel && !LINES2.includes(ui.mel)) ui.mel = false;
+  if (ui.mel && !OWN[ui.mel]) ui.mel = false;
   if (!SCREENS.some((s) => s[0] === ui.screen)) ui.screen = 'journey';
   const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* storage blocked */ } };
   const log = { banners: [], status: [] };
@@ -6032,20 +7137,22 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     saveUi();
     for (const [key, , sel] of SCREENS) $(sel).hidden = key !== k || (k === 'play' && (ui.song || ui.mel));
     $('#songPlay').hidden = k !== 'play' || !ui.song;
-    $('#melPlay').hidden = k !== 'play' || !ui.mel || ui.song;
+    const own = k === 'play' && !ui.song && ui.mel ? OWN[ui.mel][1] : null;
+    for (const sel of ['#clPlay', '#melPlay', '#chPlay', '#nxPlay']) $(sel).hidden = sel !== own;
+    if (own === '#nxPlay') SLP.earNext.shown();
     for (const b of document.querySelectorAll('.tabs button[data-screen]')) b.setAttribute('aria-selected', String(b.dataset.screen === k));
     $('#etmMain').scrollTop = 0;
     renderAll();
     // the keys go to the drill: from a tab button, focus moves to Start (Space / Enter start it, as in the Ear tab)
     const a = document.activeElement;
-    if (k === 'play' && a && a.closest && a.closest('.tabs, .j-links')) $(ui.song ? '#sgStart' : ui.mel ? '#mlStart' : '#tonStart').focus({ preventScroll: true });
+    if (k === 'play' && a && a.closest && a.closest('.tabs, .j-links')) $(ui.song ? '#sgStart' : ui.mel ? OWN[ui.mel][2] : '#tonStart').focus({ preventScroll: true });
   }
   const stageName = (id) => { const s = (T().STAGES || []).find((x) => x.id === id); return s ? s.name : id; };
   function where() {
     const ex = E().exercise;
-    if (ui.screen === 'play') return E().running || S6().running || M().running ? 'Playing' : '';
+    if (ui.screen === 'play') return E().running || S6().running || busy() ? 'Playing' : '';
     if (S6().running) return stageName('song') + ' is playing';
-    if (M().running) return stageName(M().mode) + ' is playing';
+    if (busy()) return stageName(busyId()) + ' is playing';
     return E().running ? stageName(ex) + ' is playing' : '';
   }
 
@@ -6084,11 +7191,17 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function startStage(id) {
     // In the song opens ready, not started: earbuds in first, and Start asks for the microphone
-    if (id === 'song') { E().stop(); M().stop(); ui.song = true; ui.mel = false; show('play'); $('#sgStart').focus({ preventScroll: true }); return; }
+    if (id === 'song') { E().stop(); quietMods(); ui.song = true; ui.mel = false; show('play'); $('#sgStart').focus({ preventScroll: true }); return; }
     S6().stop();
     ui.song = false;
-    if (LINES2.includes(id)) { E().stop(); ui.mel = id; M().setMode(id); show('play'); if (!M().running) M().start(); return; }
-    M().stop();
+    if (OWN[id]) {
+      const x = OWN[id][0]();
+      E().stop(); quietMods(x); ui.mel = id; if (x === M()) M().setMode(id);
+      show('play');
+      if (!x.running) x.start();
+      return;
+    }
+    quietMods();
     ui.mel = false;
     E().setPref('exercise', id);
     show('play');
@@ -6138,8 +7251,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       const set = t.workingSet(st, c), nx = (t.JOIN_ORDER || []).find((d) => !set.includes(d));
       if (nx) ahead.push('join:' + c + ':' + nx);
     }
-    if (t.nextTension && t.nextTension(st)) ahead.push('colour:' + t.nextTension(st));   // the next Colours tension (2026-12-10)
-    for (const id of ['stage:keep', 'stage:kelly', 'kelly:bar6', 'warm:5', 'home:first', 'support:light', 'support:none']) ahead.push(id);
+    const nt = SLP.chordEar.GROUPS.slice(SLP.earColours.debug.open).find((g) => g.ms && !done.includes(g.ms));   // the next Colours tension
+    if (nt) ahead.push(nt.ms);
+    for (const id of ['stage:keep', 'stage:kelly', 'kelly:bar6', 'changes:line', 'warm:5', 'home:first', 'support:light', 'support:none']) ahead.push(id);
     ah.textContent = '';
     for (const id of ahead) if (!done.includes(id)) ah.append(h('li', {}, h('span', { class: 'k', text: '◇' }), h('span', { text: msText(id) })));
   }
@@ -6183,12 +7297,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (nm.textContent !== t) nm.textContent = t;
     $('#tonHands').title = ex === 'keep' ? 'Hands-free: the tonic, notes with no drone, now and then "Sing 1"; the app answers by itself. Nothing is recorded'
       : 'Hands-free: the app asks and answers by itself. Note, silence to say it, then Walk home and the number spoken. Nothing is recorded';
-    for (const b of document.querySelectorAll('.tabs button[data-screen="play"]')) b.classList.toggle('running', E().running || S6().running || M().running);
+    for (const b of document.querySelectorAll('.tabs button[data-screen="play"]')) b.classList.toggle('running', E().running || S6().running || !!busy());
     const w = where();
     if ($('#etmWhere').textContent !== w) $('#etmWhere').textContent = w;
   }
   function renderAll() {
-    E().render(); S6().render(); M().render();
+    E().render(); S6().render(); for (const x of MODS()) x.render();
     renderJourney(); renderMap(); renderMilestones();
     if (ui.screen === 'settings') renderSync();
     renderPlayBits();
@@ -6200,7 +7314,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (ui.screen !== 'play') return;
-    if ((ui.song ? S6() : ui.mel ? M() : E()).key(e)) e.preventDefault();
+    if ((ui.song ? S6() : ui.mel ? OWN[ui.mel][0]() : E()).key(e)) e.preventDefault();
   }
 
   function init() {
@@ -6212,8 +7326,10 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       settingsOpen: () => ui.screen === 'settings',
       onRender: () => renderPlayBits() });
     S6().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
-    M().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
-    if (ui.mel) M().setMode(ui.mel);
+    for (const x of MODS()) x.init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
+    if (ui.mel === 'melodies' || ui.mel === 'kelly') M().setMode(ui.mel);
+    // Colours has its own screen since 2026-12-22: the old listening run is not opened here any more
+    if (E().exercise === 'colours') { E().setPref('exercise', 'name'); if (!ui.song && !ui.mel) ui.mel = 'colours'; }
     $('#etmToSettings').addEventListener('click', () => show('settings'));
     for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => show(b.dataset.go));
     $('#etmMapCtx').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) { ui.mapCtx = b.dataset.v; saveUi(); renderMap(); } });
