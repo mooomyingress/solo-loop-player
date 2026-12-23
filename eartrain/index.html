@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nDq5W1Z/QmPJ/ZZNKLpAAdejFu4BXAtiplitH+7dYeE='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8k7qDMTNOrXVnCB/G+f13are68N3VebT3dN2ORhHUR4='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -6878,8 +6878,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * in Color": each chord tone is its own colour over the sounding chord). It replaces, in this app only, the old listening run of
  * tensions (SLP.earTonal's 'colours'; Solo Loop Player's Ear tab still has it). Music: SLP.chordEar (pure).
  *
- * A chord sounds, then one note over it: he names its degree over THAT chord (the root moves every four questions; the chord's name
- * is on screen, never the note). First 1 3 5 7 of maj7, then of 7, m7 and m7b5, then one tension at a time; each new group is
+ * A chord sounds, then one note over it: he names its degree over THAT chord (the root moves every four questions; the chord's
+ * quality is on screen, never its root or the note). First 1 3 5 7 of maj7, then of 7, m7 and m7b5, then one tension at a time; each new group is
  * shown once with its numbers. A group opens the next one when it is felt (chooser: Auto, one chord only, or everything).
  * Right: green, a tension or a 7 moves to where it leans, and the next. A miss: his note, the real one, then on; the same
  * question comes back after two others. Every reveal shows the number. Progress: the engine's contexts 'c-maj7' … (synced), its
@@ -6899,7 +6899,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const save = K.store('eartrain.colours', prefs, (o, p) => { if (SETS.some((x) => x[0] === o.set)) p.set = o.set; if (o.open >= 1 && o.open <= C().GROUPS.length) p.open = Math.round(o.open); });
   const ses = { on: false, gen: 0, timers: [], phase: 'idle', q: null, n: 0, left: 0, pick: null, right: null, lit: null, litT: '', again: [], back: false, answerT: 0, helped: false, msg: '', rng: null };
   const k = K.kit(ses, () => api);
-  const deg = (semi) => T().degOf(semi), sym = (q) => T().keyName(q.root) + C().KINDS[q.kind].sym;
+  const deg = (semi) => T().degOf(semi), sym = (q) => (q.kind === '7' ? 'dominant 7' : C().KINDS[q.kind].sym);   // the quality only, never the root's name (owner 2026-12-23)
   const openNow = () => (prefs.set === 'auto' ? prefs.open = C().opened(E().getState(), prefs.open) : prefs.set === 'tones' ? 4 : C().GROUPS.length);
   const only = () => (['maj7', '7', 'm7', 'm7b5'].includes(prefs.set) ? prefs.set : null);
   // one chord only: its own tones first, its tensions as they are felt
