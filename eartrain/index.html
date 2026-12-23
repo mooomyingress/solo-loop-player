@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8k7qDMTNOrXVnCB/G+f13are68N3VebT3dN2ORhHUR4='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VJeuOcr4XyC0K2vc2F3MhSUDyzW2+37XHidq34GuYBE='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -6024,7 +6024,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * it should have been").
  *
  * The keyboard tells the truth in time with the sound:
- *   note(pad, { deg, hi, role, say, burst })   a key goes down as its note sounds. role 'you' = his answer (hollow, chip "you"),
+ *   note(pad, { deg, hi, role })   a key goes down as its note sounds. role 'you' = his answer (hollow, chip "you"),
  *        'real' = the right one (its colour; after a 'you' the chip "it was" and an arc from his key), 'walk' = a step on the way
  *   path(pad, a, b)   the melody's line between two keys · clear(pad) the marks go (the next question)
  *   tap(pad, deg, hi, to)   his answer flies from the key to its place · tonal() Name it and Keep the key, from the shared
@@ -6080,19 +6080,6 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       round(x, y, w, len, 6);
       if (hollow) { g.strokeStyle = c; g.lineWidth = 2; g.setLineDash([5, 4]); g.stroke(); } else { g.fillStyle = c; g.fill(); }
     });
-  }
-  function burst(key, col) {
-    const k = box(key);
-    if (!k) return;
-    const x = k.left + k.width / 2, y = k.top + 6, c = col || colOf(key);
-    for (let i = 0; i < 16; i++) {
-      const a = -Math.PI / 2 + (i / 15 - 0.5) * 2.1, v = 150 + 150 * Math.random(), s = 2 + 2.5 * Math.random(), up = i % 3 === 0;
-      add(700 + 300 * Math.random(), (p, t) => {
-        g.globalAlpha = 1 - p * p; g.fillStyle = up ? ink() : c;
-        g.translate(x + Math.cos(a) * v * t, y + Math.sin(a) * v * t + 330 * t * t); g.rotate(a + t * 5);
-        g.fillRect(-s / 2, -s * 1.6, s, s * 3.2);
-      });
-    }
   }
   // a point of light with a tail, along an arc
   function comet(ax, ay, bx, by, col, dur, done) {
@@ -6171,7 +6158,6 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         arc(P, you, b, 'miss');
       }
       riser(b, false);
-      if (o.burst) burst(b);
     } else riser(b, false);
     press(b);
   }
@@ -6204,7 +6190,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         for (const o of s.order || []) {
           // until his note has sounded the right key stays dark (the shared module lights it from the start)
           if (o.what === 'pick' && miss) { $('#tonPad').dataset.now = 'you'; ringYou('#tonPad', T().LABEL(s.pick)); at(o.t, () => note('#tonPad', { deg: s.pick, hi: s.pickHi, role: 'you' })); }
-          if (o.what === 'note') at(o.t, () => note('#tonPad', { deg: s.q.deg, hi: s.right && s.pickHi, role: 'real', burst: s.right && !s.hands }));
+          if (o.what === 'note') at(o.t, () => note('#tonPad', { deg: s.q.deg, hi: s.right && s.pickHi, role: 'real' }));
         }
       }
     }
@@ -6632,7 +6618,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       SLP.fx.clear('#mlPad'); drawn(i);
       const pk = ses.picks[i], miss = ses.marks && ses.marks[i] === false;
       if (miss) SLP.fx.note('#mlPad', { deg: pk.deg, hi: pk.hi, role: 'you' });
-      SLP.fx.note('#mlPad', { deg: n.deg, hi: hiOf(n), role: 'real', burst: ses.right === true && i === notes.length - 1 });
+      SLP.fx.note('#mlPad', { deg: n.deg, hi: hiOf(n), role: 'real' });
     }));
     later(st + ses.mel.dur + 0.15, () => {
       ses.lit = null;
@@ -6995,7 +6981,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     for (const [x, s] of lit) k.later(st + x + SLP.fx.lat(), () => { ses.lit = s; ses.bloom = (ses.bloom || 0) + 1; render(); });
     // on the keys, as they sound: his note, the real one, and where it leans
     if (pick != null && !right) { $('#clPad').dataset.now = 'you'; k.later(st + 0.05 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), role: 'you' })); }
-    lit.forEach(([x, s], i) => k.later(st + x + 0.02 + SLP.fx.lat(), () => { SLP.fx.note('#clPad', { deg: deg(s), role: i ? 'walk' : 'real', burst: right && !i }); if (i) SLP.fx.path('#clPad', { deg: deg(lit[i - 1][1]) }, { deg: deg(s) }); }));
+    lit.forEach(([x, s], i) => k.later(st + x + 0.02 + SLP.fx.lat(), () => { SLP.fx.note('#clPad', { deg: deg(s), role: i ? 'walk' : 'real' }); if (i) SLP.fx.path('#clPad', { deg: deg(lit[i - 1][1]) }, { deg: deg(s) }); }));
     k.later(st + t + (right ? 0.15 : 0.7), onward);
     render();
   }
