@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+e1c0RDNf1j+tTyLqZvmjO3K95Kof0TZHDVqf215vms=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ntxTXWoR43GXTKIlTp32vlxuhrXcZpzurYe8pAErvns=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -962,7 +962,7 @@ html:not(.is-phone) #peekBtn { display: none; }
   html.fullh, html.fullh body { height: var(--app-h); min-height: var(--app-h); }
   html.fullh .app { position: absolute; top: 0; left: 0; right: 0; bottom: auto; height: var(--app-h); }
   /* the translucent status bar of the installed app: its strip is painted (white clock and battery stay readable) */
-  .app::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: var(--sa-t); background: var(--statusbar); z-index: 35; pointer-events: none; }
+  .app::before { content: ""; position: fixed; left: 0; right: 0; top: var(--kb-shift, 0px); height: var(--sa-t); background: var(--statusbar); z-index: 35; pointer-events: none; }
   .phone-only { display: inline-flex; }
   button, .btn { height: 44px; padding: 0 12px; font-size: 15px; border-radius: 8px; gap: 6px; }
   .app input[type="text"], .app input[type="number"], .app input[type="password"], .app select, .app textarea { font-size: 16px; }
@@ -1403,7 +1403,7 @@ html:not(.is-phone) #peekBtn { display: none; }
   #barNum { min-width: 64px; }
   #bpm { width: 84px !important; } #bpc, #bpb, #formChoruses { width: 64px; }
   .chords-l select { width: 70px; height: 44px; font-size: 16px; }
-  #chordText { height: 104px; }
+  #chordText { height: 104px; font-size: 16px; } /* under 16 px iOS zooms the page into the field (every text field on a phone) */
   #gridNone .ctl { flex-wrap: wrap; }
   .barline { flex-wrap: wrap; }
 }
@@ -18752,6 +18752,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
  *                      a row turns it on); selUpdate(v) refreshes the selection bar from the page's model
  *   measure()          full-screen sizing (--app-h, --panel-h, html.fullh) on resize / orientationchange / pageshow /
  *                      visibilitychange / visualViewport and 0.12 / 0.5 / 1.5 s after each (iOS launch heights are wrong)
+ *   (keyboard)         a field the keyboard would cover: the app moves up (reveal(), --kb-shift)
  * A tap on a greyed control shows its explanation (its title) on the status line, since a touch screen has no hover tooltips.
  */
 (() => {
@@ -18877,9 +18878,12 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
   // An installed iPhone app (standalone, black-translucent status bar) can report a layout viewport that is shorter than the
   // screen by the status bar (the app was 59 px short and left an empty band under the tab bar). When it is, the app is sized
   // to the screen. Elsewhere (Safari tab, desktop emulation) nothing is set and `position: fixed; inset: 0` does the job.
-  let latch = null, applied = null, panelApplied = null;
+  let latch = null, applied = null, panelApplied = null, measuredW = 0;
   function measure() {
     const root = document.documentElement;
+    // typing: the viewport is short because of the keyboard, not because of the screen; the layout stays as it is
+    if (on && typing() && measuredW === root.clientWidth) { reveal(); return; }
+    measuredW = root.clientWidth;
     if (!on) { latch = null; applied = null; panelApplied = null; root.style.removeProperty('--app-h'); root.style.removeProperty('--panel-h'); root.classList.remove('fullh'); return; }
     const standalone = navigator.standalone === true || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
     const vv = window.visualViewport;
@@ -18909,6 +18913,48 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     const avail = H - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
     const panel = avail >= 735 ? 316 : avail >= 690 ? 272 : 228;
     if (root.style.getPropertyValue('--panel-h') !== panel + 'px') root.style.setProperty('--panel-h', panel + 'px');
+  }
+
+  // ---------- the keyboard ----------
+  // (2026-12-24, his recording: the number pad covered the loop's End field, and pulling the page up snapped back.) iOS lays the
+  // keyboard over the page and scrolls the page to show the field; this page undoes every scroll (above), so the field stayed
+  // hidden. While a field has the focus and the keyboard hides it, the whole app moves up by just enough (--kb-shift); it goes
+  // back when the field is left. One rule for every text field, whichever panel or menu it is in.
+  const NO_KB = ['range', 'checkbox', 'radio', 'file', 'button', 'submit', 'color'];
+  function typing() {
+    const a = document.activeElement;
+    return a && ((a.tagName === 'INPUT' && !NO_KB.includes(a.type)) || a.tagName === 'TEXTAREA') && $('#app').contains(a) ? a : null;
+  }
+  let shift = 0;
+  function reveal(settled) {
+    const el = on ? typing() : null, vv = window.visualViewport, app = $('#app');
+    let want = 0;
+    if (el && vv) {
+      if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+      const a = app.getBoundingClientRect(), r = el.getBoundingClientRect(), top = r.top - a.top, bottom = r.bottom - a.top;
+      // right after the scroll is undone iOS still reports the old offset: it counts only once things are quiet
+      const from = settled === true ? vv.offsetTop : 0, pad = parseFloat(getComputedStyle(app).paddingTop) || 0;
+      want = Math.max(0, Math.round(Math.min(bottom + 14 - (from + vv.height), top - pad - 6 - from))); // a tall field: its top
+    }
+    if (want === shift) return;
+    shift = want;
+    app.style.transform = want ? 'translateY(' + -want + 'px)' : '';
+    if (want) app.style.setProperty('--kb-shift', want + 'px'); else app.style.removeProperty('--kb-shift');
+  }
+  // the keyboard's arrows can go to a field that its panel has scrolled out of sight
+  function intoPanel(el) {
+    for (let n = el.parentElement; n && n.id !== 'app'; n = n.parentElement) {
+      if (n.scrollHeight <= n.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(n).overflowY)) continue;
+      const b = n.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (r.bottom > b.bottom - 6) n.scrollTop += r.bottom - b.bottom + 6;
+      if (r.top < b.top + 6) n.scrollTop -= b.top + 6 - r.top;
+    }
+  }
+  function keyboardInit() {
+    const soon = () => { reveal(); for (const ms of [80, 350, 800]) setTimeout(() => reveal(true), ms); };
+    document.addEventListener('focusin', () => { const el = on && typing(); if (el) { intoPanel(el); soon(); } });
+    document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) { reveal(); if (on) measure(); } }, 60));
+    if (window.visualViewport) for (const t of ['resize', 'scroll']) visualViewport.addEventListener(t, () => { if (on && (shift || typing())) soon(); });
   }
 
   // ---------- Select mode (Phrases tab) ----------
@@ -19053,6 +19099,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     if (window.visualViewport) visualViewport.addEventListener('resize', measure);
     // the document is never scrolled (html.fullh is taller than the layout viewport): a scroll iOS makes anyway is undone
     window.addEventListener('scroll', () => { if (on && (window.scrollY || window.scrollX)) window.scrollTo(0, 0); }, { passive: true });
+    keyboardInit();
     setTimeout(later, 0);
     document.addEventListener('touchend', greyTap, true);
     document.addEventListener('pointerup', greyTap, true);
