@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the sync API
      (api.github.com, only used with a token saved), Blob-URL workers, inline styles, data:/blob: media and images. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gXEQtZpF7eV8q1x2JWAJiGu6ZMnVU4I+cEWW3yCAH9c=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+e1c0RDNf1j+tTyLqZvmjO3K95Kof0TZHDVqf215vms=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="slp-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1256,6 +1256,9 @@ html:not(.is-phone) #peekBtn { display: none; }
   .panel-head h2 { font-size: 15px; }
   .panel-foot { padding: 6px 8px; gap: 6px; }
   .panel-foot button, .panel-head button { padding: 0 11px; }
+  .panel.loops .panel-foot { flex-wrap: nowrap; }
+  .panel.loops .panel-foot button { flex: 1 1 auto; min-width: 0; padding: 0 4px; white-space: nowrap; justify-content: center; text-align: center; }
+  .panel.loops .panel-foot button .ic { display: none; }
   .meta { font-size: 13px; }
   .list { padding: 4px 6px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .row { height: 44px; padding: 0 8px; gap: 10px; border-radius: 8px; font-size: 15px; }
@@ -1725,6 +1728,7 @@ html:not(.is-phone) #peekBtn { display: none; }
       <ol class="list" id="loopList"></ol>
       <div class="panel-foot">
         <button type="button" id="loopAdd" title="Add a loop at the playhead"><svg class="ic" aria-hidden="true"><use href="#i-add"/></svg>Add</button>
+        <button type="button" id="loopWhole" title="Add a loop of the whole song, from its first second to its last"><svg class="ic" aria-hidden="true"><use href="#i-whole"/></svg>Whole song</button>
         <button type="button" id="loopDup" title="Duplicate the selected loop"><svg class="ic" aria-hidden="true"><use href="#i-dup"/></svg>Duplicate</button>
         <button type="button" id="loopDel" title="Delete the selected loop (two clicks)"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
       </div>
@@ -8153,7 +8157,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
  * Songs          addSong({title, artist, audioName, duration}) → song · renameSong(id, title, artist?)
  *                removeSong(id) → bool (never the last one; also deletes its audio) · setActive(id)
  *                updateSong({audioName, duration, sourceDuration, title, artist}) · setRate(r) · setLoopOn(on)
- * Loops          selectLoop(id) · addLoop({name, a, b}) → loop · duplicateLoop(id) → loop
+ * Loops          selectLoop(id) · addLoop({name, a, b, phrases?}) → loop · duplicateLoop(id) → loop
  *                removeLoop(id) → bool (never the last one) · updateLoop(id, {name, a, b, phraseSensitivity, onsets})
  *                A/B are clamped: a ≥ 0, b ≤ song duration (if known), b − a ≥ 0.05.
  * Phrases        setPhrases(loopId, list, {keepManual}) · addPhrase(loopId, {a, b, name}) → phrase
@@ -9242,7 +9246,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     const f = fields || {};
     const a = num(f.a, 0);
     const b = num(f.b, a + 8) > a ? num(f.b, a + 8) : a + 8; // an end at or before the start: 8 s (never a null loop)
-    const l = normLoop({ name: f.name || 'Loop ' + (s.loops.length + 1), a, b }, songMax(s));
+    const l = normLoop({ name: f.name || 'Loop ' + (s.loops.length + 1), a, b, phrases: f.phrases }, songMax(s));
     l.pos = s.loops.reduce((m, x) => Math.max(m, x.pos), -1) + 1;
     record('add loop "' + l.name + '"');
     s.loops.push(l);
@@ -10932,7 +10936,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
   let held = null; // the speed still playing while the render for `rate` is prepared (buffer playback only), else null
   const PAD = 4; // default render padding (s) when setLoop gets no region
   const practice = { gap: 0, leadIn: 0, leadOut: 0, gapGrid: false };
-  const cfg = { pvWorkerSource: null, pvWorkerUrl: null, cacheBytes: CACHE_BYTES, decode: true, musicGain: 1, presetRates: [], freshCtx: false, stallMs: 0 };
+  const cfg = { pvWorkerSource: null, pvWorkerUrl: null, cacheBytes: CACHE_BYTES, decode: true, maxRenderBytes: Infinity, musicGain: 1, presetRates: [], freshCtx: false, lateSeek: false, stallMs: 0 };
   const click = { beats: null, volume: 0.5, when: 'always', countIn: null };
   const drop = { holes: null, fadeOut: 0.12, fadeIn: 0.04 };
   const fill = { holes: false, turn: false }; // Bass & drums (setFill)
@@ -11022,6 +11026,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     const old = ctx;
     stopAllPasses();
     scrubStop();
+    try { if (master) master.disconnect(); } catch (e) { /* not connected */ } // silent even if close() hangs
+    sounding.clear();
     ctx = null; ctxSuspect = false;
     getCtx();
     ctxCount++;
@@ -11047,6 +11053,30 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     try { audio.preservesPitch = true; } catch (e) { /* older browser */ }
   }
   applyMediaRate();
+  // The element sounds only between mediaPlay() and mediaStop() (2026-12-24). iOS can start an interrupted element again by
+  // itself when the interruption ends, by then under buffer playback or a paused player. pause() is called even when the
+  // element says it is paused: during an interruption that is what tells iOS not to resume it. Muted: silent in any case.
+  let mediaOn = false, mediaStrays = 0;
+  // cfg.lateSeek (the phone, 2026-12-24): in iPhone WebKit a seek made before the element's first play() never ends — `seeking`
+  // stays true, the clock stands still and later seeks change nothing (iOS 26.5 simulator, a bare page too; load() clears it).
+  // The wanted position therefore waits in mediaWant until the first play().
+  let primed = false;
+  function mediaPlay() {
+    mediaOn = true;
+    audio.muted = false;
+    const p = audio.play();
+    if (!primed) { primed = true; if (mediaWant && !mediaWant.applied) applyMediaSeek(); }
+    if (p) p.catch((e) => {
+      if (!cfg.lateSeek || !e || e.name !== 'NotAllowedError') return;
+      if (mediaWant) mediaWant.applied = 0; // refused (not from a tap): as before the first play
+      primed = false;
+      audio.load();
+    });
+  }
+  function mediaStop() { mediaOn = false; audio.pause(); audio.muted = true; }
+  function mediaGuard() { if (!mediaOn && !probing && !audio.paused) { mediaStrays++; mediaStop(); } }
+  audio.addEventListener('play', mediaGuard);
+  audio.addEventListener('playing', mediaGuard);
   // The wanted media position: set now if the element can seek, re-applied when metadata / data arrive, and verified on
   // every tick for SEEK_CHECK ms after it was applied (iOS ignores or undoes a seek on an element without metadata).
   const SEEK_CHECK = 2000;
@@ -11058,7 +11088,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     applyMediaSeek();
   }
   function applyMediaSeek() {
-    if (!mediaWant || audio.readyState < 1) return; // HAVE_NOTHING: setting currentTime now is lost on iOS
+    if (!mediaWant || audio.readyState < 1 || (cfg.lateSeek && !primed)) return; // HAVE_NOTHING: setting currentTime now is lost on iOS
     try { audio.currentTime = mediaWant.t; mediaWant.applied = performance.now(); } catch (e) { /* not seekable yet */ }
   }
   // Called from the tick / timeupdate: re-assert a seek that did not take (the element sits far from where it should be).
@@ -11098,6 +11128,33 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
   // 'continue' = a bar gap with clicks on (the song's own following beats). The pass before a ghost is
   // `paired`: it fires no 'pass' event; the ghost does, so a pass and its gap count once.
   let bufPlaying = false, pausedAt = 0;
+  // (2026-12-24, his iPhone recording: the song went on under a paused player, and Play laid a second copy over it.) Every
+  // recording / band source that was started is kept here until it ends. One that belongs to no scheduled pass 100 ms after
+  // it was let go is cut out of the graph: whatever the phone did with its stop(), it cannot be heard.
+  const sounding = new Set(); // {node, out (its last GainNode), left (performance.now() when it was let go) | 0}
+  const STRAY_MS = 100;
+  let sweepTimer = null, strays = 0;
+  function sound(node, out) {
+    const o = { node, out, left: 0 };
+    sounding.add(o);
+    return () => sounding.delete(o);
+  }
+  function sweep() {
+    sweepTimer = null;
+    const now = performance.now();
+    let more = false;
+    for (const o of sounding) {
+      if (passes.some((p) => p.node === o.node || p.bnode === o.node)) { o.left = 0; continue; }
+      if (!o.left) o.left = now;
+      if (now - o.left < STRAY_MS) { more = true; continue; }
+      strays++;
+      try { o.node.stop(); } catch (e) { /* already stopped */ }
+      try { o.out.disconnect(); } catch (e) { /* already out */ }
+      sounding.delete(o);
+    }
+    if (more) sweepSoon();
+  }
+  function sweepSoon() { if (!sweepTimer) sweepTimer = setTimeout(sweep, STRAY_MS + 20); }
   let passes = [];            // scheduled passes, oldest first
   let pendingWhen = null;     // boundary kept when every scheduled pass was dropped
   let epoch = 0, count = 0, heard = 0;
@@ -11221,7 +11278,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     g.gain.setValueAtTime(1, when + dur - f);
     g.gain.linearRampToValueAtTime(0, when + dur);
     node.start(when, off, dur);
-    node.onended = () => { node.disconnect(); g.disconnect(); hg.disconnect(); };
+    const over = sound(node, hg);
+    node.onended = () => { over(); node.disconnect(); g.disconnect(); hg.disconnect(); };
     const s1 = s0 + dur * src.rate;
     // start: where a whole pass of this span begins (s0 is later when playback started or resumed mid-range)
     const p = { when, end: when + dur, s0, s1, pe: dur === full ? end : s1, start, pa, pb, rate: src.rate, kind: src.kind, epoch, node, gain: g,
@@ -11260,7 +11318,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     bg.gain.linearRampToValueAtTime(0, from + dur);
     bh.gain.value = 0;
     bn.start(from, off, dur);
-    bn.onended = () => { bn.disconnect(); bg.disconnect(); bh.disconnect(); };
+    const over = sound(bn, bh);
+    bn.onended = () => { over(); bn.disconnect(); bg.disconnect(); bh.disconnect(); };
     p.bnode = bn; p.bgain = bg; p.bhole = bh; p.bfill = false;
     return true;
   }
@@ -11426,7 +11485,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     gn.gain.setValueAtTime(1, from + dur - Math.min(FADE, dur / 4));
     gn.gain.linearRampToValueAtTime(0, from + dur);
     node.start(from, off, dur);
-    node.onended = () => { node.disconnect(); gn.disconnect(); };
+    const over = sound(node, gn);
+    node.onended = () => { over(); node.disconnect(); gn.disconnect(); };
     g.node = node; g.gain = gn;
     return true;
   }
@@ -11466,6 +11526,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     if (ctx) for (const p of passes) stopPass(p, at != null && p.when < ctx.currentTime ? at : ctx.currentTime, len);
     passes = [];
     pendingWhen = null;
+    if (sounding.size) sweepSoon();
   }
   // Drop passes that have not started; the next tick reschedules them with the current settings,
   // from the same boundary. This is how changes "take effect at the next pass boundary".
@@ -11492,6 +11553,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
   // continuous: playback is already audible at song time s0 (handover from media, speed change),
   // so the first pass starts where that playback will be when the pass becomes audible.
   function startPasses(s0, continuous) {
+    if (!curSrc()) { toMedia(s0, true); return; } // no render at this speed (any more): rough playback, as at a pass boundary
     if (staleCtx()) freshCtx();
     const c = getCtx();
     if (c.state !== 'running') c.resume().catch(() => {});
@@ -11591,11 +11653,11 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     mode = 'media';
     mediaGapUntil = 0;
     seekMedia(t);
-    if (play) { audio.play().catch(() => {}); ticker.start(); }
+    if (play) { mediaPlay(); ticker.start(); } else mediaStop();
     emitState();
   }
   function toBuffer(t, play, continuous) {
-    if (!audio.paused) audio.pause();
+    mediaStop();
     mediaGapUntil = 0;
     mode = 'buffer';
     if (play) startPasses(t, continuous);
@@ -11607,7 +11669,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
   function wrapMedia() {
     const s = bounds().start;
     if (canBuffer()) toBuffer(s, true);
-    else { seekMedia(s); audio.play().catch(() => {}); }
+    else { seekMedia(s); mediaPlay(); }
   }
   function checkLoop() {
     if (mode !== 'media') return;
@@ -11625,7 +11687,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
       if (mode !== 'media' || audio.paused) return;
       const { end, start } = bounds();
       const g = gapSeconds((end - start) / rate);
-      if (g > 0) { audio.pause(); mediaGapUntil = performance.now() + g * 1000; emitState(); } else wrapMedia();
+      if (g > 0) { mediaStop(); mediaGapUntil = performance.now() + g * 1000; emitState(); } else wrapMedia();
       return;
     }
     mediaLastT = t;
@@ -11724,10 +11786,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
       stopAllPasses();
       bufPlaying = false;
       watch = null;
-    } else {
-      mediaGapUntil = 0;
-      audio.pause();
-    }
+    } else mediaGapUntil = 0;
+    mediaStop(); // in buffer mode too: nothing sounds after Pause
     ticker.stop();
     if (held != null) { held = null; sync(); } // paused while holding: the next Play uses the current speed's path
     emitState();
@@ -11750,7 +11810,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
       const playing = isPlaying();
       mediaGapUntil = 0;
       seekMedia(t);
-      if (playing && audio.paused) audio.play().catch(() => {});
+      if (playing && audio.paused) mediaPlay();
     }
     sync();
   }
@@ -12095,6 +12155,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
 
   function requestNeeded() {
     const g = region(), key = keyOf(g.a, g.b, rate);
+    // (2026-12-24, "Whole song" on the phone) a render bigger than the page can hold: the browser's own slowdown instead
+    if (estBytes(g, rate) > cfg.maxRenderBytes) { failed.add(key); return; }
     if (cache.has(key) || failed.has(key)) return; // (a render that merely covers what plays: this one still follows)
     if (neededKey === key && ((job && job.key === key) || renderTimer)) return;
     neededKey = key;
@@ -12270,7 +12332,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     bufPlaying = false;
     mediaGapUntil = 0;
     ticker.stop();
-    audio.pause();
+    mediaStop();
     if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; audio.removeAttribute('src'); audio.load(); }
     killWorker();
     clearTimeout(renderTimer); renderTimer = null;
@@ -12289,6 +12351,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     srcFile = file;
     fileName = file.name || 'audio file';
     audio.src = objectUrl;
+    primed = false;
     applyMediaRate();
     // first metadata: the loop start, unless a seek was asked for meanwhile (then the generic handler re-applies that one)
     audio.addEventListener('loadedmetadata', () => { if (token === loadToken && mode === 'media' && !mediaWant) seekMedia(loop.a); }, { once: true });
@@ -12401,7 +12464,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     get span() { const b = bounds(); return { start: b.start, end: b.end }; },
     get region() { return region(); },
     get stats() { return { rendersStarted: stats.rendersStarted, rendersDone: stats.rendersDone, cache: { keys: [...cache.keys()], bytes: cacheBytes }, passes: passLog.slice(),
-      ghosts: ghostLog.slice(), clicks: clickLog.slice(), holes: holeLog.slice(), holeP, scrubSnippets: scrubCount, scrubLive: scrubNodes.size,
+      ghosts: ghostLog.slice(), clicks: clickLog.slice(), holes: holeLog.slice(), holeP, scrubSnippets: scrubCount, scrubLive: scrubNodes.size, sounding: sounding.size, strays, mediaStrays,
       queue: queue.map((j) => j.key), job: job ? { key: job.key, needed: !!job.needed } : null, presets: lastPresets, presetPending: !!presetTimer, seekFixes,
       cacheCap: cfg.cacheBytes }; },
     get ctx() { return ctx; },
@@ -12795,8 +12858,12 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     return m + ':' + s.padStart(6, '0');
   }
   const fmtLen = (s) => (s < 10 ? s.toFixed(2) : s.toFixed(1)) + ' s';
-  function parseTime(str) {
-    str = String(str).trim();
+  // A phone's number pad has no ":" (2026-12-24): 4.54.0 is 4:54.0 as well, and digits that make no sense as seconds in a
+  // song of `max` s are minutes and seconds (454 in a song of 4:54).
+  function parseTime(str, max) {
+    str = String(str).trim().replace(/,/g, '.');
+    const d = str.match(/^(\d+)\.(\d{2})\.(\d*)$/) || (/^\d{3,4}$/.test(str) && max > 0 && Number(str) > max + 0.5 && str.match(/^(\d+)(\d{2})()$/));
+    if (d && Number(d[2]) < 60) return Number(d[1]) * 60 + Number(d[2] + '.' + (d[3] || '0'));
     const m = str.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);
     if (m) return Number(m[1]) * 60 + Number(m[2]);
     if (/^\d+(\.\d+)?$/.test(str)) return Number(str);
@@ -14394,6 +14461,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     const input = h('input', { type: 'text', class: 'time-in', inputmode: 'decimal', autocomplete: 'off',
       'aria-label': target === 'bar' ? 'Bar line time' : (target === 'loop' ? 'Loop ' : 'Phrase ') + (which === 'a' ? 'start' : 'end'),
       title: 'Type a time like 1:07.467 or 67.467, then Enter' });
+    // the phone: the old time is selected, so the first digit replaces it (its number pad cannot edit "0:08.550")
+    input.addEventListener('focus', () => { if (SLP.pwa && SLP.pwa.mobile) setTimeout(() => { if (document.activeElement === input) input.setSelectionRange(0, input.value.length); }, 60); });
     input.addEventListener('change', () => api.typeEdge(target, which, input.value, input));
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = ''; input.blur(); api.refresh(); } });
     const here = h('button', { type: 'button', class: 'here',
@@ -19288,7 +19357,7 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     checkFile();
     if (mobile) {
       st.cacheBytes = (navigator.deviceMemory >= 8 ? 96 : 60) * 1024 * 1024;
-      E.configure({ cacheBytes: st.cacheBytes, freshCtx: true, stallMs: 900 });
+      E.configure({ cacheBytes: st.cacheBytes, maxRenderBytes: 200 * 1024 * 1024, freshCtx: true, lateSeek: true, stallMs: 900 });
       E.on('stall', onStall);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') { if (!E.state.playing && !st.held) E.releaseAudio(); } else if (!st.held) checkFrozen();
@@ -21077,8 +21146,8 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
       }
     },
     typeEdge(target, which, value, input) {
-      const t = U.parseTime(value);
-      if (!isFinite(t)) { U.status('Use a time like 1:07.467 or 67.467.', true); queue('insp'); return; }
+      const t = U.parseTime(value, E.duration || song().duration || 0);
+      if (!isFinite(t)) { U.status(SLP.pwa.mobile ? 'For 1:07.5 type 1.07.5, or the seconds: 67.5.' : 'Use a time like 1:07.467 or 67.467.', true); queue('insp'); return; }
       if (target === 'bar') setBarLine(barSelIndex(), t);
       else if (target === 'loop') setLoopEdge(which, t, true);
       else if (subNow()) setSubEdge(subNow(), which, t);
@@ -21799,6 +21868,22 @@ SLP.data.more = [{"song":{"uuid":"seed-i-should-care","title":"I Should Care","a
     selectLoop(l.id, false);
     U.prefs.set('inspectorTab', 'loop'); queue('insp');
     setTimeout(() => { $('#loopName').focus(); $('#loopName').select(); }, 0);
+  });
+  // (2026-12-24, his "a new loop which will play the whole song") One tap: 0:00 to the end, called "the whole song". Its phrases
+  // are the ones the other loops have (the shorter loop first, as his own edits are there); only a song without any is analysed.
+  $('#loopWhole').addEventListener('click', () => {
+    if (!needAudio()) return;
+    const d = E.duration, s = song();
+    if (!(d > 0)) return;
+    const have = s.loops.find((l) => l.a <= 0.05 && l.b >= d - 0.05);
+    if (have) { selectLoop(have.id, false); U.status('"' + have.name + '" already plays all of it.'); return; }
+    const phrases = [];
+    for (const l of s.loops.slice().sort((x, y) => (x.b - x.a) - (y.b - y.a))) {
+      for (const p of l.phrases) if (!phrases.some((q) => Math.min(p.b, q.b) - Math.max(p.a, q.a) > 0.02)) phrases.push(Object.assign({}, p, { id: null }));
+    }
+    const l = S.addLoop({ name: 'the whole song', a: 0, b: d, phrases });
+    selectLoop(l.id, false);
+    U.status('Added "the whole song": 0:00 to ' + U.fmt(l.b) + '.');
   });
   $('#loopDup').addEventListener('click', () => { const l = S.duplicateLoop(loop().id); if (l) selectLoop(l.id, false); });
   U.armed($('#loopDel'), 'Click again', () => { const id = loop().id; if (S.removeLoop(id)) selectLoop(loop().id, false); });
