@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tTFmqq7SlFxfFUdl7uw7K5dnLZqDKiLqcUpwlkXpbKc='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K1PKAEkP5dQ4QLgOf4zVvVgCFmBLM7dElnxRqcsNi5k='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5863,10 +5863,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const groupName = (g) => (g.semis.length > 1 ? KINDS[g.kind].sym + ': ' + g.semis.map((s) => label(g.kind, s)).join(' ') : label(g.kind, g.semis[0]) + ' over ' + KINDS[g.kind].sym);
   const rec = (state, kind, semi) => ((((state || {}).degrees || {})[ctx(kind)] || {})[T().degOf(semi)]) || null;
   const felt = (state, g) => { const r = g.semis.map((s) => rec(state, g.kind, s)); return r.every((x) => x && x.n >= 2) && r.reduce((a, x) => a + x.p, 0) / r.length >= 0.8; };
+  // least = what is open already. Only the newest open group has to be felt for the next one; an older chord that got weak does not hold
+  // the new colours back (owner 2026-12-25: his m7b5 did), it is asked more often instead (weak() in ask)
   function opened(state, least) {
-    let n = 1;
+    let n = Math.min(GROUPS.length, Math.max(1, least || 1));
     while (n < GROUPS.length && felt(state, GROUPS[n - 1])) n++;
-    return Math.min(GROUPS.length, Math.max(n, least || 1));
+    return n;
   }
   const tonesOf = (kind, n) => { const s = new Set(); GROUPS.slice(0, n).forEach((g) => { if (g.kind === kind) g.semis.forEach((x) => s.add(x)); }); return Array.from(s).sort((a, b) => a - b); };
   const LEAN = { 1: [0, -1], 2: [0, -1], 5: [7, 1], 6: [7, 1], 8: [7, -1], 9: [7, -1] };
@@ -5905,9 +5907,11 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     let root, kind;
     if (o.chord) ({ root, kind } = o.chord);
     else {
-      // the newest group's chord every second time, else any open one; the root always moves
+      // the newest group's chord every second time, else any open one, the weak ones more; the root always moves
       const newest = use[use.length - 1].kind, kinds = Array.from(new Set(use.map((g) => g.kind)));
-      kind = R() < 0.5 ? newest : kinds[Math.floor(R() * kinds.length)];
+      const weak = kinds.map((kd) => { const p = tonesOf(kd, o.open).map((s) => { const r = rec(o.state, kd, s); return r ? r.p : 0.5; }); return Math.max(0.1, 1.05 - p.reduce((a, b) => a + b, 0) / (p.length || 1)); });
+      kind = newest;
+      if (R() >= 0.5) { let y = R() * weak.reduce((a, b) => a + b, 0); kind = kinds[kinds.length - 1]; for (let i = 0; i < kinds.length; i++) { y -= weak[i]; if (y < 0) { kind = kinds[i]; break; } } }
       do root = Math.floor(R() * 12); while (last && root === last.root);
     }
     const set = Array.from(new Set(use.filter((g) => g.kind === kind).reduce((a, g) => a.concat(g.semis), []))), fresh = use[use.length - 1];
@@ -6030,6 +6034,10 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const keep = { support: st.support, supportN: st.supportN, supportT: st.supportT, recent: (st.recent || []).slice(), confusions: Object.assign({}, st.confusions) };
     const s = t.update(st, { ctx, deg, answer, ms: instant ? 0 : 1e6, now: Date.now() }).state;
     Object.assign(s, keep);
+    // what he took it for, counted in the degree's own entry { miss: { deg: n } }: the engine's list stays the key degrees' own
+    const was = ((st.degrees[ctx] || {})[deg] || {}).miss, miss = Object.assign({}, was), e = s.degrees[ctx][deg];
+    if (answer !== deg) miss[answer] = (miss[answer] || 0) + 1;
+    if (e && Object.keys(miss).length) e.miss = miss;
     s.milestones = had;
     commit(s);
     return s;
@@ -6890,7 +6898,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * Right: green, a tension or a 7 goes home (SLP.chordEar.way: #11, 11 → 5 → the upper 1; 13, b13, 7 → the upper 1; #9 → 3; down: 9, b9 → 1), and the
  * next. A miss: his note, the real one and its way home; then mostly the colour he took it for, on the same chord, and the missed
  * one again after two others. The upper 1 has its own key (keyboard 8); it answers 1 too. Every reveal shows the number. Progress: the engine's contexts 'c-maj7' … (synced), its
- * support, recent run and confusions untouched. Old milestones "New colour: 9 …" come when that tension opens.
+ * support, recent run and confusions untouched; its own mix-ups are counted in each degree's entry (miss). Old milestones "New colour: 9 …" come when that tension opens.
  *
  *   init({ engine, banner, colourOf, onRender }) · start() · stop() · next() · replay() · chord() · answer(deg) · key(e) · render()
  * Preferences (this device): localStorage 'eartrain.colours' { set, open }. */
