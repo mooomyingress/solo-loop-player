@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K1PKAEkP5dQ4QLgOf4zVvVgCFmBLM7dElnxRqcsNi5k='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HfbKFfZBCXzgK0qm/LchilLZu8tg9xQXcqV5Vw3/lGM='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -189,6 +189,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .tm-t.instant { background: color-mix(in srgb, var(--dc) 28%, var(--panel)); }
 .tm-t.felt span, .tm-t.instant span { color: var(--ink); }
 .tm-t.out { opacity: 0.45; border-left-color: var(--line); }
+.tm-t.news { position: relative; z-index: 1; animation: tmNews 1.5s ease-out var(--nd, 0.45s) 1 both; }
+.tm-t.news.down { animation-name: tmNewsDown; }
+@keyframes tmNews { 0% { box-shadow: 0 0 0 0 transparent; } 22% { transform: translateY(-3px) scale(1.07); box-shadow: 0 0 0 2px var(--dc), 0 0 16px 2px color-mix(in srgb, var(--dc) 60%, transparent); }
+  60% { transform: none; box-shadow: 0 0 0 2px var(--dc), 0 0 9px 1px color-mix(in srgb, var(--dc) 35%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes tmNewsDown { 0% { box-shadow: 0 0 0 0 transparent; } 22% { transform: translateY(2px) scale(0.96); box-shadow: 0 0 0 2px var(--dc); } 60% { transform: none; box-shadow: 0 0 0 2px var(--dc); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .tm-t.news, .tm-t.news.down { animation-name: tmNewsCalm; } }
+@keyframes tmNewsCalm { 20%, 70% { box-shadow: 0 0 0 2px var(--dc); } }
 .etm-map .tm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .etm-map .tm-t { padding: 10px 12px; gap: 3px; }
 .etm-map .tm-t b { font-size: 24px; }
@@ -779,7 +786,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         <button type="button" role="radio" aria-checked="true" data-v="drone" title="The degrees heard over the drone (Colours, Name it)">Over the drone</button><button type="button" role="radio" aria-checked="false" data-v="nodrone" title="The degrees heard with no drone (Keep the key)">No drone</button><button type="button" role="radio" aria-checked="false" data-v="melody" title="The degrees named in melodies (Melodies)">In melodies</button>
       </span></div>
       <div class="etm-map"><div class="tm-head"><span class="tm-next" id="etmMapNext"></span></div>
-        <div class="tm-tiles" id="etmMapTiles" role="list" aria-label="How each degree is going (words only)"></div></div>
+        <div class="tm-tiles" id="etmMapTiles" role="list" aria-label="How each degree is going (words only)"></div>
+        <p class="hint" id="etmMapPlan"></p></div>
       <p class="hint">new: not heard enough yet · working it out · felt · instant: felt at once. Dim tiles join the set later.</p>
     </section>
 
@@ -5171,6 +5179,80 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           bed: { on: A.bed.on, t0: A.bed.t0, beat: A.bed.beat, bar: A.bed.bar, midis: A.bed.midis, riding: A.bed.riding, rideHits: A.bed.rideHits } };
       } } };
 })();
+// ---- eartrain/plan.js ----
+/* SLP.plan (EarTrainMine only; owner 2026-12-26: his mix-ups "all over the board, with melodies too", and the questions "should have some
+ * kind of a plan"). Pure, no DOM. Solo Loop Player does not load this file: the shared engine (dsp/tonal.js) stays as it is.
+ *
+ * What it knows: every degree's entry in every stage keeps { miss: { deg: v } }, what he took it for LATELY: +1 for a miss, and every
+ * further answer of that degree fades it (× 0.8), so a mix-up he has solved leaves. (The engine's own list only grows: after some
+ * hundred answers every degree counted as confused and the list stopped steering.) An entry from before starts from that old list.
+ * What it does with it:
+ *   Name it, Keep the key   SLP.tonal.pick gets the recent mix-ups of its stage (those of the other stages at 0.35) for the old list
+ *   Melodies, Kelly         focus(make, …): of eight lines the one with most weak notes and mixed-up notes side by side; 3 in 10 are free
+ *   Colours                 SLP.chordEar.ask reads miss itself, per chord
+ *   mixes(state, ctx) { 'asked>heard': v } · pairs(state, ctx, n) the pairs worked on now [[a, b]] · score(notes, state, ctx) */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  const T = SLP.tonal, base = { update: T.update, pick: T.pick };
+  const KEY = ['drone', 'nodrone', 'melody', 'kelly', 'song'], FADE = 0.8, OTHER = 0.35, SOLID = 0.85, FREE = 0.3, LINES = 8;
+  const entry = (s, ctx, d) => (((s || {}).degrees || {})[ctx] || {})[d] || null;
+  const p = (s, ctx, d) => { const e = entry(s, ctx, d); return e && typeof e.p === 'number' ? e.p : 0.5; };
+  // the old list, 0…1, for a degree of the key not answered since this file exists
+  function before(s, ctx, d) {
+    const c = (s || {}).confusions || {}, out = {};
+    if (!KEY.includes(ctx)) return out;
+    const top = Math.max(4, ...Object.values(c));
+    for (const k of Object.keys(c)) { const [a, b] = k.split('>'); if (a === d && b && c[k] / top >= 0.1) out[b] = c[k] / top; }
+    return out;
+  }
+  const missOf = (s, ctx, d) => { const e = entry(s, ctx, d); return e ? e.miss || before(s, ctx, d) : {}; };
+
+  function update(state, o) {
+    const r = base.update(state, o), ctx = (o && o.ctx) || 'drone', d = T.degOf(T.DEGREES.indexOf(o && o.deg)), e = T.DEGREES.includes(d) && entry(r.state, ctx, d);
+    if (!e || !T.DEGREES.includes(o.deg)) return r;
+    const was = missOf(state, ctx, d), miss = {};
+    for (const k of Object.keys(was)) { const v = Math.round(was[k] * FADE * 1000) / 1000; if (v >= 0.15) miss[k] = v; }
+    if (o.answer != null && o.answer !== d) miss[o.answer] = Math.round(((miss[o.answer] || 0) + 1) * 1000) / 1000;
+    e.miss = miss;
+    return r;
+  }
+  function mixes(state, ctx) {
+    const out = {}, from = KEY.includes(ctx) ? KEY : [ctx];
+    for (const c of from) for (const d of T.DEGREES) {
+      const e = entry(state, c, d), m = c === ctx ? missOf(state, c, d) : (e && e.miss) || {};
+      for (const b of Object.keys(m)) { const k = d + '>' + b; out[k] = (out[k] || 0) + m[b] * (c === ctx ? 1 : OTHER); }
+    }
+    for (const k of Object.keys(out)) out[k] = Math.min(1, out[k]);   // one stubborn pair must not become the whole session
+    return out;
+  }
+  const pick = (state, o) => base.pick(Object.assign({}, state, { confusions: mixes(state, (o && o.ctx) || 'drone') }), o);
+
+  const both = (m, a, b) => (m[a + '>' + b] || 0) + (m[b + '>' + a] || 0);
+  const open = (s, ctx, a, b) => Math.min(p(s, ctx, a), p(s, ctx, b)) < SOLID;
+  function pairs(state, ctx, n) {
+    const m = mixes(state, ctx), set = T.workingSet(state, ctx), out = [];
+    set.forEach((a, i) => set.slice(i + 1).forEach((b) => { const v = both(m, a, b); if (v >= 0.5 && open(state, ctx, a, b)) out.push([a, b, v]); }));
+    return out.sort((x, y) => y[2] - x[2]).slice(0, n || 3).map((x) => x.slice(0, 2));
+  }
+  // how much a line works on what is weak: its degrees' mean weight, and mixed-up notes next to each other
+  function score(notes, state, ctx, m0) {
+    const m = m0 || mixes(state, ctx), ds = Array.from(new Set(notes.map((n) => n.deg)));
+    const w = (d) => { let c = 0; for (const k of Object.keys(m)) { const [a, b] = k.split('>'); if (a === d) c += 0.25 * m[k]; if (b === d) c += 0.1 * m[k]; } return 1 - p(state, ctx, d) + Math.min(0.9, c); };
+    let side = 0;
+    for (let i = 1; i < notes.length; i++) { const a = notes[i - 1].deg, b = notes[i].deg; if (a !== b && open(state, ctx, a, b)) side += 0.6 * Math.min(1, both(m, a, b)); }
+    return ds.reduce((a, d) => a + w(d), 0) / (ds.length || 1) + Math.min(1.2, side);
+  }
+  function focus(make, state, ctx, R) {
+    if (R() < FREE) return make();
+    const m = mixes(state, ctx);
+    let best = null, top = -1;
+    for (let i = 0; i < LINES; i++) { const x = make(), v = score(x.notes, state, ctx, m) + 0.25 * R(); if (v > top) { top = v; best = x; } }
+    return best;
+  }
+  T.update = update; T.pick = pick;
+  SLP.plan = { update, pick, mixes, pairs, score, focus, base };
+})();
 // ---- eartrain/pwa-lite.js ----
 /* SLP.pwa for EarTrainMine (EARTRAIN-SPEC.md): the small part of Solo Loop Player's src/app/pwa.js this app needs, without
  * its loop engine. SLP.earTonal calls hold() / release() exactly as in the Ear tab.
@@ -5895,12 +5977,24 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function voicing(root, kind) {
     return { bass: 36 + mod(root - 36, 12), shell: KINDS[kind].shell.map((x) => 47 + mod(root + x - 47, 12)).sort((a, b) => a - b) };
   }
+  // the short cadence of Melodies (I–IV–V–I) into a new chord, its root as the 1 (owner 2026-12-26). The home chord has the third (and over
+  // m7b5 the fifth) of the chord that comes: a major I in front of a minor chord would put the wrong 3 in his ear
+  function cadence(root, kind) {
+    const r = T().plan.cadence({ keyPc: mod(root, 12), kind: 'triads', tempo: 80, deep: true }), minor = KINDS[kind].shell.includes(3);
+    if (minor) for (const e of r.events) if (e.midis) e.midis = e.midis.map((m) => { const pc = mod(m - root, 12), home = e.t < 0.1 || e.t > 1.7; return pc === 4 || pc === 9 || (pc === 7 && home && kind === 'm7b5') ? m - 1 : m; });
+    return r;
+  }
   const TOP = { low: 71, middle: 74, high: 77 };
   function placed(root, semi, range, last, R) {
     const hi = TOP[range] || TOP.middle, all = [];
     for (let m = 59; m <= hi; m++) if (mod(m - root - semi, 12) === 0) all.push(m);
     const c = all.filter((m) => m !== last);
     return (c.length ? c : all)[Math.floor(R() * (c.length || all.length))];
+  }
+  // how much he took semi for another colour of this chord lately (for that one, or for any): the entry's miss (SLP.plan)
+  function took(state, kind, semi, as) {
+    const m = (rec(state, kind, semi) || {}).miss || {};
+    return as == null ? Object.values(m).reduce((a, b) => a + Math.min(1, b), 0) : Math.min(1, m[T().degOf(as)] || 0);
   }
   function ask(o) {
     const R = o.rng || Math.random, last = o.last || null, groups = GROUPS.slice(0, o.open).filter((g) => !o.only || g.kind === o.only), use = groups.length ? groups : [GROUPS.find((g) => g.kind === o.only) || GROUPS[0]];
@@ -5916,9 +6010,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     }
     const set = Array.from(new Set(use.filter((g) => g.kind === kind).reduce((a, g) => a.concat(g.semis), []))), fresh = use[use.length - 1];
     const pool = set.filter((s) => !last || last.kind !== kind || last.semi !== s || set.length < 2);
-    const w = pool.map((s) => { const r = rec(o.state, kind, s); return Math.max(0.1, 1.05 - (r ? r.p : 0.5)) * (fresh.semis.length === 1 && fresh.kind === kind && fresh.semis[0] === s ? 2.5 : 1); });
+    const w = pool.map((s) => { const r = rec(o.state, kind, s); return (Math.max(0.1, 1.05 - (r ? r.p : 0.5)) + Math.min(0.9, 0.25 * took(o.state, kind, s) + 0.05 * set.reduce((a, x) => a + took(o.state, kind, x, s), 0))) * (fresh.semis.length === 1 && fresh.kind === kind && fresh.semis[0] === s ? 2.5 : 1); });
     let x = R() * w.reduce((a, b) => a + b, 0), semi = pool[pool.length - 1];
     for (let i = 0; i < pool.length; i++) { x -= w[i]; if (x < 0) { semi = pool[i]; break; } }
+    // two colours he mixes up, back to back over the same chord, until both are solid
+    if (o.chord && last && last.kind === kind && last.root === root && R() < 0.25) {
+      const near = pool.map((s) => (Math.min(...[s, last.semi].map((x) => (rec(o.state, kind, x) || { p: 0.5 }).p)) < 0.85 ? took(o.state, kind, s, last.semi) + took(o.state, kind, last.semi, s) : 0)), top = Math.max(0, ...near);
+      if (top >= 0.3) semi = pool[near.indexOf(top)];
+    }
     if (o.want != null && pool.includes(o.want)) semi = o.want;   // side by side: the colour he took the last one for
     return { root, kind, semi, midi: placed(root, semi, o.range, last ? last.midi : null, R) };
   }
@@ -5974,7 +6073,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return pool[pool.length - 1];
   }
 
-  SLP.chordEar = { CHART, KEY, STEPS, SUPPORTS, targets, band, judge, KINDS, GROUPS, groupName, label, ctx, opened, tonesOf, lean, leanMidi, way, wayMidis, voicing, ask, overChord, backing, BARS, DURATION, timeOf, stops, stop };
+  SLP.chordEar = { CHART, KEY, STEPS, SUPPORTS, targets, band, judge, KINDS, GROUPS, groupName, label, ctx, opened, tonesOf, lean, leanMidi, way, wayMidis, cadence, voicing, ask, overChord, backing, BARS, DURATION, timeOf, stops, stop };
 })();
 // ---- eartrain/stage-kit.js ----
 /* SLP.stageKit (EarTrainMine only): what the stages Colours, Sing the changes and What comes next share: one session with its
@@ -6034,10 +6133,6 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const keep = { support: st.support, supportN: st.supportN, supportT: st.supportT, recent: (st.recent || []).slice(), confusions: Object.assign({}, st.confusions) };
     const s = t.update(st, { ctx, deg, answer, ms: instant ? 0 : 1e6, now: Date.now() }).state;
     Object.assign(s, keep);
-    // what he took it for, counted in the degree's own entry { miss: { deg: n } }: the engine's list stays the key degrees' own
-    const was = ((st.degrees[ctx] || {})[deg] || {}).miss, miss = Object.assign({}, was), e = s.degrees[ctx][deg];
-    if (answer !== deg) miss[answer] = (miss[answer] || 0) + 1;
-    if (e && Object.keys(miss).length) e.miss = miss;
     s.milestones = had;
     commit(s);
     return s;
@@ -6311,8 +6406,27 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return { build, mark, rest, clear: clearIt };
   }
 
+  // a note's word under a practice screen changes: its tile lifts and glows once (owner 2026-12-26: "a little animation attention, just
+  // for me to notice"). Only a real change of the same stage and chord: another chord or stage is not news, nor is a whole map at once
+  const RANK = ['not yet', 'new', 'working it out', 'felt', 'instant'], seen = {};
+  function news(id) {
+    const grid = $(id), tiles = Array.from(grid.children), words = tiles.map((x) => x.querySelector('span').textContent);
+    if (tiles.length !== 12) return;
+    const about = (tiles[0].title.match(/ (over \S+|in .*?):/) || [])[1] || (E() && E().exercise), key = id + about, was = seen[key];
+    seen[key] = words;
+    const ch = was ? words.map((w, i) => i).filter((i) => was[i] !== words[i]) : [];
+    if (!ch.length || ch.length > 6) return;
+    ch.forEach((i, n) => {
+      const el = tiles[i];
+      el.style.setProperty('--nd', (0.45 + 0.12 * n).toFixed(2) + 's');
+      el.classList.add('news', RANK.indexOf(words[i]) < RANK.indexOf(was[i]) ? 'down' : 'up');
+      el.addEventListener('animationend', (e) => { if (e.target === el) el.classList.remove('news', 'up', 'down'); });
+      log.push({ news: el.querySelector('b').textContent, word: words[i], key });
+    });
+  }
   function init(o) {
     api = Object.assign(api, o);
+    for (const id of ['#tonMapTiles', '#clMapTiles', '#mlMapTiles']) if ($(id)) { news(id); new MutationObserver(() => news(id)).observe($(id), { childList: true }); }
     cv = h('canvas', { class: 'fx-canvas', 'aria-hidden': 'true' }); document.body.append(cv); g = cv.getContext('2d');
     listenIn();
     setInterval(beats, 30);
@@ -6555,11 +6669,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.back = !!back;
     if (back) { ses.again = ses.again.filter((x) => x !== back); ses.mel = moved(back, k); }
     else if (kelly()) {
-      ses.mel = SLP.kelly.fragment({ len: prefs.len, where: prefs.where, rng: ses.rng, recent: ses.recent, first: ses.n === 0, tempo: tempoNow() });
+      const make = () => SLP.kelly.fragment({ len: prefs.len, where: prefs.where, rng: ses.rng, recent: ses.recent, first: ses.n === 0, tempo: tempoNow() });
+      ses.mel = ses.n === 0 ? make() : SLP.plan.focus(make, E().getState(), 'kelly', ses.rng);   // the lines with what he mixes up come more
       ses.recent = ses.recent.concat(ses.mel.id).slice(-6);
     } else {
-      const set = t.workingSet(E().getState(), 'melody');
-      ses.mel = t.melody({ keyPc: k, range: p.range, len: prefs.len, source: sourceNow(), rng: ses.rng, set, tempo: prefs.tempo });
+      const set = t.workingSet(E().getState(), 'melody'), source = sourceNow();
+      ses.mel = SLP.plan.focus(() => t.melody({ keyPc: k, range: p.range, len: prefs.len, source, rng: ses.rng, set, tempo: prefs.tempo }), E().getState(), 'melody', ses.rng);
     }
     SLP.fx.clear('#mlPad'); ses.comp = -1;
     ses.picks = []; ses.right = null; ses.marks = null; ses.replays = 0; ses.lit = null; ses.litI = -1; ses.msg = ses.back ? 'This one again' : '';
@@ -6892,13 +7007,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * in Color": each chord tone is its own colour over the sounding chord). It replaces, in this app only, the old listening run of
  * tensions (SLP.earTonal's 'colours'; Solo Loop Player's Ear tab still has it). Music: SLP.chordEar (pure).
  *
- * A chord sounds, then one note over it: he names its degree over THAT chord (the root moves every four questions; the chord's
+ * Whenever the chord changes, the short cadence of Melodies leads into it (owner 2026-12-26). A chord sounds, then one note over it: he names its degree over THAT chord (the root moves every four questions; the chord's
  * quality is on screen, never its root or the note). First 1 3 5 7 of maj7, then of 7, m7 and m7b5, then one tension at a time; each new group is
  * shown once with its numbers. A group opens the next one when it is felt (chooser: Auto, one chord only, or everything).
  * Right: green, a tension or a 7 goes home (SLP.chordEar.way: #11, 11 → 5 → the upper 1; 13, b13, 7 → the upper 1; #9 → 3; down: 9, b9 → 1), and the
  * next. A miss: his note, the real one and its way home; then mostly the colour he took it for, on the same chord, and the missed
  * one again after two others. The upper 1 has its own key (keyboard 8); it answers 1 too. Every reveal shows the number. Progress: the engine's contexts 'c-maj7' … (synced), its
- * support, recent run and confusions untouched; its own mix-ups are counted in each degree's entry (miss). Old milestones "New colour: 9 …" come when that tension opens.
+ * support, recent run and confusions untouched; its own mix-ups live in each degree's entry (miss, SLP.plan) and steer the next questions. Old milestones "New colour: 9 …" come when that tension opens.
  *
  *   init({ engine, banner, colourOf, onRender }) · start() · stop() · next() · replay() · chord() · answer(deg) · key(e) · render()
  * Preferences (this device): localStorage 'eartrain.colours' { set, open }. */
@@ -6930,7 +7045,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const under = (q, t, dur) => { const v = C().voicing(q.root, q.kind); return [{ t, kind: 'root', midi: v.bass, dur, vel: 0.8 }, { t, kind: 'shell', midis: v.shell, dur, vel: 1.1 }]; };
   function start() {
     if (ses.on || !A || !k.out()) return;
-    ses.on = true; ses.gen++; ses.n = 0; ses.left = 0; ses.q = null; ses.again = []; ses.msg = '';
+    ses.on = true; ses.gen++; ses.n = 0; ses.left = 0; ses.q = null; ses.heard = ''; ses.again = []; ses.msg = '';
     ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
     SLP.pwa.hold({ title: 'Colours', play: () => { if (!ses.on) start(); }, pause: stop }, true);
     const n = open(), g = C().GROUPS[n - 1];
@@ -6945,12 +7060,16 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     SLP.pwa.release();
     render();
   }
+  // another chord than the one that sounded last: its cadence, else null
+  function turn(q) { const id = q.root + q.kind; if (ses.heard === id) return null; ses.heard = id; return C().cadence(q.root, q.kind); }
   // a new group (and the newest one at Start): the chord, then each of its notes with its number
   function intro(g, at) {
     k.clear(); SLP.fx.clear('#clPad');
     const root = Math.floor(ses.rng() * 12), q = { root, kind: g.kind }, ev = [], lit = [];
-    let t = 0.9;
-    ev.push(...under(q, 0, 1.6));
+    const cue = turn(q), t0 = cue ? cue.dur : 0;
+    let t = t0 + 0.9;
+    if (cue) ev.push(...cue.events);
+    ev.push(...under(q, t0, 1.6));
     g.semis.forEach((s) => {
       const m = place(root, s);
       if (g.semis.length > 1) { ev.push(k.piano({ t, midi: m, dur: 0.85 })); lit.push([t, s]); t += 1; if ((g.semis.indexOf(s) + 1) % 2 === 0) ev.push(...under(q, t, 1.8)); return; }
@@ -6992,7 +7111,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (back) { ses.again = ses.again.filter((x) => x !== back); ses.q = Object.assign({}, back.q); ses.left = 1; }
     else { if (!keep) ses.left = PER; ses.q = C().ask({ state: E().getState(), open: open(), only: only(), rng: R, last: ses.q && ses.q.semi != null ? ses.q : null, range: (E().prefs && E().prefs.range) || 'middle', chord: keep, want }); }
     ses.left--; ses.back = !!back; ses.pick = null; ses.pickHi = false; ses.litHi = false; ses.right = null; ses.lit = null; ses.helped = false; ses.msg = '';
-    listen(at);
+    const cue = turn(ses.q);
+    if (!cue) { listen(at); return; }
+    const st = k.sound(cue.events, at);
+    ses.phase = 'cue';
+    k.later(st + cue.dur - 0.1, () => { if (ses.phase === 'cue') listen(st + cue.dur); });
+    render();
   }
   function listen(at) {
     const q = ses.q, st = k.sound([...under(q, 0, 2.6), k.piano({ t: 0.75, midi: q.midi, dur: 1.4 })], at);
@@ -7042,7 +7166,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function next() {
     if (!ses.on) { start(); return; }
-    if (ses.phase === 'answer') finish(null); else if (ses.phase === 'intro') { A.stop(); ses.left = PER; ask(k.now() + 0.1, { root: ses.q.root, kind: ses.q.kind }); } else if (ses.phase === 'reveal') { A.stop(); k.clear(); onward(); }
+    if (ses.phase === 'answer') finish(null); else if (ses.phase === 'cue') { A.stop(); k.clear(); listen(k.now() + 0.1); } else if (ses.phase === 'intro') { A.stop(); ses.left = PER; ask(k.now() + 0.1, { root: ses.q.root, kind: ses.q.kind }); } else if (ses.phase === 'reveal') { A.stop(); k.clear(); onward(); }
   }
   function replay() { if (ses.on && ses.phase === 'answer') { listen(k.now() + 0.08); ses.answerT = k.now() + 2.1; } }
   function chord() { if (ses.on && ses.phase === 'answer') { k.sound(under(ses.q, 0, 2.6), k.now() + 0.08); ses.helped = true; } }
@@ -7070,6 +7194,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     switch (ses.phase) {
       case 'idle': return 'A chord, then one note over it: name its colour';
       case 'intro': return (ses.group.semis.length > 1 ? 'The colours of ' : 'A new colour over ') + sym(q) + ': listen';
+      case 'cue': return (ses.back ? 'This one again. The chord: ' : 'New chord: ') + sym(q);
       case 'listen': return ses.back ? 'This one again: listen' : 'Listen: ' + sym(q);
       case 'answer': return 'Sing it, then name it over ' + sym(q);
       case 'reveal': { const l = C().label(q.kind, q.semi); return ses.right ? 'Yes: ' + l + ' over ' + sym(q) : ses.pick == null ? 'It was ' + l + ' over ' + sym(q) : 'You: ' + C().label(q.kind, ses.pick) + ' · It was: ' + l; }
@@ -7724,6 +7849,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     }
     const nx = (t.JOIN_ORDER || []).find((d) => !set.includes(d));
     $('#etmMapNext').textContent = nx ? 'Next: ' + t.LABEL(nx) + ' joins when the set is felt' + (c === 'nodrone' ? ' with no drone.' : c === 'melody' ? ' in melodies.' : '.') : 'Every degree is in the set.';
+    const mix = SLP.plan.pairs(st, c, 3);   // the plan, in words: what comes more often now, side by side
+    $('#etmMapPlan').textContent = mix.length ? 'Coming more, side by side: ' + mix.map((x) => x.map(t.LABEL).join(' and ')).join(' · ') + '.' : '';
   }
 
   // ---------- Milestones ----------
