@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HfbKFfZBCXzgK0qm/LchilLZu8tg9xQXcqV5Vw3/lGM='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n4Jw3ggvfQPk3rY5AygSlxkiW0fByBXbL03n73BwIqQ='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -189,6 +189,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .tm-t.instant { background: color-mix(in srgb, var(--dc) 28%, var(--panel)); }
 .tm-t.felt span, .tm-t.instant span { color: var(--ink); }
 .tm-t.out { opacity: 0.45; border-left-color: var(--line); }
+.ton-map .tm-t, .etm-map .tm-t { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tm-t:active { background: var(--accent-soft); }
+.tm-t.left b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.om-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.5); }
+.om-box { display: grid; gap: 10px; width: min(340px, 100%); padding: 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
+.om-box > b { font-size: 20px; } .om-box > p { margin: 0 0 4px; } .om-box button { min-height: 46px; white-space: normal; }
 .tm-t.news { position: relative; z-index: 1; animation: tmNews 1.5s ease-out var(--nd, 0.45s) 1 both; }
 .tm-t.news.down { animation-name: tmNewsDown; }
 @keyframes tmNews { 0% { box-shadow: 0 0 0 0 transparent; } 22% { transform: translateY(-3px) scale(1.07); box-shadow: 0 0 0 2px var(--dc), 0 0 16px 2px color-mix(in srgb, var(--dc) 60%, transparent); }
@@ -788,7 +794,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       <div class="etm-map"><div class="tm-head"><span class="tm-next" id="etmMapNext"></span></div>
         <div class="tm-tiles" id="etmMapTiles" role="list" aria-label="How each degree is going (words only)"></div>
         <p class="hint" id="etmMapPlan"></p></div>
-      <p class="hint">new: not heard enough yet · working it out · felt · instant: felt at once. Dim tiles join the set later.</p>
+      <p class="hint">new: not heard enough yet · working it out · felt · instant: felt at once. Dim tiles join the set later. Press a note to leave it out or bring it back.</p>
     </section>
 
     <!-- Milestones -->
@@ -5190,6 +5196,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  *   Name it, Keep the key   SLP.tonal.pick gets the recent mix-ups of its stage (those of the other stages at 0.35) for the old list
  *   Melodies, Kelly         focus(make, …): of eight lines the one with most weak notes and mixed-up notes side by side; 3 in 10 are free
  *   Colours                 SLP.chordEar.ask reads miss itself, per chord
+ * Notes left out (owner 2026-12-26), state.omit = { ctx: [deg] }, per stage and per Colours chord; synced with the state (the newer wins):
+ *   omitted(state, ctx) · setOmit(state, ctx, degs, now) → state · canOmit(state, ctx, deg) · chordTones(ctx)
+ *   clean(make, …) a line without them: Melodies moves a stubborn note to its neighbour, Kelly's own lines are never changed
  *   mixes(state, ctx) { 'asked>heard': v } · pairs(state, ctx, n) the pairs worked on now [[a, b]] · score(notes, state, ctx) */
 (() => {
   'use strict';
@@ -5208,8 +5217,32 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   const missOf = (s, ctx, d) => { const e = entry(s, ctx, d); return e ? e.miss || before(s, ctx, d) : {}; };
 
+  // m7b5 went too fast for him (2026-12-26): its tensions are out until he brings them back
+  const OUT = { 'c-m7b5': ['2', '4', 'b6'] };
+  const omitted = (s, ctx) => (((s || {}).omit || {})[ctx] || OUT[ctx] || []).filter((d) => T.DEGREES.includes(d));
+  const setOmit = (s, ctx, degs, now) => Object.assign({}, s, { omit: Object.assign({}, s.omit, { [ctx]: T.DEGREES.filter((d) => degs.includes(d)) }), stamp: Math.max(now || 0, (s.stamp || 0) + 1) });
+  const kindOf = (ctx) => (ctx.slice(0, 2) === 'c-' ? ctx.slice(2) : null);
+  function chordTones(ctx) { const k = kindOf(ctx); return k ? SLP.chordEar.GROUPS.find((g) => g.kind === k).semis.map(T.degOf) : ctx === 'kelly' ? null : ['1', '3', '5', '7']; }
+  // the notes a stage ever asks (over a chord: its groups; Kelly: all but b2)
+  function used(ctx) { const k = kindOf(ctx); return k ? SLP.chordEar.GROUPS.filter((g) => g.kind === k).reduce((a, g) => a.concat(g.semis), []).map(T.degOf) : T.DEGREES.filter((d) => ctx !== 'kelly' || d !== 'b2'); }
+  // some notes have to stay: 2 over a chord, 4 of the ones in play in a key
+  function canOmit(s, ctx, d) {
+    const off = omitted(s, ctx).concat(d), k = kindOf(ctx);
+    const all = k ? used(ctx) : ctx === 'melody' ? ['1', '2', '3', '4', '5', '6', '7'] : T.workingSet(s, ctx);
+    return !all.includes(d) || all.filter((x) => !off.includes(x)).length >= (k ? 2 : 4);
+  }
+
   function update(state, o) {
-    const r = base.update(state, o), ctx = (o && o.ctx) || 'drone', d = T.degOf(T.DEGREES.indexOf(o && o.deg)), e = T.DEGREES.includes(d) && entry(r.state, ctx, d);
+    const ctx = (o && o.ctx) || 'drone', off = KEY.includes(ctx) ? omitted(state, ctx).filter((x) => x !== o.deg) : [], real = {};
+    // what is left out holds nothing back (the next note joins, the next stage opens): for this one step it counts as felt
+    if (off.length && state && state.degrees && state.degrees[ctx]) {
+      const e = Object.assign({}, state.degrees[ctx]);
+      for (const x of off) { real[x] = e[x]; e[x] = { p: 1, n: 9, inst: 1, speed: 'instant', t: 0 }; }
+      state = Object.assign({}, state, { degrees: Object.assign({}, state.degrees, { [ctx]: e }) });
+    }
+    const r = base.update(state, o);
+    for (const x of Object.keys(real)) { if (real[x]) r.state.degrees[ctx][x] = real[x]; else delete r.state.degrees[ctx][x]; }
+    const d = T.degOf(T.DEGREES.indexOf(o && o.deg)), e = T.DEGREES.includes(d) && entry(r.state, ctx, d);
     if (!e || !T.DEGREES.includes(o.deg)) return r;
     const was = missOf(state, ctx, d), miss = {};
     for (const k of Object.keys(was)) { const v = Math.round(was[k] * FADE * 1000) / 1000; if (v >= 0.15) miss[k] = v; }
@@ -5226,12 +5259,17 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     for (const k of Object.keys(out)) out[k] = Math.min(1, out[k]);   // one stubborn pair must not become the whole session
     return out;
   }
-  const pick = (state, o) => base.pick(Object.assign({}, state, { confusions: mixes(state, (o && o.ctx) || 'drone') }), o);
+  function pick(state, o) {
+    const ctx = (o && o.ctx) || 'drone', off = omitted(state, ctx), s = Object.assign({}, state, { confusions: mixes(state, ctx) });
+    let x = base.pick(s, o);
+    for (let i = 0; i < 400 && off.includes(x.deg); i++) x = base.pick(s, o);
+    return x;
+  }
 
   const both = (m, a, b) => (m[a + '>' + b] || 0) + (m[b + '>' + a] || 0);
   const open = (s, ctx, a, b) => Math.min(p(s, ctx, a), p(s, ctx, b)) < SOLID;
   function pairs(state, ctx, n) {
-    const m = mixes(state, ctx), set = T.workingSet(state, ctx), out = [];
+    const m = mixes(state, ctx), off = omitted(state, ctx), set = T.workingSet(state, ctx).filter((d) => !off.includes(d)), out = [];
     set.forEach((a, i) => set.slice(i + 1).forEach((b) => { const v = both(m, a, b); if (v >= 0.5 && open(state, ctx, a, b)) out.push([a, b, v]); }));
     return out.sort((x, y) => y[2] - x[2]).slice(0, n || 3).map((x) => x.slice(0, 2));
   }
@@ -5243,7 +5281,27 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     for (let i = 1; i < notes.length; i++) { const a = notes[i - 1].deg, b = notes[i].deg; if (a !== b && open(state, ctx, a, b)) side += 0.6 * Math.min(1, both(m, a, b)); }
     return ds.reduce((a, d) => a + w(d), 0) / (ds.length || 1) + Math.min(1.2, side);
   }
-  function focus(make, state, ctx, R) {
+  function clean(make, state, ctx) {
+    const off = omitted(state, ctx);
+    let best = make();
+    if (!off.length) return best;
+    const bad = (x) => x.notes.filter((n) => off.includes(n.deg)).length;
+    for (let i = 0, b = bad(best); i < 40 && b; i++) { const x = make(), v = bad(x); if (v < b) { best = x; b = v; } }
+    if (ctx !== 'melody' || !bad(best)) return best;
+    const set = T.workingSet(state, ctx).filter((d) => !off.includes(d) && (best.source === 'cells' || !/b|#/.test(d)));
+    const use = set.length ? set : T.workingSet(state, ctx).filter((d) => !off.includes(d));
+    const notes = best.notes.map((n) => Object.assign({}, n));
+    notes.forEach((n, i) => {
+      if (!off.includes(n.deg)) return;
+      const at = T.semis(n.deg), near = [];
+      for (let k = -6; k <= 6; k++) { const d = T.degOf(at + k); if (use.includes(d)) near.push([Math.abs(k) + (i && notes[i - 1].midi === n.midi + k ? 5 : 0), k, d]); }
+      near.sort((x, y) => x[0] - y[0]);
+      if (near.length) { n.midi += near[0][1]; if (n.s != null) n.s += near[0][1]; n.deg = near[0][2]; }
+    });
+    return Object.assign({}, best, { notes });
+  }
+  function focus(make0, state, ctx, R) {
+    const make = () => clean(make0, state, ctx);
     if (R() < FREE) return make();
     const m = mixes(state, ctx);
     let best = null, top = -1;
@@ -5251,7 +5309,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return best;
   }
   T.update = update; T.pick = pick;
-  SLP.plan = { update, pick, mixes, pairs, score, focus, base };
+  SLP.plan = { update, pick, mixes, pairs, score, focus, clean, omitted, setOmit, canOmit, used, chordTones, base };
 })();
 // ---- eartrain/pwa-lite.js ----
 /* SLP.pwa for EarTrainMine (EARTRAIN-SPEC.md): the small part of Solo Loop Player's src/app/pwa.js this app needs, without
@@ -5944,15 +6002,34 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   ];
   const groupName = (g) => (g.semis.length > 1 ? KINDS[g.kind].sym + ': ' + g.semis.map((s) => label(g.kind, s)).join(' ') : label(g.kind, g.semis[0]) + ' over ' + KINDS[g.kind].sym);
   const rec = (state, kind, semi) => ((((state || {}).degrees || {})[ctx(kind)] || {})[T().degOf(semi)]) || null;
-  const felt = (state, g) => { const r = g.semis.map((s) => rec(state, g.kind, s)); return r.every((x) => x && x.n >= 2) && r.reduce((a, x) => a + x.p, 0) / r.length >= 0.8; };
+  // the notes he left out over this chord (SLP.plan); a group with nothing left is passed over
+  const off = (state, kind) => (SLP.plan ? SLP.plan.omitted(state, ctx(kind)).map(T().semis) : []);
+  const left = (state, g) => { const o = off(state, g.kind); return g.semis.filter((s) => !o.includes(s)); };
+  // felt: a new tension takes four answers, not two (2026-12-26: "m7b5 went too fast for me")
+  const felt = (state, g) => { const r = left(state, g).map((s) => rec(state, g.kind, s)); return !r.length || (r.every((x) => x && x.n >= (g.semis.length > 1 ? 2 : 4)) && r.reduce((a, x) => a + x.p, 0) / r.length >= 0.8); };
+  const base = (kind) => GROUPS.find((g) => g.kind === kind);
+  // the group after n (with only: of that chord) → its number, or 0. A tension waits until its own chord's 1 3 5 7 are felt
+  function after(state, n, only) {
+    for (let k = n + 1; k <= GROUPS.length; k++) { const g = GROUPS[k - 1]; if ((only && g.kind !== only) || !left(state, g).length) continue; return g === base(g.kind) || felt(state, base(g.kind)) ? k : -k; }
+    return 0;
+  }
   // least = what is open already. Only the newest open group has to be felt for the next one; an older chord that got weak does not hold
-  // the new colours back (owner 2026-12-25: his m7b5 did), it is asked more often instead (weak() in ask)
+  // the other chords' colours back (owner 2026-12-25: his m7b5 did), it is asked more often instead (weak() in ask)
   function opened(state, least) {
     let n = Math.min(GROUPS.length, Math.max(1, least || 1));
-    while (n < GROUPS.length && felt(state, GROUPS[n - 1])) n++;
+    for (let k; felt(state, GROUPS[n - 1]) && (k = after(state, n)) > 0;) n = k;
     return n;
   }
-  const tonesOf = (kind, n) => { const s = new Set(); GROUPS.slice(0, n).forEach((g) => { if (g.kind === kind) g.semis.forEach((x) => s.add(x)); }); return Array.from(s).sort((a, b) => a - b); };
+  // one chord only: its own tones first, its tensions as they are felt
+  function openedOnly(state, kind) {
+    let n = GROUPS.indexOf(base(kind)) + 1;
+    for (let k; felt(state, GROUPS[n - 1]) && (k = after(state, n, kind)) > 0;) n = k;
+    return n;
+  }
+  // the newest open group that still has a note to ask
+  function newest(state, n, only) { const g = GROUPS.slice(0, n).filter((x) => (!only || x.kind === only) && left(state, x).length).pop() || base(only || 'maj7'); return Object.assign({}, g, { semis: left(state, g).length ? left(state, g) : g.semis }); }
+  const upNext = (state, n) => { const k = Math.abs(after(state, n)); return k ? GROUPS[k - 1] : null; };
+  const tonesOf = (kind, n, state) => { const s = new Set(); GROUPS.slice(0, n).forEach((g) => { if (g.kind === kind) (state ? left(state, g) : g.semis).forEach((x) => s.add(x)); }); return Array.from(s).sort((a, b) => a - b); };
   const LEAN = { 1: [0, -1], 2: [0, -1], 5: [7, 1], 6: [7, 1], 8: [7, -1], 9: [7, -1] };
   function lean(kind, semi) {
     if (kind === '7' && semi === 3) return { semi: 4, dir: 1 };        // #9 up to the 3
@@ -5997,18 +6074,18 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return as == null ? Object.values(m).reduce((a, b) => a + Math.min(1, b), 0) : Math.min(1, m[T().degOf(as)] || 0);
   }
   function ask(o) {
-    const R = o.rng || Math.random, last = o.last || null, groups = GROUPS.slice(0, o.open).filter((g) => !o.only || g.kind === o.only), use = groups.length ? groups : [GROUPS.find((g) => g.kind === o.only) || GROUPS[0]];
+    const R = o.rng || Math.random, last = o.last || null, groups = GROUPS.slice(0, o.open).filter((g) => (!o.only || g.kind === o.only) && left(o.state, g).length), use = groups.length ? groups : [GROUPS.find((g) => g.kind === o.only) || GROUPS[0]];
     let root, kind;
     if (o.chord) ({ root, kind } = o.chord);
     else {
       // the newest group's chord every second time, else any open one, the weak ones more; the root always moves
       const newest = use[use.length - 1].kind, kinds = Array.from(new Set(use.map((g) => g.kind)));
-      const weak = kinds.map((kd) => { const p = tonesOf(kd, o.open).map((s) => { const r = rec(o.state, kd, s); return r ? r.p : 0.5; }); return Math.max(0.1, 1.05 - p.reduce((a, b) => a + b, 0) / (p.length || 1)); });
+      const weak = kinds.map((kd) => { const p = tonesOf(kd, o.open, o.state).map((s) => { const r = rec(o.state, kd, s); return r ? r.p : 0.5; }); return Math.max(0.1, 1.05 - p.reduce((a, b) => a + b, 0) / (p.length || 1)); });
       kind = newest;
       if (R() >= 0.5) { let y = R() * weak.reduce((a, b) => a + b, 0); kind = kinds[kinds.length - 1]; for (let i = 0; i < kinds.length; i++) { y -= weak[i]; if (y < 0) { kind = kinds[i]; break; } } }
       do root = Math.floor(R() * 12); while (last && root === last.root);
     }
-    const set = Array.from(new Set(use.filter((g) => g.kind === kind).reduce((a, g) => a.concat(g.semis), []))), fresh = use[use.length - 1];
+    const own = tonesOf(kind, o.open, o.state), set = own.length ? own : base(kind).semis, fresh = use[use.length - 1];
     const pool = set.filter((s) => !last || last.kind !== kind || last.semi !== s || set.length < 2);
     const w = pool.map((s) => { const r = rec(o.state, kind, s); return (Math.max(0.1, 1.05 - (r ? r.p : 0.5)) + Math.min(0.9, 0.25 * took(o.state, kind, s) + 0.05 * set.reduce((a, x) => a + took(o.state, kind, x, s), 0))) * (fresh.semis.length === 1 && fresh.kind === kind && fresh.semis[0] === s ? 2.5 : 1); });
     let x = R() * w.reduce((a, b) => a + b, 0), semi = pool[pool.length - 1];
@@ -6073,7 +6150,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return pool[pool.length - 1];
   }
 
-  SLP.chordEar = { CHART, KEY, STEPS, SUPPORTS, targets, band, judge, KINDS, GROUPS, groupName, label, ctx, opened, tonesOf, lean, leanMidi, way, wayMidis, cadence, voicing, ask, overChord, backing, BARS, DURATION, timeOf, stops, stop };
+  SLP.chordEar = { CHART, KEY, STEPS, SUPPORTS, targets, band, judge, KINDS, GROUPS, groupName, label, ctx, opened, openedOnly, newest, upNext, tonesOf, lean, leanMidi, way, wayMidis, cadence, voicing, ask, overChord, backing, BARS, DURATION, timeOf, stops, stop };
 })();
 // ---- eartrain/stage-kit.js ----
 /* SLP.stageKit (EarTrainMine only): what the stages Colours, Sing the changes and What comes next share: one session with its
@@ -6410,11 +6487,11 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   // for me to notice"). Only a real change of the same stage and chord: another chord or stage is not news, nor is a whole map at once
   const RANK = ['not yet', 'new', 'working it out', 'felt', 'instant'], seen = {};
   function news(id) {
-    const grid = $(id), tiles = Array.from(grid.children), words = tiles.map((x) => x.querySelector('span').textContent);
+    const grid = $(id), tiles = Array.from(grid.children), words = tiles.map((x) => x.dataset.w || x.querySelector('span').textContent);   // data-w: the word under "left out" (SLP.omit)
     if (tiles.length !== 12) return;
     const about = (tiles[0].title.match(/ (over \S+|in .*?):/) || [])[1] || (E() && E().exercise), key = id + about, was = seen[key];
     seen[key] = words;
-    const ch = was ? words.map((w, i) => i).filter((i) => was[i] !== words[i]) : [];
+    const ch = was ? words.map((w, i) => i).filter((i) => was[i] !== words[i] && !tiles[i].dataset.w) : [];
     if (!ch.length || ch.length > 6) return;
     ch.forEach((i, n) => {
       const el = tiles[i];
@@ -6434,6 +6511,66 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     addEventListener('resize', () => { for (const v of document.querySelectorAll('svg.fx-lines')) v.textContent = ''; });
   }
   SLP.fx = { init, lat, note, path, clear, tap, tonal, result, milestone, strip, setHeat, debug: { get log() { return log.slice(); }, reset() { log.length = 0; }, get items() { return items.length; }, get heat() { return heat; } } };
+})();
+// ---- eartrain/omit.js ----
+/* SLP.omit (EarTrainMine only; owner 2026-12-26: "an option to omit a tone by pressing it and select the option … in all screens").
+ * Press a note's tile (the maps under Colours, Name it, Keep the key, Melodies and Kelly, and the Map screen): Leave it out / Bring it
+ * back · Only the chord tones · Bring all the notes back. It is kept per stage, in Colours per chord, in the engine's state
+ * (SLP.plan.omitted / setOmit), so it goes through the sync. A note left out is not asked, its key and its tile say so.
+ *   init({ refresh, save }) · paint() after every render · open(ctx, deg) · close() · get isOpen */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  if (typeof document === 'undefined') return;
+  const $ = SLP.ui.$, h = SLP.ui.h, T = () => SLP.tonal, P = () => SLP.plan, E = () => SLP.earTonal, C = () => SLP.chordEar;
+  const NAMES = { drone: 'Name it', nodrone: 'Keep the key', melody: 'Melodies', kelly: "Kelly's chorus 1" };
+  let api = { refresh: () => {}, save: () => {} }, box = null;
+  const kindOf = (ctx) => (ctx.startsWith('c-') ? ctx.slice(2) : null);
+  const label = (ctx, d) => (kindOf(ctx) ? C().label(kindOf(ctx), T().semis(d)) : T().LABEL(d));
+  const where = (ctx) => (kindOf(ctx) ? 'over ' + (kindOf(ctx) === '7' ? 'dominant 7' : C().KINDS[kindOf(ctx)].sym) : 'in ' + NAMES[ctx]);
+  const GRIDS = { '#tonMapTiles': () => (E().exercise === 'keep' ? 'nodrone' : 'drone'), '#clMapTiles': () => 'c-' + SLP.earColours.kind,
+    '#mlMapTiles': () => (SLP.earMelody.mode === 'kelly' ? 'kelly' : 'melody'), '#etmMapTiles': () => $('#etmMapTiles').dataset.ctx || 'drone' };
+
+  // the tile's own word and class stay in data-w / data-c, so bringing the note back needs no new render
+  function tiles(grid, ctx) {
+    const off = P().omitted(E().getState(), ctx);
+    Array.from(grid.children).forEach((el, i) => {
+      const out = off.includes(T().DEGREES[i]), sp = el.querySelector('span');
+      if (out && el.dataset.w == null) { el.dataset.w = sp.textContent; el.dataset.c = el.className; el.dataset.s = sp.dataset.s || ''; sp.textContent = 'left out'; sp.removeAttribute('data-s'); el.className = 'tm-t out left'; }
+      else if (!out && el.dataset.w != null) { sp.textContent = el.dataset.w; if (el.dataset.s) sp.dataset.s = el.dataset.s; el.className = el.dataset.c.replace(/ (news|up|down)\b/g, ''); delete el.dataset.w; delete el.dataset.c; delete el.dataset.s; }
+    });
+  }
+  function paint() {
+    if (!E() || !E().getState || !E().getState()) return;
+    for (const id of Object.keys(GRIDS)) if ($(id) && $(id).children.length === 12) tiles($(id), GRIDS[id]());
+    // Name it, Keep the key: the shared module draws the keys; here the ones left out go dim (never the note that sounds now)
+    const off = P().omitted(E().getState(), GRIDS['#tonMapTiles']());
+    if (off.length && $('#tonPad')) { const q = E().running && E().debug.ses.q; for (const b of $('#tonPad').children) if (off.includes(b.dataset.deg) && !(q && q.deg === b.dataset.deg)) { b.disabled = true; b.classList.add('out'); } }
+  }
+
+  function apply(ctx, off) { api.save(P().setOmit(E().getState(), ctx, off, Date.now())); close(); api.refresh(); }
+  function close() { if (box) { box.remove(); box = null; } }
+  function open(ctx, d) {
+    close();
+    const st = E().getState(), off = P().omitted(st, ctx), out = off.includes(d), plain = P().chordTones(ctx), tones = plain && P().used(ctx).filter((x) => !plain.includes(x));
+    const asked = P().used(ctx).includes(d), can = asked && (out || P().canOmit(st, ctx, d)), l = label(ctx, d), btn = (text, fn, o) => { const b = h('button', Object.assign({ type: 'button', text }, o)); b.addEventListener('click', fn); return b; };
+    const rows = [btn(out ? 'Bring ' + l + ' back' : 'Leave ' + l + ' out', () => apply(ctx, out ? off.filter((x) => x !== d) : off.concat(d)), { class: 'primary', id: 'omOne' })];
+    if (!asked) rows.shift(); else if (!can) rows[0].disabled = true;
+    if (tones && !(tones.every((x) => off.includes(x)) && off.length === tones.length)) rows.push(btn('Only the chord tones: ' + plain.map((x) => label(ctx, x)).join(' '), () => apply(ctx, tones), { id: 'omTones' }));
+    if (off.length) rows.push(btn('Bring all the notes back', () => apply(ctx, []), { id: 'omAll' }));
+    box = h('div', { class: 'om-back' }, h('div', { class: 'om-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': l + ' ' + where(ctx) },
+      h('b', { text: l + ' ' + where(ctx) }), h('p', { class: 'hint', text: !asked ? 'This note is never asked here.' : !can ? 'A few notes have to stay, so this one can\'t go.' : out ? 'Left out: it is not asked here.' : 'Left out, it is not asked here until you bring it back.' }), ...rows, btn('Close', close, { id: 'omClose' })));
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    document.body.append(box);
+    (can ? rows[0] : box.querySelector('#omClose')).focus({ preventScroll: true });
+  }
+  function init(o) {
+    api = Object.assign(api, o);
+    for (const id of Object.keys(GRIDS)) if ($(id)) $(id).addEventListener('click', (e) => { const el = e.target.closest('.tm-t'); if (el) open(GRIDS[id](), T().DEGREES[Array.from(el.parentElement.children).indexOf(el)]); });
+    // the menu has the keyboard while it is open
+    document.addEventListener('keydown', (e) => { if (!box) return; e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } }, true);
+  }
+  SLP.omit = { init, paint, open, close, get isOpen() { return !!box; } };
 })();
 // ---- eartrain/record.js ----
 /* SLP.earRecord (EarTrainMine only, owner 2026-12-22): chorus 1 of Freddie Freeloader from HIS copy of the recording, for "What
@@ -6665,12 +6802,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const t = T(), p = E().prefs || {}, k = keyNow();
     ses.newKey = !ses.started || k !== ses.keyPc;
     ses.keyPc = k; ses.started = true;
+    { const o = off(); ses.again = ses.again.filter((x) => !x.mel.notes.some((n) => o.includes(n.deg))); }
     const back = ses.again.find((x) => ses.n >= x.due);
     ses.back = !!back;
     if (back) { ses.again = ses.again.filter((x) => x !== back); ses.mel = moved(back, k); }
     else if (kelly()) {
       const make = () => SLP.kelly.fragment({ len: prefs.len, where: prefs.where, rng: ses.rng, recent: ses.recent, first: ses.n === 0, tempo: tempoNow() });
-      ses.mel = ses.n === 0 ? make() : SLP.plan.focus(make, E().getState(), 'kelly', ses.rng);   // the lines with what he mixes up come more
+      ses.mel = ses.n === 0 ? SLP.plan.clean(make, E().getState(), 'kelly') : SLP.plan.focus(make, E().getState(), 'kelly', ses.rng);   // the lines with what he mixes up come more
       ses.recent = ses.recent.concat(ses.mel.id).slice(-6);
     } else {
       const set = t.workingSet(E().getState(), 'melody'), source = sourceNow();
@@ -6706,10 +6844,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     render();
   }
   function keys() { clear(); ring(0); ses.phase = 'answer'; ses.answerT = now(); ses.msg = ''; render(); }
+  // the notes he left out here; one that is in the line that sounds now can still be answered
+  const off = () => SLP.plan.omitted(E().getState(), ctxNow()), gone = (d) => off().includes(d) && !(ses.on && ses.mel && ses.mel.notes.some((n) => n.deg === d));
   function answer(deg, hi) {
     const d = T().canon(deg);
     if (!ses.on || ses.phase !== 'answer' || !d || !ses.mel) return false;
-    if (!T().workingSet(E().getState(), ctxNow()).includes(d)) return false;
+    if (!T().workingSet(E().getState(), ctxNow()).includes(d) || gone(d)) return false;
     ses.picks.push({ deg: d, hi: !!hi });
     SLP.fx.tap('#mlPad', d, hi, $('#mlTiles').children[ses.picks.length - 1]);
     ses.msg = '';
@@ -6952,7 +7092,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const set = t.workingSet(E().getState(), ctxNow()), open = on && ses.phase === 'answer';
     const lightPad = on && ['cue', 'reveal'].includes(ses.phase);
     for (const b of $('#mlPad').children) {
-      const d = b.dataset.deg, hi = b.dataset.hi === '1', inSet = set.includes(d);
+      const d = b.dataset.deg, hi = b.dataset.hi === '1', inSet = set.includes(d) && !gone(d);
       b.disabled = !(open && inSet);
       b.classList.toggle('out', !inSet);
       b.classList.toggle('on', lightPad && !!lit && d === lit && (d !== '1' || hi === !!ses.litHi));
@@ -7032,15 +7172,10 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const deg = (semi) => T().degOf(semi), sym = (q) => (q.kind === '7' ? 'dominant 7' : C().KINDS[q.kind].sym);   // the quality only, never the root's name (owner 2026-12-23)
   const openNow = () => (prefs.set === 'auto' ? prefs.open = C().opened(E().getState(), prefs.open) : prefs.set === 'tones' ? 4 : C().GROUPS.length);
   const only = () => (['maj7', '7', 'm7', 'm7b5'].includes(prefs.set) ? prefs.set : null);
-  // one chord only: its own tones first, its tensions as they are felt
-  function openOnly(kind) {
-    const G = C().GROUPS, st = E().getState();
-    let n = 0;
-    for (let i = 0; i < G.length; i++) { if (G[i].kind !== kind) continue; n = i + 1; const r = G[i].semis.map((s) => ((st.degrees || {})[C().ctx(kind)] || {})[deg(s)]); if (!r.every((x) => x && x.n >= 2 && x.p >= 0.7)) break; }
-    return n;
-  }
-  const open = () => (only() ? openOnly(only()) : openNow());
-  const tones = (q) => C().tonesOf(q.kind, open());
+  const open = () => (only() ? C().openedOnly(E().getState(), only()) : openNow());
+  const play = (kind) => C().tonesOf(kind, open(), E().getState());   // what is in play over a chord, without what he left out
+  const tones = (q) => play(q.kind);
+  const newest = () => C().newest(E().getState(), open(), only());
 
   const under = (q, t, dur) => { const v = C().voicing(q.root, q.kind); return [{ t, kind: 'root', midi: v.bass, dur, vel: 0.8 }, { t, kind: 'shell', midis: v.shell, dur, vel: 1.1 }]; };
   function start() {
@@ -7048,7 +7183,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.on = true; ses.gen++; ses.n = 0; ses.left = 0; ses.q = null; ses.heard = ''; ses.again = []; ses.msg = '';
     ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
     SLP.pwa.hold({ title: 'Colours', play: () => { if (!ses.on) start(); }, pause: stop }, true);
-    const n = open(), g = C().GROUPS[n - 1];
+    const n = open(), g = newest();
     ses.shown = n;
     intro(g, k.now() + 0.15);
   }
@@ -7100,12 +7235,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function place(root, semi) { const a = 60 + ((root - 60) % 12 + 12) % 12, m = a + semi; return m > 76 ? m - 12 : m; }
   function ask(at, chord) {
     k.clear(); SLP.fx.clear('#clPad');
+    { const o = SLP.plan.omitted(E().getState(), ses.q ? C().ctx(ses.q.kind) : ''); if (ses.want != null && o.includes(deg(ses.want))) ses.want = null; }
+    ses.again = ses.again.filter((x) => !SLP.plan.omitted(E().getState(), C().ctx(x.q.kind)).includes(deg(x.q.semi)));
     const back = ses.again.find((x) => ses.n >= x.due), R = ses.rng;
     let keep = chord || (ses.left > 0 && ses.q ? { root: ses.q.root, kind: ses.q.kind } : null);
     if (keep && !C().GROUPS.slice(0, open()).some((g) => g.kind === keep.kind)) keep = null;
     if (keep && only() && keep.kind !== only()) keep = null;
     // side by side (as in Name it, owner 2026-12-11): after a miss, mostly the colour he took it for, over the same chord
-    const want = !back && !chord && ses.want != null && ses.q && C().tonesOf(ses.q.kind, open()).includes(ses.want) && R() < 0.7 ? ses.want : null;
+    const want = !back && !chord && ses.want != null && ses.q && play(ses.q.kind).includes(ses.want) && R() < 0.7 ? ses.want : null;
     if (want != null) { keep = { root: ses.q.root, kind: ses.q.kind }; ses.left = Math.max(1, ses.left); }
     if (!back) ses.want = null;
     if (back) { ses.again = ses.again.filter((x) => x !== back); ses.q = Object.assign({}, back.q); ses.left = 1; }
@@ -7157,7 +7294,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const n = open();
     if (n > ses.shown) {
       ses.shown = n; save();
-      const g = C().GROUPS[n - 1];
+      const g = newest();
       if (!(g.ms && K.reach(g.ms, api.banner))) api.banner('New: ' + C().groupName(g));
       intro(g, k.now() + 1.2);
       return;
@@ -7203,7 +7340,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function sub() {
     const q = ses.q;
-    if (!ses.on) return 'Open now: ' + (only() ? C().KINDS[only()].sym : C().groupName(C().GROUPS[open() - 1]));
+    if (!ses.on) return 'Open now: ' + (only() ? C().KINDS[only()].sym : C().groupName(newest()));
     if (ses.phase === 'reveal') { const w = C().way(q.kind, q.semi), n = (x) => (x.hi ? 'the upper 1' : C().label(q.kind, x.semi)); return w.length ? C().label(q.kind, q.semi) + ' leans to ' + w.map(n).join(', then ') : C().label(q.kind, q.semi) + ' rests: a note of the chord'; }
     if (ses.phase === 'intro') return C().groupName(ses.group);
     return 'In play: ' + tones(q).map((s) => C().label(q.kind, s)).join(' ');
@@ -7222,7 +7359,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (lit != null) st.style.setProperty('--dc', api.colourOf(deg(lit)));
     if (st.dataset.bloom !== String(ses.bloom)) { st.dataset.bloom = String(ses.bloom); if (lit != null) { st.classList.remove('bloom'); void st.offsetWidth; st.classList.add('bloom'); } }
     put('#clLine', line()); put('#clSub', sub());
-    const set = q ? tones(q).concat(q.semi == null ? [] : q.semi) : C().tonesOf(kind, open());
+    const set = q ? tones(q).concat(q.semi == null ? [] : q.semi) : play(kind);
     for (const b of $('#clPad').children) {
       const s = T().semis(b.dataset.deg), l = C().label(kind, s), t = b.querySelector('.tk-l');
       if (t.textContent !== l) t.textContent = l;
@@ -7240,7 +7377,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function map(kind, set) {
     const st = E().getState(), box = $('#clMapTiles'), semis = Array.from({ length: 12 }, (_, i) => i);
     const words = semis.map((s) => (set.includes(s) ? T().status(st, C().ctx(kind), deg(s)) : 'not yet')), sig = kind + words.join('|');
-    put('#clMapNext', 'Over ' + C().KINDS[kind].sym + '.' + (prefs.set === 'auto' ? open() < C().GROUPS.length ? ' Next: ' + C().groupName(C().GROUPS[open()]) : ' Everything is open.' : ''));
+    put('#clMapNext', 'Over ' + C().KINDS[kind].sym + '.' + (prefs.set === 'auto' ? C().upNext(E().getState(), open()) ? ' Next: ' + C().groupName(C().upNext(E().getState(), open())) : ' Everything is open.' : ''));
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig; box.textContent = '';
     semis.forEach((s) => {
@@ -7259,7 +7396,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     window.addEventListener('pagehide', stop);
     render();
   }
-  SLP.earColours = { init, start, stop, next, replay, chord, answer, key, render, get running() { return ses.on; },
+  SLP.earColours = { get kind() { return ses.q ? ses.q.kind : only() || 'maj7'; }, init, start, stop, next, replay, chord, answer, key, render, get running() { return ses.on; },
     debug: { get ses() { return { on: ses.on, phase: ses.phase, q: ses.q && Object.assign({}, ses.q), n: ses.n, right: ses.right, pick: ses.pick, lit: ses.lit, litHi: ses.litHi, pickHi: ses.pickHi, want: ses.want, back: ses.back, again: ses.again.length, shown: ses.shown }; }, prefs, get open() { return open(); }, seed(n) { ses.seed = n; } } };
 })();
 // ---- eartrain/changes.js ----
@@ -7851,6 +7988,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     $('#etmMapNext').textContent = nx ? 'Next: ' + t.LABEL(nx) + ' joins when the set is felt' + (c === 'nodrone' ? ' with no drone.' : c === 'melody' ? ' in melodies.' : '.') : 'Every degree is in the set.';
     const mix = SLP.plan.pairs(st, c, 3);   // the plan, in words: what comes more often now, side by side
     $('#etmMapPlan').textContent = mix.length ? 'Coming more, side by side: ' + mix.map((x) => x.map(t.LABEL).join(' and ')).join(' · ') + '.' : '';
+    grid.dataset.ctx = c; SLP.omit.paint();
   }
 
   // ---------- Milestones ----------
@@ -7941,9 +8079,10 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       warm: true, keep: true, stings: true, deepRoot: true, ground: true, green: true, voice: (e) => SLP.earPiano.voice(e),
       onMilestone: (m) => banner(msText(m.id, m.text)),
       settingsOpen: () => ui.screen === 'settings',
-      onRender: () => { renderPlayBits(); SLP.fx.tonal(); } });
+      onRender: () => { renderPlayBits(); SLP.fx.tonal(); SLP.omit.paint(); } });
     S6().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
-    for (const x of MODS()) x.init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
+    for (const x of MODS()) x.init({ engine, banner, colourOf, onRender: () => { renderPlayBits(); SLP.omit.paint(); } });
+    SLP.omit.init({ refresh: renderAll, save: (s) => { E().setState(s); if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed(); } });
     if (ui.mel === 'melodies' || ui.mel === 'kelly') M().setMode(ui.mel);
     // Colours has its own screen since 2026-12-22: the old listening run is not opened here any more
     if (E().exercise === 'colours') { E().setPref('exercise', 'name'); if (!ui.song && !ui.mel) ui.mel = 'colours'; }
