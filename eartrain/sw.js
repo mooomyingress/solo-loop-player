@@ -7,7 +7,7 @@
  *   as fallback. https://api.github.com (the shared-progress sync) and anything else: not intercepted, never cached.
  */
 'use strict';
-const VERSION = 'a03045c0eb29';
+const VERSION = '9d78d254c2c3';
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const CACHE = 'etm-shell-' + VERSION;
 const scopeUrl = new URL(self.registration.scope);
