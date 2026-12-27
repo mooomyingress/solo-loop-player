@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8pgtbVOcMfX85Q8geJ+enT5k1f0CZP9whPZjLPMeUG0='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q3WbWGJQznmDuKZNSJAYzwPmfOnTPo5ijTqDVTM8dS4='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -248,12 +248,17 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .ml-t small.cd { text-decoration: none; white-space: nowrap; }
 /* Colours, Sing the changes, What comes next (owner 2026-12-22): the same display, pad and grid as Melodies */
 .etm-own .ml-opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.etm-own .ml-opts.one { grid-template-columns: minmax(0, 1fr); }
+.etm-own .ml-opts.cl { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
 .etm-own .ton-acts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .etm-own .ton-acts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .etm-own .ton-acts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #nxTiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cl-chord { display: grid; place-items: center; min-height: 52px; font-size: 24px; font-weight: 700; color: var(--ink); }
+/* Find it: his own word, in the chord's place, so nothing moves and the keys stay in view */
+.cl-chord > * { grid-area: 1 / 1; }
+.cl-judge { visibility: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; height: 100%; }
+.cl-judge button { height: 100%; min-height: 44px; min-width: 0; padding: 0 4px; font-size: 16px; font-weight: 650; }
+.judging .cl-judge { visibility: visible; } .judging #clChord { visibility: hidden; }
 .own-msg { color: var(--muted); font-size: 13px; min-height: 2.6em; display: grid; align-content: center; }
 .ch-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(74px, 1fr); gap: 6px; min-width: 0; }
 .ch-c { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; padding: 5px 4px; min-width: 0; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); }
@@ -641,7 +646,11 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           <span class="spacer"></span>
           <button type="button" id="clStart" class="primary" title="Start or Stop (Space starts; Esc stops)">Start</button>
         </div>
-        <div class="ml-opts one"><select id="clSet" aria-label="Which chords and colours" title="Auto opens a new chord or colour when the last one is felt; or choose what to work on"></select></div>
+        <div class="ml-opts cl" role="group" aria-label="Settings">
+          <select id="clSet" aria-label="Which chords and colours" title="Auto opens a new chord or colour when the last one is felt; or choose what to work on"></select>
+          <button type="button" id="clFind" aria-pressed="false" title="Find it, on or off: the app names a note, you sing it, then you hear it">Find it</button>
+          <button type="button" id="clSearch" aria-pressed="false" title="Search, on or off: after a miss the keys stay open and you look for the note. Only your first answer counts">Search</button>
+        </div>
         <div class="ton-stage" id="clStage" data-phase="idle">
           <div class="ton-ring-box">
             <svg class="ton-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="arc" id="clArc" cx="50" cy="50" r="46"/></svg>
@@ -652,10 +661,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
             <span class="ton-sub" id="clSub"></span>
           </div>
         </div>
-        <div class="cl-chord" id="clChord" aria-label="The chord that sounds"></div>
+        <div class="cl-chord"><span id="clChord" aria-label="The chord that sounds"></span>
+          <div class="cl-judge" role="group" aria-label="What did you sing?">
+            <button type="button" id="clElse" disabled title="Something else (N): you hear its solution, and it comes back after two others">Something else<kbd>N</kbd></button>
+            <button type="button" id="clHad" disabled title="That was it (Y)">That was it<kbd>Y</kbd></button>
+          </div></div>
         <div class="ton-pad" id="clPad" role="group" aria-label="Answer: the note's degree over the chord"></div>
         <div class="ton-acts four">
-          <button type="button" id="clReplay" title="Hear the chord and the note again (R)">Replay<kbd>R</kbd></button>
+          <button type="button" id="clReplay" title="Hear the chord and the note again (R)"><span id="clReplayT">Replay</span><kbd id="clReplayK">R</kbd></button>
           <button type="button" id="clHarm" title="Hear the chord alone (C)">Chord<kbd>C</kbd></button>
           <button type="button" id="clWays" disabled title="Ways (W): other ways to the note you just heard, and the one that works for you">Ways<kbd>W</kbd></button>
           <button type="button" id="clNext" title="Next (Space): show the answer, or go on"><span id="clNextT">Next</span><kbd>Space</kbd></button>
@@ -6100,6 +6113,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const m = (rec(state, kind, semi) || {}).miss || {};
     return as == null ? Object.values(m).reduce((a, b) => a + Math.min(1, b), 0) : Math.min(1, m[T().degOf(as)] || 0);
   }
+  // more(kind, semi): extra weight (Find it: what he could not sing lately)
   function ask(o) {
     const R = o.rng || Math.random, last = o.last || null, groups = GROUPS.slice(0, o.open).filter((g) => (!o.only || g.kind === o.only) && left(o.state, g).length), use = groups.length ? groups : [GROUPS.find((g) => g.kind === o.only) || GROUPS[0]];
     let root, kind;
@@ -6114,7 +6128,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     }
     const own = tonesOf(kind, o.open, o.state), set = own.length ? own : base(kind).semis, fresh = use[use.length - 1];
     const pool = set.filter((s) => !last || last.kind !== kind || last.semi !== s || set.length < 2);
-    const w = pool.map((s) => { const r = rec(o.state, kind, s); return (Math.max(0.1, 1.05 - (r ? r.p : 0.5)) + Math.min(0.9, 0.25 * took(o.state, kind, s) + 0.05 * set.reduce((a, x) => a + took(o.state, kind, x, s), 0))) * (fresh.semis.length === 1 && fresh.kind === kind && fresh.semis[0] === s ? 2.5 : 1); });
+    const w = pool.map((s) => { const r = rec(o.state, kind, s); return (Math.max(0.1, 1.05 - (r ? r.p : 0.5)) + Math.min(0.9, 0.25 * took(o.state, kind, s) + 0.05 * set.reduce((a, x) => a + took(o.state, kind, x, s), 0))) * (fresh.semis.length === 1 && fresh.kind === kind && fresh.semis[0] === s ? 2.5 : 1) + (o.more ? o.more(kind, s) : 0); });
     let x = R() * w.reduce((a, b) => a + b, 0), semi = pool[pool.length - 1];
     for (let i = 0; i < pool.length; i++) { x -= w[i]; if (x < 0) { semi = pool[i]; break; } }
     // two colours he mixes up, back to back over the same chord, until both are solid
@@ -6520,6 +6534,36 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   Object.defineProperty(SLP.ways, 'isOpen', { get: () => !!box });
   Object.assign(SLP.ways, { init, open, close, hold, tonal, canTonal, tile, after, keyOf, debug: { log, get cur() { return cur && Object.assign({}, cur, { go: !!cur.go }); }, last } });
 })();
+// ---- eartrain/find.js ----
+/* SLP.find (EarTrainMine only; owner 2026-12-27 "build Find it", EARTRAIN-1.1-PLAN.md step 2). Pure, no DOM.
+ * Find it in Colours: the app names a note, he sings it over the chord, then hears it and says himself "That was it" or "Something else".
+ * His word is about his voice, not a note he named, so it never touches the levels (felt, instant), the mix-ups or the ways' record. It has
+ * its own small memory: +1 for "Something else", × 0.6 for "That was it": after two good ones in a row the note is strong again.
+ * Kept in state.degrees.find['7:8'] = { t, n, miss } (chord : semitones over its root), so the sync takes the newer entry note by note.
+ *   said(state, kind, semi, had, now) → state · missed(state, kind, semi) 0… · weak(state, kind, semi) → the solution plays after "That was it" too
+ *   hint(state, kind, semi) → semitones over the root of a note to start from (12 = the upper 1), never the note itself */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  const mod = (x, m) => ((x % m) + m) % m, W = () => SLP.ways, C = () => SLP.chordEar;
+  const all = (s) => (((s || {}).degrees || {}).find) || {};
+  const missed = (s, kind, semi) => { const e = all(s)[kind + ':' + semi]; return e && typeof e.miss === 'number' ? e.miss : 0; };
+  function said(state, kind, semi, had, now) {
+    const id = kind + ':' + semi, was = all(state)[id] || {}, s = Object.assign({}, state), v = missed(state, kind, semi);
+    const e = { t: Math.max(now || 0, (was.t || 0) + 1), n: Math.min(999, (was.n || 0) + 1), miss: Math.round((had ? v * 0.6 : Math.min(2, v + 1)) * 1000) / 1000 };
+    s.degrees = Object.assign({}, s.degrees, { find: Object.assign({}, all(state), { [id]: e }) });
+    s.stamp = Math.max(now || 0, (s.stamp || 0) + 1);
+    return s;
+  }
+  const weak = (s, kind, semi) => missed(s, kind, semi) >= 0.5 || W().weak(s, C().ctx(kind), SLP.tonal.degOf(semi));
+  // his own way's first note when that way comes to the note from elsewhere; else the neighbour when it is a note of the chord; else the 1
+  function hint(state, kind, semi) {
+    const my = W().current(state, kind, semi), near = W().find(kind, semi, 'near', null), tones = C().GROUPS.find((g) => g.kind === kind).semis;
+    if (my && my.at > 0 && mod(my.path[0], 12) !== semi) return my.path[0];
+    return near && tones.includes(mod(near.path[0], 12)) ? near.path[0] : 0;
+  }
+  SLP.find = { said, missed, weak, hint };
+})();
 // ---- eartrain/stage-kit.js ----
 /* SLP.stageKit (EarTrainMine only): what the stages Colours, Sing the changes and What comes next share: one session with its
  * timers on the audio clock, the ring, the text and pad helpers.
@@ -6584,7 +6628,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function commit(s) { SLP.earTonal.setState(s); if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed(); }
   function reach(id, banner) { const r = T().milestone(SLP.earTonal.getState(), id, Date.now()); if (r.event) { commit(r.state); banner(r.event.text); } return !!r.event; }
-  SLP.stageKit = { kit, pad, digit, store, record, reach, put };
+  SLP.stageKit = { kit, pad, digit, store, record, commit, reach, put };
 })();
 // ---- eartrain/fx.js ----
 /* SLP.fx (EarTrainMine only; owner 2026-12-22: "make it feel really cool, like a game … full of details", and "when the app plays a
@@ -7558,19 +7602,26 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  *
  * Ways (owner 2026-12-27, SLP.ways): after an answer, the ways to that note; the one he presses is its solution from then on.
  *
+ * Find it (owner 2026-12-27, plan 1.1 step 2; the button beside the chooser): the other direction. The chord, "Sing b13", a silence; then the note,
+ * and he says "That was it" (Y) or "Something else" (N). The same questions, solutions and returns; his word is kept apart (SLP.find), the levels
+ * come only from naming. Hint (H): one note to start from, never the note itself.
+ * Search (the other button, for naming): after a miss the answer is not told; the keys stay open and he looks for the note: each try sounds, then the
+ * question again. Only the first answer counts. Show it gives up.
+ *
  *   init({ engine, banner, colourOf, onRender }) · ways() · hold() · start() · stop() · next() · replay() · chord() · answer(deg) · key(e) · render()
- * Preferences (this device): localStorage 'eartrain.colours' { set, open }. */
+ * Preferences (this device): localStorage 'eartrain.colours' { set, open, find, search }. */
 (() => {
   'use strict';
   const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
   if (typeof document === 'undefined') return;
-  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal, C = () => SLP.chordEar, K = SLP.stageKit, E = () => SLP.earTonal, put = K.put;
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal, C = () => SLP.chordEar, K = SLP.stageKit, E = () => SLP.earTonal, F = () => SLP.find, put = K.put;
   const SETS = [['auto', 'Auto'], ['maj7', 'maj7 only'], ['7', '7 only'], ['m7', 'm7 only'], ['m7b5', 'm7b5 only'], ['tones', '1 3 5 7, all'], ['all', 'Everything']];
-  const PER = 4, QUICK = 4;   // questions on one chord · seconds that still count as heard at once
+  const PER = 4, QUICK = 4, CHORD = 1.7, GAP = 3.4;   // Find it: seconds the chord sounds · of silence to sing in
+  // questions on one chord · seconds that still count as heard at once
   let api = null;
-  const prefs = { set: 'auto', open: 1 };
-  const save = K.store('eartrain.colours', prefs, (o, p) => { if (SETS.some((x) => x[0] === o.set)) p.set = o.set; if (o.open >= 1 && o.open <= C().GROUPS.length) p.open = Math.round(o.open); });
-  const ses = { on: false, gen: 0, timers: [], phase: 'idle', q: null, n: 0, left: 0, pick: null, right: null, lit: null, litT: '', again: [], back: false, answerT: 0, pickHi: false, litHi: false, want: null, helped: false, msg: '', rng: null };
+  const prefs = { set: 'auto', open: 1, find: false, search: false };
+  const save = K.store('eartrain.colours', prefs, (o, p) => { if (SETS.some((x) => x[0] === o.set)) p.set = o.set; if (o.open >= 1 && o.open <= C().GROUPS.length) p.open = Math.round(o.open); p.find = o.find === true; p.search = o.search === true; });
+  const ses = { on: false, gen: 0, timers: [], phase: 'idle', q: null, n: 0, left: 0, pick: null, right: null, lit: null, litT: '', again: [], back: false, answerT: 0, pickHi: false, litHi: false, want: null, helped: false, msg: '', rng: null, hint: null, tried: [], found: false, had: null };
   const k = K.kit(ses, () => api), W = () => SLP.ways;
   const deg = (semi) => T().degOf(semi), sym = (q) => (q.kind === '7' ? 'dominant 7' : C().KINDS[q.kind].sym);   // the quality only, never the root's name (owner 2026-12-23)
   const openNow = () => (prefs.set === 'auto' ? prefs.open = C().opened(E().getState(), prefs.open) : prefs.set === 'tones' ? 4 : C().GROUPS.length);
@@ -7587,8 +7638,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
     SLP.pwa.hold({ title: 'Colours', play: () => { if (!ses.on) start(); }, pause: stop }, true);
     const n = open(), g = newest();
-    ses.shown = n;
-    intro(g, k.now() + 0.15);
+    ses.shown = n; ses.hint = null; ses.tried = [];
+    if (prefs.find) ask(k.now() + 0.15); else intro(g, k.now() + 0.15);   // Find it: the notes are not played before he sings them
   }
   function stop() {
     if (!ses.on) return;
@@ -7645,13 +7696,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (want != null) { keep = { root: ses.q.root, kind: ses.q.kind }; ses.left = Math.max(1, ses.left); }
     if (!back) ses.want = null;
     if (back) { ses.again = ses.again.filter((x) => x !== back); ses.q = Object.assign({}, back.q); ses.left = 1; }
-    else { if (!keep) ses.left = PER; ses.q = C().ask({ state: E().getState(), open: open(), only: only(), rng: R, last: ses.q && ses.q.semi != null ? ses.q : null, range: (E().prefs && E().prefs.range) || 'middle', chord: keep, want }); }
-    ses.left--; ses.back = !!back; ses.pick = null; ses.pickHi = false; ses.litHi = false; ses.right = null; ses.lit = null; ses.helped = false; ses.msg = '';
+    else { if (!keep) ses.left = PER; ses.q = C().ask({ state: E().getState(), open: open(), only: only(), rng: R, last: ses.q && ses.q.semi != null ? ses.q : null, range: (E().prefs && E().prefs.range) || 'middle', chord: keep, want, more: prefs.find ? (kd, s) => 0.6 * F().missed(E().getState(), kd, s) : null }); }
+    ses.left--; ses.back = !!back; ses.pick = null; ses.pickHi = false; ses.litHi = false; ses.right = null; ses.lit = null; ses.helped = false; ses.msg = ''; ses.hint = null; ses.tried = []; ses.found = false; ses.had = null; ses.my = null; ses.sing = false;
     const cue = turn(ses.q);
-    if (!cue) { listen(at); return; }
+    const go = prefs.find ? sing : listen;
+    if (!cue) { go(at); return; }
     const st = k.sound(cue.events, at);
     ses.phase = 'cue';
-    k.later(st + cue.dur - 0.1, () => { if (ses.phase === 'cue') listen(st + cue.dur); });
+    k.later(st + cue.dur - 0.1, () => { if (ses.phase === 'cue') go(st + cue.dur); });
     render();
   }
   function listen(at) {
@@ -7659,7 +7711,72 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (ses.phase !== 'answer') { ses.phase = 'listen'; k.later(st + 0.8, () => { ses.phase = 'answer'; ses.answerT = st + 2.1; render(); }); }
     render();
   }
+  // ---------- Find it: the chord and the number, a silence to sing in, the note, his own word ----------
+  function sing(at, hint) {
+    k.clear(); k.ring('#clArc', 0);
+    const q = ses.q, ev = under(q, 0, CHORD);
+    ses.phase = 'sing'; ses.lit = null; ses.litHi = false;
+    if (hint) {
+      let m = q.midi - q.semi + ses.hint; if (m < 52) m += 12;
+      ev.push(k.piano({ t: 0.35, midi: m, dur: 1.2 }));
+    }
+    const st = k.sound(ev, at);
+    if (hint) k.later(st + 0.35 + SLP.fx.lat(), () => { SLP.fx.clear('#clPad'); SLP.fx.note('#clPad', { deg: deg(ses.hint % 12), hi: ses.hint === 12, role: 'walk' }); ses.lit = ses.hint % 12; ses.litHi = ses.hint === 12; ses.bloom = (ses.bloom || 0) + 1; render(); });
+    k.later(st + CHORD, () => { ses.lit = null; ses.litHi = false; const end = k.now() + GAP; k.ring('#clArc', end); k.later(end, heard); render(); });
+    render();
+  }
+  // one note to start from: his way's first note, or the nearest note of the chord
+  function hint() { if (!ses.on || ses.phase !== 'sing') return; ses.hint = F().hint(E().getState(), ses.q.kind, ses.q.semi); ses.helped = true; sing(k.now() + 0.08, true); }
+  // the note itself; then he says what he sang
+  function heard() {
+    k.clear(); k.ring('#clArc', 0); SLP.fx.clear('#clPad');
+    const q = ses.q, st = k.sound([...under(q, 0, 2.2), k.piano({ t: 0.03, midi: q.midi, dur: 1.8 })], k.now() + 0.08);
+    ses.phase = 'judge'; ses.lit = null; ses.litHi = false; ses.told = false;
+    k.later(st + 0.03 + SLP.fx.lat(), () => { ses.told = true; ses.lit = q.semi; ses.bloom = (ses.bloom || 0) + 1; render(); SLP.fx.note('#clPad', { deg: deg(q.semi), role: 'real' }); });
+    render();
+  }
+  function judge(had) {
+    if (!ses.on || ses.phase !== 'judge' || !ses.told) return;
+    k.clear();
+    const q = ses.q, st0 = E().getState(), my = !had || F().weak(st0, q.kind, q.semi) ? W().current(st0, q.kind, q.semi) : null;
+    if (!had || !ses.helped) K.commit(F().said(st0, q.kind, q.semi, had, Date.now()));   // sung with the hint: it does not make the note strong
+    ses.had = had; ses.right = had; ses.n++; ses.want = null;
+    SLP.fx.result(had);
+    if (!had) { ses.again.push({ q: Object.assign({}, q), due: ses.n + 2 }); if (ses.again.length > 4) ses.again.shift(); }
+    if (!my && had) { ses.phase = 'reveal'; ses.my = null; ses.lit = q.semi; k.later(k.now() + 0.7, onward); render(); return; }   // a strong note: on
+    SLP.fx.clear('#clPad');
+    tell(k.now() + 0.08, null, false, !had, my);
+  }
+  // ---------- Search: he looks for the note himself ----------
+  function search(pick, hi) {
+    const q = ses.q, at = k.now() + 0.08;
+    k.clear(); SLP.fx.clear('#clPad');
+    ses.tried = ses.tried.filter((x) => x !== pick).concat(pick); ses.phase = 'search'; ses.lit = null;
+    const st = k.sound([...under(q, 0, 1.35), k.piano({ t: 0.03, midi: nearTo(q, pick), dur: 1.1 }), ...under(q, 1.45, 2.4), k.piano({ t: 1.6, midi: q.midi, dur: 1.4 })], at);
+    k.later(st + 0.03 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), hi: !!hi, role: 'you' }));
+    render();
+  }
+  function again(at) { const q = ses.q; k.sound([...under(q, 0, 2.6), k.piano({ t: 0.75, midi: q.midi, dur: 1.4 })], at); render(); }
+  function flip(what) {
+    prefs[what] = !prefs[what]; save();
+    if (what === 'find' && ses.on) {
+      const q = ses.q;
+      A.stop(); k.clear(); k.ring('#clArc', 0); SLP.fx.clear('#clPad');
+      ses.again = []; ses.want = null; ses.left = PER; ses.shown = open();
+      ask(k.now() + 0.1, q ? { root: q.root, kind: q.kind } : null);
+    }
+    render();
+  }
   function answer(d, hi) {
+    if (ses.on && ses.phase === 'search') {
+      const s = T().semis(d);
+      if (s == null || !tones(ses.q).concat(ses.q.semi).includes(s)) return;
+      SLP.fx.tap('#clPad', d, hi);
+      if (s !== ses.q.semi) { search(s, hi); return; }
+      ses.found = true; k.clear(); SLP.fx.clear('#clPad');
+      tell(k.now() + 0.08, null, !!hi && s === 0, false, solutionOf(ses.q));
+      return;
+    }
     if (!ses.on || ses.phase !== 'answer') return;
     const q = ses.q, semi = T().semis(d);
     if (semi == null || !tones(q).concat(q.semi).includes(semi)) return;
@@ -7673,29 +7790,34 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (pick != null) K.record(C().ctx(q.kind), deg(q.semi), deg(pick), right && !ses.helped && k.now() - ses.answerT < QUICK);
     if (!right) ses.again.push({ q: Object.assign({}, q), due: ses.n + 2 });
     if (ses.again.length > 4) ses.again.shift();
-    const ev = [], lit = [], own = right && !!hi;
-    let t = 0;
-    if (pick != null && !right) { ev.push(...under(q, 0, 1.5), k.piano({ t: 0.05, midi: nearTo(q, pick), dur: 1.1 })); t = 1.6; }
-    lit.push([t, q.semi, own]);
+    if (pick != null && !right && prefs.search) { search(pick, hi); return; }
     // the solution (SLP.ways): after a miss, or while the note is still weak
-    const st0 = E().getState(), my = !right || W().weak(st0, C().ctx(q.kind), deg(q.semi)) ? W().current(st0, q.kind, q.semi) : null;
-    const sv = solved(ev, lit, q, q.semi, q.midi, t, my, !right), sing = sv.sing;
-    t = sv.end; W().heard(q.semi, my);
-    ses.phase = 'reveal'; ses.lit = right ? q.semi : null; ses.litHi = own; ses.my = my; ses.sing = false;
+    tell(at, right ? null : pick, right && !!hi, !right, !right || W().weak(E().getState(), C().ctx(q.kind), deg(q.semi)) ? solutionOf(q) : null, hi);
+  }
+  const solutionOf = (q) => W().current(E().getState(), q.kind, q.semi);
+  // the end of every question: his wrong note first (pick), the note, then its solution my (null: none); miss: with the silence to sing it
+  function tell(at, pick, own, miss, my, hi) {
+    const q = ses.q, ev = [], lit = [];
+    let t = 0;
+    if (pick != null) { ev.push(...under(q, 0, 1.5), k.piano({ t: 0.05, midi: nearTo(q, pick), dur: 1.1 })); t = 1.6; }
+    lit.push([t, q.semi, own]);
+    const sv = solved(ev, lit, q, q.semi, q.midi, t, my, miss), sing = sv.sing;
+    t = sv.end; if (!prefs.find) W().heard(q.semi, my);
+    ses.phase = 'reveal'; ses.lit = pick == null && !(miss && !prefs.find) ? q.semi : null; ses.litHi = own; ses.my = my; ses.sing = false;
     const st = k.sound(ev, at);
     for (const [x, s, up] of lit) k.later(st + x + SLP.fx.lat(), () => { ses.lit = s; ses.litHi = !!up; ses.bloom = (ses.bloom || 0) + 1; render(); });
     if (sing) sing.forEach((x, i) => k.later(st + x + SLP.fx.lat() - (i ? 0.02 : 0), () => { ses.sing = !i; if (!i) ses.lit = null; render(); }));
     // on the keys, as they sound: his note, the real one, and where it leans
-    if (pick != null && !right) { $('#clPad').dataset.now = 'you'; k.later(st + 0.05 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), hi: !!hi, role: 'you' })); }
+    if (pick != null) { $('#clPad').dataset.now = 'you'; k.later(st + 0.05 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), hi: !!hi, role: 'you' })); }
     lit.forEach(([x, s, up, fresh], i) => k.later(st + x + 0.02 + SLP.fx.lat(), () => { SLP.fx.note('#clPad', { deg: deg(s), hi: !!up, role: i ? 'walk' : 'real' }); if (i && !fresh) SLP.fx.path('#clPad', { deg: deg(lit[i - 1][1]), hi: !!lit[i - 1][2] }, { deg: deg(s), hi: !!up }); }));
-    k.later(st + t + (right ? 0.15 : 0.7), onward);
+    k.later(st + t + (miss ? 0.7 : 0.15), onward);
     render();
   }
   const nearTo = (q, semi) => { let m = q.midi - q.semi + semi; if (m - q.midi > 6) m -= 12; if (q.midi - m > 6) m += 12; return m < 59 ? m + 12 : m; };
   // the next question; when a group has just opened, that group first
   function onward() {
     const n = open();
-    if (n > ses.shown) {
+    if (n > ses.shown && !prefs.find) {
       ses.shown = n; save();
       const g = newest();
       if (!(g.ms && K.reach(g.ms, api.banner))) api.banner('New: ' + C().groupName(g));
@@ -7705,24 +7827,31 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ask(k.now() + 0.1);
   }
   // the ways of the note just named (or of any tile, SLP.omit): what runs is held, and goes on when he closes them
-  const waysOk = () => ses.on && ses.phase === 'reveal' && !!ses.q && ses.q.semi != null;
+  const waysOk = () => ses.on && (ses.phase === 'reveal' || (ses.phase === 'judge' && ses.told)) && !!ses.q && ses.q.semi != null;
   function ways() { if (waysOk()) { const q = ses.q; W().open({ ctx: q.kind, semi: q.semi, root: q.root, midi: q.midi, go: hold() }); } }
   function hold() {
     const was = ses.phase, q = ses.q;
-    A.stop(); k.clear(); ses.phase = 'held'; ses.sing = false; render();
+    A.stop(); k.clear(); k.ring('#clArc', 0); ses.phase = 'held'; ses.sing = false; render();
     return () => {
       if (!ses.on || ses.phase !== 'held') return;
       if (was === 'reveal') onward();
+      else if (was === 'judge') { ses.phase = was; ses.told = true; ses.lit = q.semi; render(); }
+      else if (was === 'sing' || (was === 'cue' && prefs.find)) sing(k.now() + 0.1);
+      else if (was === 'search') { ses.phase = was; again(k.now() + 0.1); }
       else if (was === 'intro') { ses.left = PER; ask(k.now() + 0.1, { root: q.root, kind: q.kind }); }
       else { ses.helped = true; listen(k.now() + 0.1); }
     };
   }
   function next() {
     if (!ses.on) { start(); return; }
-    if (ses.phase === 'answer') finish(null); else if (ses.phase === 'cue') { A.stop(); k.clear(); listen(k.now() + 0.1); } else if (ses.phase === 'intro') { A.stop(); ses.left = PER; ask(k.now() + 0.1, { root: ses.q.root, kind: ses.q.kind }); } else if (ses.phase === 'reveal') { A.stop(); k.clear(); onward(); }
+    if (ses.phase === 'answer') finish(null); else if (ses.phase === 'sing') heard(); else if (ses.phase === 'search') { k.clear(); SLP.fx.clear('#clPad'); tell(k.now() + 0.08, null, false, true, solutionOf(ses.q)); } else if (ses.phase === 'cue') { A.stop(); k.clear(); (prefs.find ? sing : listen)(k.now() + 0.1); } else if (ses.phase === 'intro') { A.stop(); ses.left = PER; ask(k.now() + 0.1, { root: ses.q.root, kind: ses.q.kind }); } else if (ses.phase === 'reveal') { A.stop(); k.clear(); onward(); }
   }
-  function replay() { if (ses.on && ses.phase === 'answer') { listen(k.now() + 0.08); ses.answerT = k.now() + 2.1; } }
-  function chord() { if (ses.on && ses.phase === 'answer') { k.sound(under(ses.q, 0, 2.6), k.now() + 0.08); ses.helped = true; } }
+  function replay() {
+    if (ses.on && ses.phase === 'search') { again(k.now() + 0.08); return; }
+    if (ses.on && ses.phase === 'judge' && ses.told) { k.sound([...under(ses.q, 0, 2.2), k.piano({ t: 0.03, midi: ses.q.midi, dur: 1.8 })], k.now() + 0.08); return; }
+    if (ses.on && ses.phase === 'answer') { listen(k.now() + 0.08); ses.answerT = k.now() + 2.1; }
+  }
+  function chord() { if (ses.on && ses.phase === 'sing') { sing(k.now() + 0.08); return; } if (ses.on && ses.phase === 'search') { k.sound(under(ses.q, 0, 2.6), k.now() + 0.08); return; } if (ses.on && ses.phase === 'answer') { k.sound(under(ses.q, 0, 2.6), k.now() + 0.08); ses.helped = true; } }
   function key(e) {
     if (e.metaKey || e.ctrlKey) return false;
     const b = e.target && e.target.closest && e.target.closest('button');
@@ -7733,6 +7862,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       return true;
     }
     if (!ses.on) return false;
+    if (e.code === 'KeyH' && ses.phase === 'sing') { if (!e.repeat) hint(); return true; }
+    if (ses.phase === 'judge' && (e.code === 'KeyY' || e.code === 'KeyN')) { if (!e.repeat) judge(e.code === 'KeyY'); return true; }
     if (e.code === 'Digit8' && !e.shiftKey && !e.altKey) { if (!e.repeat) answer('1', true); return true; }
     const d = K.digit(e);
     if (d) { if (!e.repeat) answer(d === '7' && !tones(ses.q || { kind: 'maj7' }).includes(11) ? 'b7' : d === '3' && ses.q && tones(ses.q).includes(3) && !tones(ses.q).includes(4) ? 'b3' : d); return true; }
@@ -7746,18 +7877,24 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function line() {
     const q = ses.q;
     switch (ses.phase) {
-      case 'idle': return 'A chord, then one note over it: name its colour';
+      case 'idle': return prefs.find ? 'A chord and a number: sing the note, then hear it' : 'A chord, then one note over it: name its colour';
       case 'intro': return (ses.group.semis.length > 1 ? 'The colours of ' : 'A new colour over ') + sym(q) + ': listen';
       case 'cue': return (ses.back ? 'This one again. The chord: ' : 'New chord: ') + sym(q);
       case 'listen': return ses.back ? 'This one again: listen' : 'Listen: ' + sym(q);
       case 'answer': return 'Sing it, then name it over ' + sym(q);
+      case 'sing': return 'Sing ' + C().label(q.kind, q.semi) + ' over ' + sym(q);
+      case 'judge': return ses.told ? 'This is ' + C().label(q.kind, q.semi) + '. Did you sing it?' : 'Sing ' + C().label(q.kind, q.semi) + ' over ' + sym(q);
+      case 'search': return 'Not ' + C().label(q.kind, ses.tried[ses.tried.length - 1]) + '. Look for it';
       case 'held': return 'The ways to a note';
-      case 'reveal': { if (ses.sing) return 'Sing it' + (ses.my.at ? ' from the ' + W().label(q.kind, ses.my.path[0]) : ' home') + ': ' + (ses.my.path.length > 4 ? 'all of it' : W().numbers(q.kind, ses.my)); const l = C().label(q.kind, q.semi); return ses.right ? 'Yes: ' + l + ' over ' + sym(q) : ses.pick == null ? 'It was ' + l + ' over ' + sym(q) : 'You: ' + C().label(q.kind, ses.pick) + ' · It was: ' + l; }
+      case 'reveal': { if (ses.sing) return 'Sing it' + (ses.my.at ? ' from the ' + W().label(q.kind, ses.my.path[0]) : ' home') + ': ' + (ses.my.path.length > 4 ? 'all of it' : W().numbers(q.kind, ses.my)); const l = C().label(q.kind, q.semi); return ses.had === false ? 'Once more: ' + l + ' over ' + sym(q) : ses.found ? 'You found it: ' + l + ' over ' + sym(q) : ses.right ? 'Yes: ' + l + ' over ' + sym(q) : ses.pick == null ? 'It was ' + l + ' over ' + sym(q) : 'You: ' + C().label(q.kind, ses.pick) + ' · It was: ' + l; }
       default: return '';
     }
   }
   function sub() {
     const q = ses.q;
+    if (ses.on && ses.phase === 'sing') return ses.hint != null ? 'From the ' + (ses.hint === 12 ? 'upper 1' : C().label(q.kind, ses.hint)) : ses.back ? 'This one again' : 'The chord, then your voice';
+    if (ses.on && ses.phase === 'judge') return ses.back ? 'This one again' : 'Your own ear decides';
+    if (ses.on && ses.phase === 'search') return 'Every try sounds, then the note';
     if (!ses.on) return 'Open now: ' + (only() ? C().KINDS[only()].sym : C().groupName(newest()));
     if (ses.phase === 'reveal' && ses.my) return 'The solution: ' + W().numbers(q.kind, ses.my);
     if (ses.phase === 'reveal' && !ses.right) return C().label(q.kind, q.semi) + ' is home';
@@ -7768,12 +7905,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!api || !$('#clPlay')) return;
     const on = ses.on, q = ses.q, st = $('#clStage'), kind = q ? q.kind : only() || 'maj7';
     st.dataset.phase = on ? ses.phase : 'idle';
-    $('#clPlay').classList.toggle('right', on && ses.phase === 'reveal' && ses.right === true);
+    $('#clPlay').classList.toggle('right', on && ses.phase === 'reveal' && (ses.right === true || ses.found));
     put('#clStart', on ? 'Stop' : 'Start');
     if ($('#clSet').value !== prefs.set) $('#clSet').value = prefs.set;
     put('#clChord', on && q ? sym(q) : 'The chord');
     const lit = on && ses.lit != null ? ses.lit : null;
-    put('#clBig', lit != null ? C().label(kind, lit) : '');
+    const asked = on && lit == null && prefs.find && ['sing', 'judge'].includes(ses.phase);   // Find it: the number he sings stands in the ring
+    put('#clBig', lit != null ? C().label(kind, lit) : asked ? C().label(kind, q.semi) : '');
     st.classList.toggle('lit', lit != null);
     if (lit != null) st.style.setProperty('--dc', api.colourOf(deg(lit)));
     if (st.dataset.bloom !== String(ses.bloom)) { st.dataset.bloom = String(ses.bloom); if (lit != null) { st.classList.remove('bloom'); void st.offsetWidth; st.classList.add('bloom'); } }
@@ -7783,14 +7921,20 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       const s = T().semis(b.dataset.deg), l = C().label(kind, s), t = b.querySelector('.tk-l');
       if (t.textContent !== l) t.textContent = l;
       const up = b.dataset.hi === '1'; b.title = up ? '1, the octave above (key 8)' : l; b.setAttribute('aria-label', up ? '1, the octave above' : l);
-      b.disabled = !(on && ses.phase === 'answer' && set.includes(s));
-      b.classList.toggle('out', !set.includes(s));
-      b.classList.toggle('on', on && lit === s && (s !== 0 || up === !!ses.litHi) && ['intro', 'reveal'].includes(ses.phase));
+      const gone = on && ses.phase === 'search' && ses.tried.includes(s);
+      b.disabled = !(on && ['answer', 'search'].includes(ses.phase) && set.includes(s) && !gone);
+      b.classList.toggle('out', !set.includes(s) || (gone && s !== ses.tried[ses.tried.length - 1]));
+      b.classList.toggle('on', on && lit === s && (s !== 0 || up === !!ses.litHi) && ['intro', 'reveal', 'sing', 'judge'].includes(ses.phase));
     }
-    $('#clReplay').disabled = $('#clHarm').disabled = !(on && ses.phase === 'answer');
+    const judging = on && ses.phase === 'judge' && !!ses.told, asking = on && ses.phase === 'sing', open1 = on && ['answer', 'search'].includes(ses.phase);
+    put('#clReplayT', prefs.find && !judging ? 'Hint' : 'Replay'); put('#clReplayK', prefs.find && !judging ? 'H' : 'R');
+    $('#clReplay').title = prefs.find && !judging ? 'Hint (H): one note to start from' : 'Hear the chord and the note again (R)';
+    $('#clReplay').disabled = !(open1 || asking || judging); $('#clHarm').disabled = !(open1 || asking);
+    $('#clFind').setAttribute('aria-pressed', String(prefs.find)); $('#clSearch').setAttribute('aria-pressed', String(prefs.search && !prefs.find)); $('#clSearch').disabled = prefs.find;
+    $('#clPlay').classList.toggle('judging', judging); $('#clHad').disabled = $('#clElse').disabled = !judging;
     $('#clWays').disabled = !waysOk();
-    $('#clNext').disabled = on && ses.phase === 'listen';
-    put('#clNextT', on && ses.phase === 'answer' ? 'Show it' : 'Next');
+    $('#clNext').disabled = on && ['listen', 'judge'].includes(ses.phase);
+    put('#clNextT', on && ['answer', 'search'].includes(ses.phase) ? 'Show it' : asking ? 'Hear it' : 'Next');
     map(kind, set);
     api.onRender();
   }
@@ -7812,14 +7956,15 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     K.pad($('#clPad'), api.colourOf, answer);
     $('#clStart').addEventListener('click', () => (ses.on ? stop() : start()));
     $('#clSet').addEventListener('change', (e) => { prefs.set = e.target.value; save(); e.target.blur(); ses.again = []; ses.left = 0; ses.shown = open(); render(); });
-    $('#clReplay').addEventListener('click', replay); $('#clHarm').addEventListener('click', chord); $('#clNext').addEventListener('click', next); $('#clWays').addEventListener('click', ways);
+    $('#clReplay').addEventListener('click', () => (ses.phase === 'sing' ? hint() : replay())); $('#clFind').addEventListener('click', () => flip('find')); $('#clSearch').addEventListener('click', () => flip('search'));
+    $('#clHad').addEventListener('click', () => judge(true)); $('#clElse').addEventListener('click', () => judge(false)); $('#clHarm').addEventListener('click', chord); $('#clNext').addEventListener('click', next); $('#clWays').addEventListener('click', ways);
     window.addEventListener('pagehide', stop);
     render();
   }
   // its level for the Journey (SLP.plan.level): over every chord
   const level = () => SLP.plan.colours(E().getState(), C().opened(E().getState(), prefs.open));
-  SLP.earColours = { level, ways, hold, get kind() { return ses.q ? ses.q.kind : only() || 'maj7'; }, init, start, stop, next, replay, chord, answer, key, render, get running() { return ses.on; },
-    debug: { get ses() { return { on: ses.on, phase: ses.phase, q: ses.q && Object.assign({}, ses.q), n: ses.n, right: ses.right, pick: ses.pick, lit: ses.lit, litHi: ses.litHi, pickHi: ses.pickHi, want: ses.want, back: ses.back, again: ses.again.length, shown: ses.shown }; }, prefs, get open() { return open(); }, seed(n) { ses.seed = n; } } };
+  SLP.earColours = { level, ways, hold, get kind() { return ses.q ? ses.q.kind : only() || 'maj7'; }, init, start, stop, next, replay, chord, answer, hint, judge, flip, key, render, get running() { return ses.on; },
+    debug: { get ses() { return { on: ses.on, phase: ses.phase, q: ses.q && Object.assign({}, ses.q), n: ses.n, right: ses.right, pick: ses.pick, lit: ses.lit, litHi: ses.litHi, pickHi: ses.pickHi, want: ses.want, back: ses.back, again: ses.again.length, shown: ses.shown, hint: ses.hint, tried: ses.tried.slice(), found: ses.found, had: ses.had, told: !!ses.told }; }, prefs, get open() { return open(); }, seed(n) { ses.seed = n; } } };
 })();
 // ---- eartrain/changes.js ----
 /* SLP.earChanges — EarTrainMine stage "Sing the changes" (owner 2026-12-22 "build all"; the approach: jazzadvice.com, "The Ear
