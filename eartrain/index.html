@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n4Jw3ggvfQPk3rY5AygSlxkiW0fByBXbL03n73BwIqQ='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GKs8kIpUUbmzU2u214mNCmvsn1KbUKuDB5vbaVjmdt4='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -195,6 +195,25 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .om-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.5); }
 .om-box { display: grid; gap: 10px; width: min(340px, 100%); padding: 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
 .om-box > b { font-size: 20px; } .om-box > p { margin: 0 0 4px; } .om-box button { min-height: 46px; white-space: normal; }
+/* the ways to a note (SLP.ways, owner 2026-12-27) */
+.wy-back { padding: calc(var(--sa-t) + 8px) 10px calc(var(--sa-b) + 8px); }
+.wy-box.scr { position: relative; display: grid; gap: 8px; width: min(430px, 100%); max-height: 100%; margin: 0; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, auto) auto auto; }
+.wy-t { font-size: 19px; } #wyHint { min-height: 2.7em; line-height: 1.35; }
+.wy-body { display: grid; gap: 5px; align-content: start; overflow-y: auto; min-height: 0; }
+.wy-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 5px; }
+.wy-row button { min-height: 46px; height: auto; }
+.wy-play { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 3px 10px; }
+.wy-w { font-size: 12px; line-height: 1.15; color: var(--muted); }
+.wy-n { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 5px; font-size: 16px; line-height: 1.2; }
+.wy-n b { font-weight: 600; } .wy-n b.me { color: var(--dc); font-weight: 800; } .wy-n i { font-style: normal; color: var(--faint); }
+.wy-play.now { border-color: var(--accent); }
+.wy-my { font-size: 13.5px; padding: 0 4px; color: var(--muted); } .wy-my[aria-pressed="true"] { color: var(--ink); font-weight: 650; }
+.wy-mine { min-height: 46px; display: grid; place-items: center; border: 1.5px dashed var(--line-strong); border-radius: 8px; } .wy-mine .wy-n { font-size: 20px; }
+.wy-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .wy-foot button { height: 46px; }
+#wyPad.ton-pad { grid-area: auto; height: 132px; }
+@media (max-height: 700px) { .wy-box.scr { padding: 10px; gap: 6px; } #wyPad.ton-pad { height: 104px; } .wy-body { gap: 4px; } .wy-row button { min-height: 44px; } }
+.ton-trail:has(> :nth-child(13)) { font-size: 14px; gap: 2px 3px; }
 .tm-t.news { position: relative; z-index: 1; animation: tmNews 1.5s ease-out var(--nd, 0.45s) 1 both; }
 .tm-t.news.down { animation-name: tmNewsDown; }
 @keyframes tmNews { 0% { box-shadow: 0 0 0 0 transparent; } 22% { transform: translateY(-3px) scale(1.07); box-shadow: 0 0 0 2px var(--dc), 0 0 16px 2px color-mix(in srgb, var(--dc) 60%, transparent); }
@@ -230,6 +249,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .etm-own .ml-opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .etm-own .ml-opts.one { grid-template-columns: minmax(0, 1fr); }
 .etm-own .ton-acts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.etm-own .ton-acts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .etm-own .ton-acts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #nxTiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cl-chord { display: grid; place-items: center; min-height: 52px; font-size: 24px; font-weight: 700; color: var(--ink); }
@@ -323,6 +343,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   .ton-k.hi .tk-k { display: none; }
   .ton-foot { display: none; }
   .ton-acts button { font-size: 14px; }
+  #earTonal .ton-acts { display: grid; grid-template-columns: 1fr 1.36fr 0.9fr 0.84fr 1.42fr; gap: 4px; } #earTonal .ton-acts button { padding: 0 2px; font-size: 13.5px; }
   .ton-map .tm-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
   .ton-map .tm-t { padding: 2px 5px; border-left-width: 3px; gap: 0; }
   .ton-map .tm-t b { font-size: 14px; }
@@ -596,6 +617,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         <div class="ton-acts">
           <button type="button" id="tonReplay" title="Hear the note again (R); free, as often as you like">Replay<kbd>R</kbd></button>
           <button type="button" id="tonWalk" title="Walk home (H): the note, then the scale to 1 (down; from b6 up, up to the 1 above). Count the steps. The answer then counts as worked out, not felt">Walk home<kbd>H</kbd></button>
+          <button type="button" id="tonWays" disabled title="Ways (W): other ways to the note you just heard, and the one that works for you">Ways<kbd>W</kbd></button>
           <button type="button" id="tonNext" title="Next (Space): the next note now (before an answer: the reveal now)">Next<kbd>Space</kbd></button>
           <button type="button" id="tonHands" aria-pressed="false" title="Hands-free: the app asks and answers by itself. Note, silence to say it, then Walk home and the number spoken. Nothing is recorded">Hands-free</button>
         </div>
@@ -630,9 +652,10 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
         </div>
         <div class="cl-chord" id="clChord" aria-label="The chord that sounds"></div>
         <div class="ton-pad" id="clPad" role="group" aria-label="Answer: the note's degree over the chord"></div>
-        <div class="ton-acts three">
+        <div class="ton-acts four">
           <button type="button" id="clReplay" title="Hear the chord and the note again (R)">Replay<kbd>R</kbd></button>
           <button type="button" id="clHarm" title="Hear the chord alone (C)">Chord<kbd>C</kbd></button>
+          <button type="button" id="clWays" disabled title="Ways (W): other ways to the note you just heard, and the one that works for you">Ways<kbd>W</kbd></button>
           <button type="button" id="clNext" title="Next (Space): show the answer, or go on"><span id="clNextT">Next</span><kbd>Space</kbd></button>
         </div>
       </div>
@@ -742,7 +765,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           <button type="button" id="mlReplay" title="Hear the melody again (R). After the answer: again with its numbers">Replay<kbd>R</kbd></button>
           <button type="button" id="mlHarm" title="Hear the harmony again (H): the cadence alone, to bring the key back to your ear">Harmony<kbd>H</kbd></button>
           <button type="button" id="mlSing" aria-pressed="true" title="Sing first (S), on or off: after every melody a silence as long as it, to sing it from memory; then the keys open">Sing first<kbd>S</kbd></button>
-          <button type="button" id="mlUndo" title="Take the last note back (Backspace)">Undo<kbd>⌫</kbd></button>
+          <button type="button" id="mlUndo" title="Take the last note back (Backspace). After a miss: the ways to that note (W)"><span id="mlUndoT">Undo</span><kbd>⌫</kbd></button>
           <button type="button" id="mlNext" title="Next (Space): before you finish, show the melody's numbers; after, the next melody"><span id="mlNextT">Next</span><kbd>Space</kbd></button>
         </div>
       </div>
@@ -793,8 +816,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       </span></div>
       <div class="etm-map"><div class="tm-head"><span class="tm-next" id="etmMapNext"></span></div>
         <div class="tm-tiles" id="etmMapTiles" role="list" aria-label="How each degree is going (words only)"></div>
-        <p class="hint" id="etmMapPlan"></p></div>
-      <p class="hint">new: not heard enough yet · working it out · felt · instant: felt at once. Dim tiles join the set later. Press a note to leave it out or bring it back.</p>
+        <p class="hint" id="etmMapPlan"></p><p class="hint" id="etmMapWays"></p></div>
+      <p class="hint">new: not heard enough yet · working it out · felt · instant: felt at once. Dim tiles join the set later. Press a note for the ways to it, or to leave it out.</p>
     </section>
 
     <!-- Milestones -->
@@ -6152,6 +6175,297 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 
   SLP.chordEar = { CHART, KEY, STEPS, SUPPORTS, targets, band, judge, KINDS, GROUPS, groupName, label, ctx, opened, openedOnly, newest, upNext, tonesOf, lean, leanMidi, way, wayMidis, cadence, voicing, ask, overChord, backing, BARS, DURATION, timeOf, stops, stop };
 })();
+// ---- eartrain/ways.js ----
+/* SLP.ways (EarTrainMine only; owner 2026-12-27, plan EARTRAIN-1.1-PLAN.md step 1, after Peter Martin: "a note is not learned by one road").
+ * Several ways to one note, in Colours (per chord) and in the key (Name it, Keep the key, Melodies and Kelly share one list: ctx 'key').
+ * Until he chooses a way, every stage sounds exactly as before.
+ *
+ * Pure (jsc): a way = { id, name, path, at }: path = semitones over the root (12 = the upper 1, more = above it), at = where the note itself is.
+ *   Home starts at the note and is the app's own way (SLP.chordEar.way, SLP.tonal's Resolve); the others arrive at it, from something he hears already.
+ *   list(ctx, semi, state) · find(ctx, semi, id, state) · mine(state, ctx, semi) the chosen way or null · label(ctx, x) · numbers(ctx, way)
+ *   midis(way, midi)   the way's notes, the note itself at midi (an octave up if it would lie in the chord)
+ *   lesson(way, { midi, t, per, wait }) → { notes: [{ t, midi, x, dur, fresh }], sing: [from, to], end }: how it plays after a miss:
+ *                      its first note, a silence to sing the rest, then the whole way (a way that starts at the note: the note has just sounded)
+ *   choose(state, ctx, semi, id | null, now) · keepOwn(state, ctx, semi, path | null, now) → state
+ *   heard(ctx, semi, id) · best(state, ctx, semi) → { id, say } the way after which he was right · words(state) for the Map
+ * Kept in state.degrees.ways['7:8'] = { t, my, own, seen: { id: [right, all] } }: there the sync takes the newer entry note by note.
+ * T.update is wrapped to count what he had heard before an answer; T.plan.reveal to play his way after a miss in Name it and Keep the key.
+ *
+ * Page: open({ ctx, semi, root, midi, done }) the ways of one note, with its own keys · close() · isOpen · hold() what runs now is held → its go-on */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  const T = SLP.tonal, mod = (x, m) => ((x % m) + m) % m;
+  const C = () => SLP.chordEar;
+  // near: from the nearest note he hears · steps · down: half steps to it · shape: the small chord it lives in (all but the last may hold it inside)
+  const KEYWAYS = {
+    0: { near: [11, 12], shape: [4, 7, 12] }, 1: { near: [0, 1], shape: [5, 8, 13] }, 2: { near: [0, 2], shape: [7, 11, 14] }, 3: { near: [2, 3], shape: [7, 12, 15] },
+    4: { near: [5, 4], shape: [7, 12, 16] }, 5: { near: [4, 5], shape: [0, 5] }, 6: { near: [7, 6], shape: [2, 6, 9] }, 7: { near: [5, 7], shape: [0, 4, 7] },
+    8: { near: [7, 8], shape: [0, 5, 8] }, 9: { near: [12, 11, 9], down: [12, 11, 10, 9], shape: [0, 5, 9] }, 10: { near: [12, 10], shape: [0, 4, 7, 10] }, 11: { near: [12, 11], shape: [2, 7, 11] },
+  };
+  const OVER = {
+    maj7: { 0: { near: [11, 12], shape: [4, 7, 12] }, 4: { near: [5, 4], steps: [0, 2, 4], shape: [7, 12, 16] }, 7: { near: [6, 7], shape: [0, 4, 7] }, 11: { near: [12, 11], shape: [4, 7, 11] },
+      2: { near: [0, 2], shape: [7, 11, 14] }, 9: { near: [11, 9], shape: [4, 9] }, 6: { near: [7, 6], shape: [2, 6, 9] } },
+    '7': { 0: { near: [10, 12], shape: [4, 7, 12] }, 4: { near: [5, 4], steps: [0, 2, 4], shape: [7, 12, 16] }, 7: { near: [6, 7], shape: [0, 4, 7] }, 10: { near: [12, 10], down: [12, 11, 10], shape: [0, 4, 7, 10] },
+      2: { near: [0, 2], shape: [7, 14] }, 9: { near: [10, 9], shape: [4, 9] }, 6: { near: [7, 6], shape: [2, 6, 9] }, 1: { near: [0, 1], shape: [4, 7, 10, 13] }, 3: { near: [4, 3], shape: [7, 10, 15] }, 8: { near: [7, 8], shape: [0, 4, 8] } },
+    m7: { 0: { near: [10, 12], shape: [3, 7, 12] }, 3: { near: [2, 3], shape: [7, 12, 15] }, 7: { near: [5, 7], shape: [0, 3, 7] }, 10: { near: [12, 10], down: [12, 11, 10], shape: [0, 3, 7, 10] },
+      2: { near: [0, 2], shape: [7, 14] }, 5: { near: [7, 5], shape: [10, 14, 17] }, 9: { near: [10, 9], shape: [2, 5, 9] } },
+    m7b5: { 0: { near: [10, 12], shape: [3, 6, 12] }, 3: { near: [2, 3], shape: [6, 12, 15] }, 6: { near: [5, 6], steps: [0, 3, 6], shape: [3, 6, 10] }, 10: { near: [12, 10], down: [12, 11, 10], shape: [3, 6, 10] },
+      2: { near: [0, 2], shape: [10, 14] }, 5: { near: [6, 5], shape: [0, 5] }, 8: { near: [6, 8], shape: [0, 3, 8] } },
+  };
+  const isKey = (ctx) => ctx === 'key';
+  const label = (ctx, x) => (isKey(ctx) ? T.LABEL(T.degOf(x)) : C().label(ctx, mod(x, 12)));
+  const atOf = (path, semi) => { for (let i = path.length - 1; i >= 0; i--) if (mod(path[i], 12) === semi) return i; return -1; };
+  // the app's own way, as semitones over the root
+  function home(ctx, semi) {
+    const p = isKey(ctx) ? T.resolveMidis(0, 60 + semi).map((m) => m - 60) : [semi].concat(C().wayMidis(ctx, 60 + semi, semi).map((m) => m - 60));
+    return p.length > 1 ? p : null;
+  }
+  const run = (a, b) => { const o = [a]; while (a !== b) o.push(a += b > a ? 1 : -1); return o; };
+  const same = (a, b) => a.join() === b.join();
+  const entry = (s, ctx, semi) => ((((s || {}).degrees || {}).ways) || {})[ctx + ':' + semi] || null;
+  const okPath = (p, semi) => Array.isArray(p) && p.length >= 2 && p.length <= 5 && p.every((x) => Number.isInteger(x) && x >= 0 && x <= 12) && atOf(p, semi) >= 0;
+  const start = (ctx, x) => (x === 12 ? 'upper 1' : label(ctx, x));
+  function list(ctx, semi, state) {
+    const t = (isKey(ctx) ? KEYWAYS : OVER[ctx] || {})[semi], out = [], h = home(ctx, semi);
+    const add = (id, name, path, at) => { if (path && !out.some((w) => same(w.path, path))) out.push({ id, name, path, at: at == null ? atOf(path, semi) : at }); };
+    if (!t) return out;
+    if (h) add('home', 'Home', h, 0);
+    if (h && isKey(ctx)) add('walk', 'Steps home', T.walkHomeMidis(0, 60 + semi).map((m) => m - 60), 0);   // what plays after a miss there today
+    add('near', 'From the ' + start(ctx, t.near[0]), t.near);
+    if (t.steps) add('steps', 'From the ' + start(ctx, t.steps[0]), t.steps);
+    if (t.down) add('down', 'Half steps to it', t.down);
+    if (h) add('half', 'Half steps home', run(h[0], h[h.length - 1]), 0);
+    add('shape', 'Its shape', t.shape);
+    const own = (entry(state, ctx, semi) || {}).own;
+    if (okPath(own, semi)) out.push({ id: 'own', name: 'My own way', path: own.slice(), at: atOf(own, semi) });
+    return out;
+  }
+  const find = (ctx, semi, id, state) => list(ctx, semi, state).find((w) => w.id === id) || null;
+  const mine = (state, ctx, semi) => { const e = entry(state, ctx, semi); return e && e.my ? find(ctx, semi, e.my, state) : null; };
+  const numbers = (ctx, w) => w.path.map((x) => label(ctx, x)).join(' · ');
+  function midis(w, midi) {
+    const ms = w.path.map((x) => midi + x - w.path[w.at]), lo = Math.min(...ms), hi = Math.max(...ms);
+    return lo < 55 && hi + 12 <= 84 ? ms.map((m) => m + 12) : ms;
+  }
+  function lesson(w, o) {
+    const ms = midis(w, o.midi), n = ms.length, notes = [], put = (t, i, dur, fresh) => notes.push({ t, midi: ms[i], x: w.path[i], dur, fresh: !!fresh });
+    let t = o.t;
+    if (w.at !== 0) { put(t, 0, o.per * 0.95, true); t += o.per; }
+    const sing = [t, t + o.wait(n)];
+    t = sing[1];
+    ms.forEach((m, i) => { put(t, i, i === n - 1 ? o.per * 1.7 : o.per * 0.97, i === 0); t += o.per; });
+    return { notes, sing, end: t + o.per * 0.8 };
+  }
+
+  // ---------- what he chose, and which way worked ----------
+  function write(state, ctx, semi, now, fn) {
+    const s = Object.assign({}, state), key = ctx + ':' + semi, was = entry(state, ctx, semi) || {}, e = Object.assign({}, was, { seen: Object.assign({}, was.seen) });
+    fn(e);
+    e.t = Math.max(now || 0, (was.t || 0) + 1);
+    s.degrees = Object.assign({}, s.degrees, { ways: Object.assign({}, (s.degrees || {}).ways, { [key]: e }) });
+    s.stamp = Math.max(now || 0, (s.stamp || 0) + 1);
+    return s;
+  }
+  const choose = (state, ctx, semi, id, now) => write(state, ctx, semi, now, (e) => { e.my = id && find(ctx, semi, id, state) ? id : null; });
+  const keepOwn = (state, ctx, semi, path, now) => write(state, ctx, semi, now, (e) => {
+    if (e.seen.own) delete e.seen.own;   // another way: its story starts again
+    if (okPath(path, semi)) { e.own = path.slice(); e.my = 'own'; } else { delete e.own; if (e.my === 'own') e.my = null; }
+  });
+  const last = {};   // the way heard last for each note, in this sitting
+  const heard = (ctx, semi, id) => { last[ctx + ':' + semi] = id; };
+  const KEYCTX = ['drone', 'nodrone', 'melody', 'kelly'];
+  const ctxOf = (c) => (KEYCTX.includes(c) ? 'key' : String(c || '').startsWith('c-') ? c.slice(2) : null);
+  const base = { update: T.update, reveal: T.plan.reveal };
+  T.update = function (state, o) {
+    const r = base.update(state, o), ctx = ctxOf((o && o.ctx) || 'drone'), semi = T.DEGREES.indexOf(o && o.deg), key = ctx + ':' + semi, id = last[key];
+    if (!ctx || semi < 0 || !id || o.answer == null) return r;
+    delete last[key];
+    r.state = write(r.state, ctx, semi, o.now || Date.now(), (e) => { const [a, n] = e.seen[id] || [0, 0]; e.seen[id] = [a + (o.answer === o.deg ? 1 : 0), n + 1].map((x) => Math.min(x, 99)); });
+    return r;
+  };
+  // the way after which he was right: twice at least, and two times out of three
+  function best(state, ctx, semi) {
+    const seen = (entry(state, ctx, semi) || {}).seen || {}, c = Object.keys(seen).filter((id) => seen[id][0] >= 2 && seen[id][0] / seen[id][1] >= 0.66 && find(ctx, semi, id, state));
+    c.sort((a, b) => seen[b][0] / seen[b][1] - seen[a][0] / seen[a][1] || seen[b][0] - seen[a][0]);
+    if (!c.length) return null;
+    const w = find(ctx, semi, c[0], state), s = start(ctx, w.path[0]);
+    return { id: w.id, say: { home: 'by going home', walk: 'by steps home', near: 'from the ' + s, steps: 'from the ' + s, down: 'by half steps', half: 'by half steps home', shape: 'by its shape, ' + numbers(ctx, w).replace(/ · /g, ' '), own: 'by your own way' }[w.id] };
+  }
+  function words(state) {
+    const out = [];
+    for (const k of Object.keys(((state || {}).degrees || {}).ways || {})) {
+      const i = k.lastIndexOf(':'), ctx = k.slice(0, i), semi = Number(k.slice(i + 1)), b = best(state, ctx, semi);
+      if (b) out.push([isKey(ctx) ? 0 : 1, semi, label(ctx, semi) + (isKey(ctx) ? '' : ' over ' + C().KINDS[ctx].sym) + ': you find it best ' + b.say + '.']);
+    }
+    return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+  }
+
+  // Name it and Keep the key: the shared module asks for its reveal here. After a miss (or no answer) his way, if he chose one
+  T.plan.reveal = function (o) {
+    const E = SLP.earTonal, midi = Math.round(o.midi), semi = mod(midi - o.keyPc, 12), right = o.right == null ? o.pick === o.deg : !!o.right;
+    if (right || !E || !E.getState || (o.pick == null && E.prefs && E.prefs.handsFree)) return base.reveal(o);
+    const w = mine(E.getState(), 'key', semi);
+    if (!w) { heard('key', semi, find('key', semi, 'walk') ? 'walk' : 'home'); return base.reveal(o); }
+    heard('key', semi, w.id);
+    const beat = 60 / (o.tempo || 80), r = base.reveal(Object.assign({}, o, { mode: 'walk' })), at = r.order.find((x) => x.what === 'note').t;
+    const events = r.events.filter((e) => e.kind === 'tone' && e.t <= at + 1e-6), chord = r.events.find((e) => e.kind === 'shell');
+    const l = lesson(w, { midi, t: at + (w.at === 0 ? 1 : 2) * beat, per: beat, wait: (n) => Math.min(4, n) * beat });
+    for (const n of l.notes) events.push({ t: n.t, kind: 'tone', midi: n.midi, dur: n.dur, timbre: 'piano' });
+    const cT = l.notes[l.notes.length - 1].t + 2 * beat;
+    events.push(Object.assign({}, chord, { t: cT }));
+    return { events, dur: cT + chord.dur, order: r.order.filter((x) => x.t <= at + 1e-6 && (x.what === 'pick' || x.what === 'note')).concat({ what: 'way', t: l.notes[0].t }, { what: 'chord', t: cT }), sing: l.sing };
+  };
+
+  SLP.ways = { list, find, mine, numbers, label, midis, lesson, choose, keepOwn, heard, best, words, entry, ctxOf, base };
+  if (typeof document === 'undefined') return;
+
+  // ---------- the page ----------
+  const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, K = () => SLP.stageKit, E = () => SLP.earTonal;
+  let api = { engine: null, colourOf: () => 'currentColor' }, box = null, cur = null, timers = [];
+  const quiet = () => { timers.forEach(clearTimeout); timers = []; };
+  const state = () => E().getState();
+  const commit = (s) => { E().setState(s); if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed(); };
+  const over = (ctx) => (isKey(ctx) ? 'in the key' : 'over ' + (ctx === '7' ? 'dominant 7' : C().KINDS[ctx].sym));
+  const piano = (n) => (SLP.earPiano && SLP.earPiano.event(n)) || { t: n.t, kind: 'tone', midi: n.midi, dur: n.dur, timbre: 'piano', vel: 1 };
+  // the chord under a way (the key: its 1 chord); a way that ends on the 1 of a maj7 leaves its 7 out, it would rub
+  function under(ctx, root, t, dur, w) {
+    if (isKey(ctx)) return [{ t, kind: 'root', midi: 36 + mod(root, 12), dur, vel: 0.8 }, { t, kind: 'shell', midis: T.chordMidis(root, false), dur, vel: 1 }];
+    const v = C().voicing(root, ctx), ends = w && mod(w.path[w.path.length - 1], 12) === 0;
+    return [{ t, kind: 'root', midi: v.bass, dur, vel: 0.8 }, { t, kind: 'shell', midis: v.shell.filter((m) => !(ends && mod(m - root, 12) === 11)), dur, vel: 1.1 }];
+  }
+  const keyOf = (x) => ({ deg: T.degOf(x), hi: x === 12 });
+  // events + lights: [{ t, x, fresh }] of his way after a miss, for Colours and Melodies
+  function after(ctx, root, w, midi, t) {
+    const l = lesson(w, { midi, t: t + 0.9, per: 0.62, wait: (n) => Math.max(1.3, Math.min(2.8, 0.62 * n + 0.3)) }), whole = l.sing[1];
+    const events = under(ctx, root, t + 0.9, whole - t - 0.95).concat(under(ctx, root, whole, l.end - whole, w), l.notes.map((n) => piano(n)));
+    return { events, lit: l.notes.map((n) => ({ t: n.t, x: n.x, fresh: n.fresh })), sing: l.sing, end: l.end };
+  }
+  function sound(events) {
+    const o = api.engine.output;
+    if (!o) return null;
+    const r = A.play(events, { out: o, cents: 0, at: o.context.currentTime + 0.08 });
+    return r ? r.start : o.context.currentTime;
+  }
+  function at(t, fn) { const o = api.engine.output, b = box; timers.push(setTimeout(() => { if (box === b && box) fn(); }, Math.max(0, (t + SLP.fx.lat() - o.context.currentTime) * 1000))); }
+  function show(x, prev) {
+    const k = keyOf(x), pad = $('#wyPad');
+    for (const b of pad.children) b.classList.toggle('on', b.dataset.deg === k.deg && (b.dataset.hi === '1') === k.hi);
+    SLP.fx.note(pad, { deg: k.deg, hi: k.hi, role: 'walk' });
+    if (prev != null) SLP.fx.path(pad, keyOf(prev), k);
+  }
+  const dark = () => { for (const b of $('#wyPad').children) b.classList.remove('on'); };
+  function play(w) {
+    quiet(); SLP.fx.clear('#wyPad'); dark();
+    const per = 0.62, ms = midis(w, cur.midi), t0 = 0.55, end = t0 + ms.length * per + 0.7;
+    const st = sound(under(cur.ctx, cur.root, 0, end, w).concat(ms.map((m, i) => piano({ t: t0 + i * per, midi: m, dur: i === ms.length - 1 ? 1.2 : per * 0.97 }))));
+    if (st == null) return;
+    cur.playing = w.id; heard(cur.ctx, cur.semi, w.id); rows();
+    w.path.forEach((x, i) => at(st + t0 + i * per, () => show(x, i ? w.path[i - 1] : null)));
+    at(st + end, () => { dark(); cur.playing = null; rows(); });
+    log.push({ id: w.id, midis: ms, path: w.path.slice(), target: cur.midi });
+  }
+  const log = [];
+  const btn = (text, fn, o) => { const b = h('button', Object.assign({ type: 'button', text }, o)); b.addEventListener('click', fn); return b; };
+  function nums(w) {
+    const s = h('span', { class: 'wy-n' });
+    w.path.forEach((x, i) => { if (i) s.append(h('i', { text: '·' })); const b = h('b', { class: i === w.at ? 'me' : '', text: label(cur.ctx, x) }); b.style.setProperty('--dc', api.colourOf(T.degOf(x))); s.append(b); });
+    return s;
+  }
+  function rows() {
+    if (!box || cur.own) return;
+    const st = state(), my = (mine(st, cur.ctx, cur.semi) || {}).id, b = best(st, cur.ctx, cur.semi), body = $('#wyBody'), has = !!find(cur.ctx, cur.semi, 'own', st);
+    body.textContent = '';
+    for (const w of list(cur.ctx, cur.semi, st)) {
+      const p = btn('', () => play(w), { class: 'wy-play' + (cur.playing === w.id ? ' now' : ''), 'data-way': w.id, title: 'Hear it: ' + numbers(cur.ctx, w) });
+      p.append(h('span', { class: 'wy-w', text: w.name + (b && b.id === w.id ? ' · works for you' : '') }), nums(w));
+      body.append(h('div', { class: 'wy-row' }, p, btn('My way', () => { commit(choose(state(), cur.ctx, cur.semi, my === w.id ? null : w.id, Date.now())); rows(); }, { class: 'wy-my', 'data-my': w.id, 'aria-pressed': String(my === w.id), title: my === w.id ? 'Your way: press to go back to the app\'s own' : 'Make it your way: it plays after a miss on this note' })));
+    }
+    $('#wyHint').textContent = my ? 'Your way plays after a miss: its start, a silence to sing it, then all of it.' : 'Press one to hear it. My way: the one that plays after a miss.';
+    body.style.minHeight = Math.max(parseFloat(body.style.minHeight) || 0, body.offsetHeight) + 'px';   // the keys stay where they are when his own way is made
+    const f = $('#wyFoot'); f.textContent = '';
+    f.append(btn(has ? 'Change my own' : 'My own way', () => own(true), { id: 'wyOwn' }), btn(cur.go ? 'Go on' : 'Close', close, { id: 'wyClose', class: 'primary' }));
+  }
+  // his own way: 2 to 5 keys, the note itself among them
+  function own(on) {
+    quiet(); A.stop(); dark(); SLP.fx.clear('#wyPad');
+    cur.own = on ? [] : null; cur.playing = null;
+    for (const b of $('#wyPad').children) b.disabled = !on;
+    if (on) ownRows(); else rows();
+  }
+  function ownRows() {
+    const p = cur.own, l = label(cur.ctx, cur.semi), ok = okPath(p, cur.semi), body = $('#wyBody'), f = $('#wyFoot');
+    body.textContent = '';
+    body.append(h('div', { class: 'wy-mine' }, p.length ? nums({ path: p, at: atOf(p, cur.semi) }) : h('span', { class: 'hint', text: 'Tap 2 to 5 keys' })));
+    body.append(h('div', { class: 'wy-row' }, btn('Hear it', () => play({ id: 'own', path: p.slice(), at: atOf(p, cur.semi) }), { id: 'wyHear', disabled: ok ? null : '' }), btn('Start again', () => { cur.own = []; quiet(); dark(); SLP.fx.clear('#wyPad'); ownRows(); }, { id: 'wyAgain', disabled: p.length ? null : '' })));
+    if (find(cur.ctx, cur.semi, 'own', state())) body.append(btn('Remove my own way', () => { commit(keepOwn(state(), cur.ctx, cur.semi, null, Date.now())); own(false); }, { id: 'wyDrop' }));
+    $('#wyHint').textContent = ok || !p.length ? 'The way you hear to ' + l + ', in order, with ' + l + ' in it.' : p.length < 2 ? 'At least one more key.' : l + ' is not in it yet.';
+    f.textContent = '';
+    f.append(btn('Back', () => own(false), { id: 'wyBack' }), btn('Keep it', () => { commit(keepOwn(state(), cur.ctx, cur.semi, cur.own, Date.now())); own(false); }, { id: 'wyKeep', class: 'primary', disabled: ok ? null : '' }));
+  }
+  function tapped(d, hi) {
+    if (!cur || !cur.own || cur.own.length >= 5) return;
+    const x = hi ? 12 : T.semis(d), prev = cur.own.length ? cur.own[cur.own.length - 1] : null, m = cur.midi - cur.semi + x;
+    quiet();
+    cur.own = cur.own.concat(x);
+    sound((prev == null ? under(cur.ctx, cur.root, 0, 2) : []).concat(piano({ t: 0.02, midi: m, dur: 0.9 })));
+    show(x, prev);
+    ownRows();
+  }
+  function open(o) {
+    close();
+    if (!list(o.ctx, o.semi, state()).length) return;
+    const root = mod(o.root == null ? 10 : o.root, 12), low = 60 + root, m = o.midi != null ? o.midi : low + o.semi > 76 ? low + o.semi - 12 : low + o.semi;
+    cur = { ctx: o.ctx, semi: o.semi, root, midi: m, go: o.go || null, own: null, playing: null };
+    const l = label(o.ctx, o.semi), pad = h('div', { class: 'ton-pad', id: 'wyPad', role: 'group', 'aria-label': 'The keys: each way lights here' });
+    box = h('div', { class: 'om-back wy-back' }, h('div', { class: 'scr wy-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ways to ' + l + ' ' + over(o.ctx) },
+      h('b', { class: 'wy-t', text: 'Ways to ' + l + ' ' + over(o.ctx) }), h('p', { class: 'hint', id: 'wyHint' }), h('div', { class: 'wy-body', id: 'wyBody' }), pad, h('div', { class: 'wy-foot', id: 'wyFoot' })));
+    document.body.append(box);
+    K().pad(pad, api.colourOf, tapped);
+    for (const b of pad.children) {
+      b.disabled = true;
+      const t = b.querySelector('.tk-l'), s = b.dataset.hi === '1' ? '1' : label(o.ctx, T.semis(b.dataset.deg)), [a, c] = s.split('/');
+      t.textContent = '';
+      if (c) t.append(a + '/', document.createElement('wbr'), c); else t.append(s);
+    }
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    rows();
+    $('#wyClose').focus({ preventScroll: true });
+  }
+  function close() {
+    if (!box) return;
+    const go = cur && cur.go;
+    quiet(); A.stop(); box.remove(); box = null; cur = null;
+    if (go) go();
+  }
+  // whatever runs is held while the ways sound; the answer goes on with it (null: nothing ran)
+  function hold() {
+    for (const x of [SLP.earColours, SLP.earMelody]) if (x.running) return x.hold();
+    for (const x of [SLP.earChanges, SLP.earNext, SLP.earSong]) if (x && x.running) x.stop();
+    if (E().running && E().phase !== 'paused') { E().pause(); return () => E().resume(); }
+    return null;
+  }
+  // Name it, Keep the key: the note just revealed
+  const canTonal = () => { const s = E().debug.ses; return s.on && !s.hands && s.phase === 'revealed' && !!s.q; };
+  function tonal() { if (!canTonal()) return; const s = E().debug.ses; open({ ctx: 'key', semi: T.semis(s.q.deg), root: s.keyPc, midi: s.q.play, go: hold() }); }
+  // from a note's tile (SLP.omit)
+  function tile(ctx, d) {
+    const c = ctxOf(ctx), go = hold(), q = isKey(c) ? null : SLP.earColours.debug.ses.q, m = SLP.earMelody.debug.ses, k = ctx === 'kelly' ? 10 : ctx === 'melody' ? m.keyPc : E().debug.ses.keyPc;
+    open({ ctx: c, semi: T.semis(d), root: isKey(c) ? k : q && q.kind === c ? q.root : Math.floor(Math.random() * 12), go });
+  }
+  function init(o) {
+    api = Object.assign(api, o);
+    $('#tonWays').addEventListener('click', tonal);
+    document.addEventListener('keydown', (e) => {
+      if (!box) return;
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); if (cur.own) own(false); else close(); }
+    }, true);
+    window.addEventListener('pagehide', close);
+  }
+  Object.defineProperty(SLP.ways, 'isOpen', { get: () => !!box });
+  Object.assign(SLP.ways, { init, open, close, hold, tonal, canTonal, tile, after, keyOf, debug: { log, get cur() { return cur && Object.assign({}, cur, { go: !!cur.go }); }, last } });
+})();
 // ---- eartrain/stage-kit.js ----
 /* SLP.stageKit (EarTrainMine only): what the stages Colours, Sing the changes and What comes next share: one session with its
  * timers on the audio clock, the ring, the text and pad helpers.
@@ -6515,7 +6829,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 // ---- eartrain/omit.js ----
 /* SLP.omit (EarTrainMine only; owner 2026-12-26: "an option to omit a tone by pressing it and select the option … in all screens").
  * Press a note's tile (the maps under Colours, Name it, Keep the key, Melodies and Kelly, and the Map screen): Leave it out / Bring it
- * back · Only the chord tones · Bring all the notes back. It is kept per stage, in Colours per chord, in the engine's state
+ * back · Ways to it (SLP.ways) · Only the chord tones · Bring all the notes back. It is kept per stage, in Colours per chord, in the engine's state
  * (SLP.plan.omitted / setOmit), so it goes through the sync. A note left out is not asked, its key and its tile say so.
  *   init({ refresh, save }) · paint() after every render · open(ctx, deg) · close() · get isOpen */
 (() => {
@@ -6557,6 +6871,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const rows = [btn(out ? 'Bring ' + l + ' back' : 'Leave ' + l + ' out', () => apply(ctx, out ? off.filter((x) => x !== d) : off.concat(d)), { class: 'primary', id: 'omOne' })];
     if (!asked) rows.shift(); else if (!can) rows[0].disabled = true;
     if (tones && !(tones.every((x) => off.includes(x)) && off.length === tones.length)) rows.push(btn('Only the chord tones: ' + plain.map((x) => label(ctx, x)).join(' '), () => apply(ctx, tones), { id: 'omTones' }));
+    if (SLP.ways.list(SLP.ways.ctxOf(ctx), T().semis(d), st).length) rows.push(btn('Ways to ' + l, () => { close(); SLP.ways.tile(ctx, d); }, { id: 'omWays' }));
     if (off.length) rows.push(btn('Bring all the notes back', () => apply(ctx, []), { id: 'omAll' }));
     box = h('div', { class: 'om-back' }, h('div', { class: 'om-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': l + ' ' + where(ctx) },
       h('b', { text: l + ' ' + where(ctx) }), h('p', { class: 'hint', text: !asked ? 'This note is never asked here.' : !can ? 'A few notes have to stay, so this one can\'t go.' : out ? 'Left out: it is not asked here.' : 'Left out, it is not asked here until you bring it back.' }), ...rows, btn('Close', close, { id: 'omClose' })));
@@ -6695,7 +7010,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * support level and the run of recent answers belong to the other stages and are left as they were. No counts on screen.
  *
  *   init({ engine, banner(text), colourOf(deg), onRender() }) · start() · stop() · next() · replay() · harmony() · singFirst() · undo()
- *   answer(deg, hi) · key(e) → bool · render() · running · debug
+ * Ways (owner 2026-12-27, SLP.ways): after a miss the Undo button is Ways: the ways to the note he compared (else the first one he
+ * missed); the way he chose plays after the right note when he taps its tile.
+ *   answer(deg, hi) · ways() · hold() · key(e) → bool · render() · running · debug
  * Stage 5, Kelly's chorus 1 (owner 2026-12-21), is this same screen in the mode 'kelly' (setMode): the melody is a piece of his
  * own line (SLP.kelly, kelly.js), in Bb at his pitch, with his timing; settings: cadence (Blues first), which bars, % of the
  * record's tempo, notes. Progress in its own context 'kelly'; milestone "Kelly bar 6". The reveal says which bar and chord, and
@@ -6921,11 +7238,20 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const n = ses.mel.notes[i], pk = ses.picks[i], miss = !!pk && pk.deg !== n.deg, evs = [];
     if (miss) { let m = n.midi - T().semis(n.deg) + T().semis(pk.deg) + (pk.hi ? 12 : 0); while (m - n.midi > 6) m -= 12; while (n.midi - m > 6) m += 12; evs.push({ t: 0, midi: m, dur: 0.85 }); }
     evs.push({ t: miss ? 1 : 0, midi: n.midi, dur: 1.1 });
-    const st = sound(tones(evs, octave()), now() + 0.08);
-    SLP.fx.clear('#mlPad'); ses.comp = i; render();
+    // his way to it, if he chose one (SLP.ways), after the right note
+    const my = miss ? SLP.ways.mine(E().getState(), 'key', T().semis(n.deg)) : null, l = my && SLP.ways.after('key', ses.keyPc, my, n.midi + octave(), 1.1);
+    const st = sound(tones(evs, octave()).concat(l ? l.events : []), now() + 0.08);
+    SLP.fx.clear('#mlPad'); ses.comp = i; ses.msg = ''; render();
     if (miss) later(st + SLP.fx.lat(), () => SLP.fx.note('#mlPad', { deg: pk.deg, hi: pk.hi, role: 'you' }));
     later(st + (miss ? 1 : 0) + SLP.fx.lat(), () => SLP.fx.note('#mlPad', { deg: n.deg, hi: hiOf(n), role: 'real' }));
+    if (l) {
+      l.lit.forEach((x, k) => later(st + x.t + SLP.fx.lat(), () => { const a = SLP.ways.keyOf(x.x); SLP.fx.note('#mlPad', { deg: a.deg, hi: a.hi, role: 'walk' }); if (k && !x.fresh) SLP.fx.path('#mlPad', SLP.ways.keyOf(l.lit[k - 1].x), a); }));
+      l.sing.forEach((t, k) => later(st + t + SLP.fx.lat() - (k ? 0.02 : 0), () => { ses.msg = k ? 'My way: ' + SLP.ways.numbers('key', my) : 'Sing it: ' + SLP.ways.numbers('key', my); render(); }));
+      SLP.ways.heard('key', T().semis(n.deg), my.id);
+    }
   }
+  // the note whose ways are asked: the tile he compared, else the first one he missed
+  const wayI = () => (ses.comp >= 0 ? ses.comp : ses.marks ? ses.marks.indexOf(false) : -1), waysOk = () => ses.on && ses.phase === 'missed' && !!ses.mel && wayI() >= 0;
 
   // ---------- controls ----------
   function next() {
@@ -6937,6 +7263,23 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   // the harmony again (owner 2026-12-22: "4 notes cells has their internal key which divert my ear"): the cadence alone, any time
   // before the last note is named and after a miss; the picks stay. It counts as help, like Replay
   const harmonyOk = () => ses.on && !!ses.mel && ['answer', 'sing', 'missed', 'skipped'].includes(ses.phase);
+  function ways() {
+    if (!waysOk()) return;
+    const i = wayI(), n = ses.mel.notes[i];
+    if (ses.comp !== i) { ses.comp = i; render(); }
+    SLP.ways.open({ ctx: 'key', semi: T().semis(n.deg), root: ses.keyPc, midi: n.midi + octave(), go: hold() });
+  }
+  // held while the ways sound (SLP.ways): after a miss it just waits; a line that was sounding or being sung comes again
+  function hold() {
+    const was = ses.phase;
+    clear(); A.stop(); ring(0); ses.phase = 'held'; render();
+    return () => {
+      if (!ses.on || ses.phase !== 'held') return;
+      if (was === 'reveal') { show(now() + 0.15, ses.right === true ? ask : null); return; }
+      if (was === 'cue' || was === 'melody' || was === 'sing') { ses.phase = 'melody'; ses.lit = null; later(sound(tones(ses.mel.notes, octave()), now() + 0.15) + ses.mel.dur, heard); } else ses.phase = was;
+      render();
+    };
+  }
   function harmony() {
     if (!harmonyOk()) return;
     if (ses.phase === 'sing') keys();   // heard again, sung in his own time
@@ -6990,6 +7333,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (code === 'KeyR' && !e.shiftKey) { replay(); return true; }
     if (code === 'KeyH' && !e.shiftKey) { harmony(); return true; }
     if (code === 'KeyS' && !e.shiftKey) { singFirst(); return true; }
+    if (code === 'KeyW' && !e.shiftKey && waysOk()) { ways(); return true; }
     return false;
   }
 
@@ -7026,6 +7370,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       case 'reveal': return ses.right === true ? 'Right: here are its numbers' : ses.right === false ? 'Here are its numbers' : 'That was';
       case 'missed': return 'Not quite: tap a note to compare';
       case 'skipped': return 'That was it: Next for another';
+      case 'held': return 'The ways to a note';
       default: return '';
     }
   }
@@ -7100,7 +7445,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     $('#mlReplay').disabled = !on || !ses.mel || !['answer', 'sing', 'missed', 'skipped'].includes(ses.phase);
     $('#mlHarm').disabled = !harmonyOk();
     $('#mlSing').setAttribute('aria-pressed', String(prefs.sing));
-    $('#mlUndo').disabled = !on || ses.phase !== 'answer' || !ses.picks.length;
+    // the same place: Undo while he names the notes, Ways after a miss
+    put('#mlUndoT', waysOk() || (on && ses.phase === 'held') ? 'Ways' : 'Undo');
+    $('#mlUndo').disabled = !waysOk() && (!on || ses.phase !== 'answer' || !ses.picks.length);
     $('#mlNext').disabled = on && !['answer', 'sing', 'missed', 'skipped'].includes(ses.phase);
     put('#mlNextT', on && ses.phase === 'answer' ? 'Show it' : on && ses.phase === 'sing' ? 'Keys' : 'Next');
     const msg = ses.msg || (on && ses.phase === 'answer' && !ses.picks.length ? 'Tap the notes in order. Undo takes one back.'
@@ -7126,7 +7473,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     $('#mlReplay').addEventListener('click', replay);
     $('#mlHarm').addEventListener('click', harmony);
     $('#mlSing').addEventListener('click', (e) => { if (e.detail) e.currentTarget.blur(); singFirst(); });   // after a mouse click Space goes to the drill, not to this switch
-    $('#mlUndo').addEventListener('click', undo);
+    $('#mlUndo').addEventListener('click', () => (waysOk() ? ways() : undo()));
     $('#mlNext').addEventListener('click', next);
     $('#mlPad').addEventListener('click', (e) => { const b = e.target.closest('button[data-deg]'); if (b) answer(b.dataset.deg, b.dataset.hi === '1'); });
     window.addEventListener('pagehide', stop);
@@ -7134,7 +7481,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     render();
   }
 
-  SLP.earMelody = { setMode, get mode() { return mode; }, init, start, stop, next, replay, harmony, singFirst, undo, compare, answer, key, render, get running() { return ses.on; },
+  SLP.earMelody = { ways, hold, setMode, get mode() { return mode; }, init, start, stop, next, replay, harmony, singFirst, undo, compare, answer, key, render, get running() { return ses.on; },
     debug: {
       get ses() { return { on: ses.on, phase: ses.phase, keyPc: ses.keyPc, n: ses.n, newKey: ses.newKey, picks: ses.picks.map((p) => p.deg), right: ses.right,
         marks: ses.marks && ses.marks.slice(), litI: ses.litI, lit: ses.lit, msg: ses.msg, back: ses.back, again: ses.again.length,
@@ -7155,7 +7502,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  * one again after two others. The upper 1 has its own key (keyboard 8); it answers 1 too. Every reveal shows the number. Progress: the engine's contexts 'c-maj7' … (synced), its
  * support, recent run and confusions untouched; its own mix-ups live in each degree's entry (miss, SLP.plan) and steer the next questions. Old milestones "New colour: 9 …" come when that tension opens.
  *
- *   init({ engine, banner, colourOf, onRender }) · start() · stop() · next() · replay() · chord() · answer(deg) · key(e) · render()
+ * Ways (owner 2026-12-27, SLP.ways): after an answer, the ways to that note; the one he chose plays after a miss instead of the way home.
+ *
+ *   init({ engine, banner, colourOf, onRender }) · ways() · hold() · start() · stop() · next() · replay() · chord() · answer(deg) · key(e) · render()
  * Preferences (this device): localStorage 'eartrain.colours' { set, open }. */
 (() => {
   'use strict';
@@ -7168,7 +7517,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const prefs = { set: 'auto', open: 1 };
   const save = K.store('eartrain.colours', prefs, (o, p) => { if (SETS.some((x) => x[0] === o.set)) p.set = o.set; if (o.open >= 1 && o.open <= C().GROUPS.length) p.open = Math.round(o.open); });
   const ses = { on: false, gen: 0, timers: [], phase: 'idle', q: null, n: 0, left: 0, pick: null, right: null, lit: null, litT: '', again: [], back: false, answerT: 0, pickHi: false, litHi: false, want: null, helped: false, msg: '', rng: null };
-  const k = K.kit(ses, () => api);
+  const k = K.kit(ses, () => api), W = () => SLP.ways;
   const deg = (semi) => T().degOf(semi), sym = (q) => (q.kind === '7' ? 'dominant 7' : C().KINDS[q.kind].sym);   // the quality only, never the root's name (owner 2026-12-23)
   const openNow = () => (prefs.set === 'auto' ? prefs.open = C().opened(E().getState(), prefs.open) : prefs.set === 'tones' ? 4 : C().GROUPS.length);
   const only = () => (['maj7', '7', 'm7', 'm7b5'].includes(prefs.set) ? prefs.set : null);
@@ -7278,13 +7627,22 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     let t = 0;
     if (pick != null && !right) { ev.push(...under(q, 0, 1.5), k.piano({ t: 0.05, midi: nearTo(q, pick), dur: 1.1 })); t = 1.6; }
     lit.push([t, q.semi, own]);
-    t = home(ev, lit, q, q.semi, q.midi, t, 0.03, 1.25);
-    ses.phase = 'reveal'; ses.lit = right ? q.semi : null; ses.litHi = own;
+    // his own way to it, if he chose one (SLP.ways): the note, the way's first note, a silence to sing the rest, the whole way
+    const my = right ? null : W().mine(E().getState(), q.kind, q.semi);
+    let sing = null;
+    if (my) {
+      ev.push(...under(q, t, 0.95), k.piano({ t: t + 0.03, midi: q.midi, dur: 0.85 }));
+      const l = W().after(q.kind, q.root, my, q.midi, t);
+      ev.push(...l.events); lit.push(...l.lit.map((n) => [n.t, ((n.x % 12) + 12) % 12, n.x === 12, n.fresh])); sing = l.sing; t = l.end;
+    } else t = home(ev, lit, q, q.semi, q.midi, t, 0.03, 1.25);
+    if (!right) W().heard(q.kind, q.semi, my ? my.id : 'home');
+    ses.phase = 'reveal'; ses.lit = right ? q.semi : null; ses.litHi = own; ses.my = my; ses.sing = false;
     const st = k.sound(ev, at);
     for (const [x, s, up] of lit) k.later(st + x + SLP.fx.lat(), () => { ses.lit = s; ses.litHi = !!up; ses.bloom = (ses.bloom || 0) + 1; render(); });
+    if (sing) sing.forEach((x, i) => k.later(st + x + SLP.fx.lat() - (i ? 0.02 : 0), () => { ses.sing = !i; if (!i) ses.lit = null; render(); }));
     // on the keys, as they sound: his note, the real one, and where it leans
     if (pick != null && !right) { $('#clPad').dataset.now = 'you'; k.later(st + 0.05 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), hi: !!hi, role: 'you' })); }
-    lit.forEach(([x, s, up], i) => k.later(st + x + 0.02 + SLP.fx.lat(), () => { SLP.fx.note('#clPad', { deg: deg(s), hi: !!up, role: i ? 'walk' : 'real' }); if (i) SLP.fx.path('#clPad', { deg: deg(lit[i - 1][1]), hi: !!lit[i - 1][2] }, { deg: deg(s), hi: !!up }); }));
+    lit.forEach(([x, s, up, fresh], i) => k.later(st + x + 0.02 + SLP.fx.lat(), () => { SLP.fx.note('#clPad', { deg: deg(s), hi: !!up, role: i ? 'walk' : 'real' }); if (i && !fresh) SLP.fx.path('#clPad', { deg: deg(lit[i - 1][1]), hi: !!lit[i - 1][2] }, { deg: deg(s), hi: !!up }); }));
     k.later(st + t + (right ? 0.15 : 0.7), onward);
     render();
   }
@@ -7300,6 +7658,19 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       return;
     }
     ask(k.now() + 0.1);
+  }
+  // the ways of the note just named (or of any tile, SLP.omit): what runs is held, and goes on when he closes them
+  const waysOk = () => ses.on && ses.phase === 'reveal' && !!ses.q && ses.q.semi != null;
+  function ways() { if (waysOk()) { const q = ses.q; W().open({ ctx: q.kind, semi: q.semi, root: q.root, midi: q.midi, go: hold() }); } }
+  function hold() {
+    const was = ses.phase, q = ses.q;
+    A.stop(); k.clear(); ses.phase = 'held'; ses.sing = false; render();
+    return () => {
+      if (!ses.on || ses.phase !== 'held') return;
+      if (was === 'reveal') onward();
+      else if (was === 'intro') { ses.left = PER; ask(k.now() + 0.1, { root: q.root, kind: q.kind }); }
+      else { ses.helped = true; listen(k.now() + 0.1); }
+    };
   }
   function next() {
     if (!ses.on) { start(); return; }
@@ -7322,6 +7693,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (d) { if (!e.repeat) answer(d === '7' && !tones(ses.q || { kind: 'maj7' }).includes(11) ? 'b7' : d === '3' && ses.q && tones(ses.q).includes(3) && !tones(ses.q).includes(4) ? 'b3' : d); return true; }
     if (e.code === 'KeyR') { replay(); return true; }
     if (e.code === 'KeyC') { chord(); return true; }
+    if (e.code === 'KeyW' && waysOk()) { ways(); return true; }
     return false;
   }
 
@@ -7334,13 +7706,15 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       case 'cue': return (ses.back ? 'This one again. The chord: ' : 'New chord: ') + sym(q);
       case 'listen': return ses.back ? 'This one again: listen' : 'Listen: ' + sym(q);
       case 'answer': return 'Sing it, then name it over ' + sym(q);
-      case 'reveal': { const l = C().label(q.kind, q.semi); return ses.right ? 'Yes: ' + l + ' over ' + sym(q) : ses.pick == null ? 'It was ' + l + ' over ' + sym(q) : 'You: ' + C().label(q.kind, ses.pick) + ' · It was: ' + l; }
+      case 'held': return 'The ways to a note';
+      case 'reveal': { if (ses.sing) return 'Sing it from the ' + W().label(q.kind, ses.my.path[0]) + ': ' + (ses.my.path.length > 4 ? 'the half steps' : W().numbers(q.kind, ses.my)); const l = C().label(q.kind, q.semi); return ses.right ? 'Yes: ' + l + ' over ' + sym(q) : ses.pick == null ? 'It was ' + l + ' over ' + sym(q) : 'You: ' + C().label(q.kind, ses.pick) + ' · It was: ' + l; }
       default: return '';
     }
   }
   function sub() {
     const q = ses.q;
     if (!ses.on) return 'Open now: ' + (only() ? C().KINDS[only()].sym : C().groupName(newest()));
+    if (ses.phase === 'reveal' && ses.my) return 'My way: ' + W().numbers(q.kind, ses.my);
     if (ses.phase === 'reveal') { const w = C().way(q.kind, q.semi), n = (x) => (x.hi ? 'the upper 1' : C().label(q.kind, x.semi)); return w.length ? C().label(q.kind, q.semi) + ' leans to ' + w.map(n).join(', then ') : C().label(q.kind, q.semi) + ' rests: a note of the chord'; }
     if (ses.phase === 'intro') return C().groupName(ses.group);
     return 'In play: ' + tones(q).map((s) => C().label(q.kind, s)).join(' ');
@@ -7369,6 +7743,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       b.classList.toggle('on', on && lit === s && (s !== 0 || up === !!ses.litHi) && ['intro', 'reveal'].includes(ses.phase));
     }
     $('#clReplay').disabled = $('#clHarm').disabled = !(on && ses.phase === 'answer');
+    $('#clWays').disabled = !waysOk();
     $('#clNext').disabled = on && ses.phase === 'listen';
     put('#clNextT', on && ses.phase === 'answer' ? 'Show it' : 'Next');
     map(kind, set);
@@ -7392,11 +7767,11 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     K.pad($('#clPad'), api.colourOf, answer);
     $('#clStart').addEventListener('click', () => (ses.on ? stop() : start()));
     $('#clSet').addEventListener('change', (e) => { prefs.set = e.target.value; save(); e.target.blur(); ses.again = []; ses.left = 0; ses.shown = open(); render(); });
-    $('#clReplay').addEventListener('click', replay); $('#clHarm').addEventListener('click', chord); $('#clNext').addEventListener('click', next);
+    $('#clReplay').addEventListener('click', replay); $('#clHarm').addEventListener('click', chord); $('#clNext').addEventListener('click', next); $('#clWays').addEventListener('click', ways);
     window.addEventListener('pagehide', stop);
     render();
   }
-  SLP.earColours = { get kind() { return ses.q ? ses.q.kind : only() || 'maj7'; }, init, start, stop, next, replay, chord, answer, key, render, get running() { return ses.on; },
+  SLP.earColours = { ways, hold, get kind() { return ses.q ? ses.q.kind : only() || 'maj7'; }, init, start, stop, next, replay, chord, answer, key, render, get running() { return ses.on; },
     debug: { get ses() { return { on: ses.on, phase: ses.phase, q: ses.q && Object.assign({}, ses.q), n: ses.n, right: ses.right, pick: ses.pick, lit: ses.lit, litHi: ses.litHi, pickHi: ses.pickHi, want: ses.want, back: ses.back, again: ses.again.length, shown: ses.shown }; }, prefs, get open() { return open(); }, seed(n) { ses.seed = n; } } };
 })();
 // ---- eartrain/changes.js ----
@@ -7987,6 +8362,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const nx = (t.JOIN_ORDER || []).find((d) => !set.includes(d));
     $('#etmMapNext').textContent = nx ? 'Next: ' + t.LABEL(nx) + ' joins when the set is felt' + (c === 'nodrone' ? ' with no drone.' : c === 'melody' ? ' in melodies.' : '.') : 'Every degree is in the set.';
     const mix = SLP.plan.pairs(st, c, 3);   // the plan, in words: what comes more often now, side by side
+    $('#etmMapWays').textContent = SLP.ways.words(st).slice(0, 5).join(' ');   // which way works, in words
     $('#etmMapPlan').textContent = mix.length ? 'Coming more, side by side: ' + mix.map((x) => x.map(t.LABEL).join(' and ')).join(' · ') + '.' : '';
     grid.dataset.ctx = c; SLP.omit.paint();
   }
@@ -8051,6 +8427,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (nm.textContent !== t) nm.textContent = t;
     $('#tonHands').title = ex === 'keep' ? 'Hands-free: the tonic, notes with no drone, now and then "Sing 1"; the app answers by itself. Nothing is recorded'
       : 'Hands-free: the app asks and answers by itself. Note, silence to say it, then Walk home and the number spoken. Nothing is recorded';
+    $('#tonWays').disabled = !SLP.ways.canTonal();
     for (const b of document.querySelectorAll('.tabs button[data-screen="play"]')) b.classList.toggle('running', E().running || S6().running || !!busy());
     const w = where();
     if ($('#etmWhere').textContent !== w) $('#etmWhere').textContent = w;
@@ -8068,6 +8445,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (ui.screen !== 'play') return;
+    if (e.code === 'KeyW' && !ui.song && !ui.mel && !e.metaKey && !e.ctrlKey && SLP.ways.canTonal()) { SLP.ways.tonal(); e.preventDefault(); return; }
     if ((ui.song ? S6() : ui.mel ? OWN[ui.mel][0]() : E()).key(e)) e.preventDefault();
   }
 
@@ -8082,6 +8460,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       onRender: () => { renderPlayBits(); SLP.fx.tonal(); SLP.omit.paint(); } });
     S6().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
     for (const x of MODS()) x.init({ engine, banner, colourOf, onRender: () => { renderPlayBits(); SLP.omit.paint(); } });
+    SLP.ways.init({ engine, colourOf });
     SLP.omit.init({ refresh: renderAll, save: (s) => { E().setState(s); if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed(); } });
     if (ui.mel === 'melodies' || ui.mel === 'kelly') M().setMode(ui.mel);
     // Colours has its own screen since 2026-12-22: the old listening run is not opened here any more
