@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (build.py fills in the hash of the inline app script): no network except the shared-progress
      sync (api.github.com, only with a token saved), inline styles, data:/blob: media. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W5wXChrx69zmEVHXX85MR1Cz/dCykzf/HWwqoeKA/Dw='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KBWgMTZt8hjtMsMX3tFy7r80gU/oUTdGi5TUNm1zM2E='; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="etm-build" content="site">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -245,7 +245,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 .ml-msg { color: var(--muted); font-size: 13px; min-height: 2.6em; }
 /* five buttons: widths by their words, fixed, so "Next" / "Show it" moves nothing */
 .etm-own .ton-acts { display: grid; grid-template-columns: 1fr 1.18fr 1.42fr 0.9fr 1fr; }
-.ton-stage[data-phase="sing"] .ton-ring .arc { opacity: 0.9; }
+.ton-stage[data-phase="sing"] .ton-ring .arc, #mlStage:is([data-phase="point"], [data-phase="missed"], [data-phase="skipped"]) .ton-ring .arc { opacity: 0.9; }
 .ml-t small.cd { text-decoration: none; white-space: nowrap; }
 /* Colours, Sing the changes, What comes next (owner 2026-12-22): the same display, pad and grid as Melodies */
 .etm-own .ml-opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -319,6 +319,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 
 /* Settings */
 .set-grp { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.set-h { margin: 0; font-size: 13px; font-weight: 700; }
 .ef { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .ef > .lbl, .ef .grp > .lbl { width: 76px; flex: none; color: var(--muted); font-size: 13px; }
 .ef .grp { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; }
@@ -591,10 +592,11 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   background: linear-gradient(to right, rgba(255, 255, 255, 0.13), transparent 16% 84%, rgba(0, 0, 0, 0.4)), linear-gradient(to bottom, var(--ebony-2), var(--ebony) 86%, var(--ebony-2) 88%); box-shadow: 0 5px 7px rgba(0, 0, 0, 0.42); }
 .rk.turn .rk-k { cursor: pointer; }
 .rk-k .tk-l { display: none; font-size: var(--fs); font-weight: 700; line-height: 1; } .rk-k .tk-l.long { font-size: 14px; } .rk-k.flat .tk-l { font-size: calc(var(--fs) * 0.84); } .rk-k.flat .tk-l.long { font-size: 12px; letter-spacing: -0.03em; }
-.rk-k.one .tk-l, .rk-k.on .tk-l, .rk-k.trail .tk-l, .rk-k.fx-real .tk-l, .rk-k.fx-you:not(.slip) .tk-l { display: block; }
+:where(.rk:not(.noroot)) .rk-k.one .tk-l, .rk-k.on .tk-l, .rk-k.trail .tk-l, .rk-k.fx-real .tk-l, .rk-k.fx-you:not(.slip) .tk-l { display: block; }
 .rk-n { font-size: 12px; line-height: 12px; font-weight: 700; } .rk-c { font-size: 11px; line-height: 12px; color: #8b877c; }
 .rk-k.on .rk-c, .rk-k.trail .rk-c, .rk-k.fx-real .rk-c, .rk-k.fx-you .rk-c { display: none; }
-.rk-k.one { padding-bottom: 16px; box-shadow: inset 0 -9px 0 var(--dc); } .rk-k.one.flat { padding-bottom: 14px; box-shadow: 0 5px 7px rgba(0, 0, 0, 0.42), inset 0 -8px 0 var(--dc); }
+.rk-k.one .rk-c { display: none; } .rk.noroot .rk-k:not(.on):not(.trail):not(.fx-real):not(.fx-you) .rk-c { display: block; } .rk.noroot .rk-k:not(.on):not(.trail):not(.fx-real) .rk-n, .rk.nocs .rk-k .rk-c { display: none !important; }
+:where(.rk:not(.noroot)) .rk-k.one { padding-bottom: 16px; box-shadow: inset 0 -9px 0 var(--dc); } :where(.rk:not(.noroot)) .rk-k.one.flat { padding-bottom: 14px; box-shadow: 0 5px 7px rgba(0, 0, 0, 0.42), inset 0 -8px 0 var(--dc); }
 .rk-k.trail:not(.flat):not(.fx-real) { background: linear-gradient(to bottom, var(--ivory), color-mix(in srgb, var(--dc) 45%, var(--ivory))); box-shadow: inset 0 -6px 0 var(--dc); }
 .rk-k.trail.flat:not(.fx-real) { background: linear-gradient(to bottom, var(--ebony-2), color-mix(in srgb, var(--dc) 55%, var(--ebony))); }
 .rk-k.on, .rk-k.fx-real { background: linear-gradient(to bottom, color-mix(in srgb, var(--dc) 72%, var(--ivory)), var(--dc)); color: #14161a; box-shadow: 0 0 18px color-mix(in srgb, var(--dc) 60%, transparent); z-index: 1; } .rk-k.on.flat, .rk-k.fx-real.flat { z-index: 3; }
@@ -605,7 +607,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
 /* until his own note has sounded, the right key stays dark (as on the relative pad) */
 .ton-pad[data-now="you"] + .rk .rk-k.on:not(.fx-you) { background: linear-gradient(to bottom, var(--ivory), var(--ivory) 90%, var(--ivory-2)); color: #14161a; box-shadow: inset 0 -6px 0 var(--ivory-2); z-index: 0; }
 .ton-pad[data-now="you"] + .rk .rk-k.on.flat:not(.fx-you) { background: linear-gradient(to bottom, var(--ebony-2), var(--ebony) 86%); color: #f3f1ea; box-shadow: none; z-index: 2; }
-.ton-pad[data-now="you"] + .rk .rk-k.on:not(.fx-you):not(.one) .tk-l { display: none; }
+.ton-pad[data-now="you"] + .rk .rk-k.on:not(.fx-you):not(.one) .tk-l, .ton-pad[data-now="you"] + .rk.noroot .rk-k.on:not(.fx-you) :is(.tk-l, .rk-n) { display: none !important; }
 /* under his finger: it counts when he lets go */
 .rk-k.down { background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 55%, var(--ivory)), var(--accent)); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); z-index: 1; } .rk-k.down.flat { z-index: 3; }
 #wyPad + .rk { height: 132px; } @media (max-height: 700px) { #wyPad + .rk { height: 104px; } }
@@ -973,6 +975,57 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           </span>
           <span class="ton-voice-note" id="tonVoiceNote"></span>
         </div>
+      </div>
+      <div class="set-grp">
+        <h3 class="set-h">Beat</h3>
+        <div class="ef"><span class="lbl" id="tw-beat">In time</span>
+          <span class="seg" data-tweak="beat" role="radiogroup" aria-labelledby="tw-beat" title="Colours, Melodies and Kelly's chorus in time, as Name it is">
+            <button type="button" role="radio" aria-checked="false" data-v="on" title="Every question on a bar line; the ring shows how long you have">On</button><button type="button" role="radio" aria-checked="false" data-v="off" title="No clock: they wait for you">Off</button>
+          </span>
+        </div>
+        <div class="ef"><span class="lbl" id="tw-pulse">Pulse</span>
+          <span class="seg" data-tweak="pulse" role="radiogroup" aria-labelledby="tw-pulse" title="What you hear on the beat in those stages (Name it has its band row)">
+            <button type="button" role="radio" aria-checked="false" data-v="off" title="Only the light on the ring">None</button><button type="button" role="radio" aria-checked="false" data-v="two" title="A soft tick on 2 and 4">2 and 4</button><button type="button" role="radio" aria-checked="false" data-v="all" title="A soft tick on every beat">Every beat</button>
+          </span>
+        </div>
+        <div class="ef"><span class="lbl" id="tw-bars">Answer in</span>
+          <span class="seg" data-tweak="bars" role="radiogroup" aria-labelledby="tw-bars" title="How long you have for one note; a melody gets more">
+            <button type="button" role="radio" aria-checked="false" data-v="1" title="One bar">1 bar</button><button type="button" role="radio" aria-checked="false" data-v="2" title="Two bars">2 bars</button><button type="button" role="radio" aria-checked="false" data-v="4" title="Four bars">4 bars</button>
+          </span>
+        </div>
+        <p class="hint">In time is for Colours, Melodies and Kelly's chorus. Answer in counts in Name it and Keep the key too.</p>
+      </div>
+      <div class="set-grp">
+        <h3 class="set-h">Solutions</h3>
+        <div class="ef"><span class="lbl" id="tw-sol">Speed</span>
+          <span class="seg" data-tweak="sol" role="radiogroup" aria-labelledby="tw-sol" title="How fast a solution plays">
+            <button type="button" role="radio" aria-checked="false" data-v="quick" title="Twice as fast as before: one short melody">Quick</button><button type="button" role="radio" aria-checked="false" data-v="slow" title="Note by note">Slow</button>
+          </span>
+        </div>
+        <div class="ef"><span class="lbl" id="tw-sing">Sing it</span>
+          <span class="seg" data-tweak="sing" role="radiogroup" aria-labelledby="tw-sing" title="After a miss: a silence to sing the solution before it plays">
+            <button type="button" role="radio" aria-checked="false" data-v="on" title="A silence to sing it, then it plays">Pause first</button><button type="button" role="radio" aria-checked="false" data-v="off" title="It plays at once">No pause</button>
+          </span>
+        </div>
+      </div>
+      <div class="set-grp">
+        <h3 class="set-h">Keyboard</h3>
+        <div class="ef"><span class="lbl" id="tw-root">Root</span>
+          <span class="seg" data-tweak="root" role="radiogroup" aria-labelledby="tw-root" title="Real keys: the 1 and its name on the keyboard">
+            <button type="button" role="radio" aria-checked="false" data-v="on" title="Always on the keyboard">Always</button><button type="button" role="radio" aria-checked="false" data-v="after" title="Only once you have answered">After</button><button type="button" role="radio" aria-checked="false" data-v="off" title="Never; the key is still written above">Off</button>
+          </span>
+        </div>
+        <div class="ef"><span class="lbl" id="tw-cs">Letter C</span>
+          <span class="seg" data-tweak="cs" role="radiogroup" aria-labelledby="tw-cs" title="Real keys: the letter C on every C">
+            <button type="button" role="radio" aria-checked="false" data-v="on" title="C on every C">Show</button><button type="button" role="radio" aria-checked="false" data-v="off" title="No letters">Hide</button>
+          </span>
+        </div>
+        <div class="ef"><span class="lbl" id="tw-fx">Effects</span>
+          <span class="seg" data-tweak="fx" role="radiogroup" aria-labelledby="tw-fx" title="The lights that fly and rise. The marks on the keys always stay">
+            <button type="button" role="radio" aria-checked="false" data-v="on" title="All of them">On</button><button type="button" role="radio" aria-checked="false" data-v="off" title="Only the marks on the keys">Off</button>
+          </span>
+        </div>
+        <p class="hint">Root and Letter C are for Real keys. After: the root shows once you have answered.</p>
       </div>
       <div class="set-grp" id="rkMidiRow" hidden>
         <div class="ef"><span class="lbl" id="rkMidiLbl">MIDI</span>
@@ -3437,7 +3490,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       if (T + bar > c.currentTime) for (const e of b.ride) {
         const t = T + Math.max(0, e.t || 0);
         if (t < c.currentTime + 0.01) continue;
-        ride(b.bus, t, e.vel == null ? 1 : e.vel, !!e.accent, b.rideNodes);
+        if (e.kind === 'tick') tick(b.bus, t, !!e.accent, e.vel, b.rideNodes);   // EarTrainMine's beat (SLP.beat)
+        else ride(b.bus, t, e.vel == null ? 1 : e.vel, !!e.accent, b.rideNodes);
         b.hits++;
       }
       b.rideBar++;
@@ -4532,7 +4586,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function openWindow(from, extendTo) {
     if (ses.step) return;
     const bar = A.bed.bar || 3;
-    ses.windowEnd = Math.max(ses.windowEnd || 0, extendTo || from + 2 * bar);
+    ses.windowEnd = Math.max(ses.windowEnd || 0, extendTo || from + (has('windowBars') ? api.windowBars() : 2) * bar);
     ring(ses.windowEnd);
     const we = ses.windowEnd;
     later(we - 0.15, () => { if (ses.phase === 'answer' && ses.windowEnd === we) reveal(null, we); });
@@ -4699,7 +4753,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     askAt(T);
   }
   function walkEvents() {
-    const t = TON(), beat = 60 / revealTempo(), ev = [];
+    const t = TON(), beat = 60 / revealTempo() * (has('walkPace') ? api.walkPace() : 1), ev = [];
     const ms = t.walkHomeMidis(ses.keyPc, ses.q.play);
     ms.forEach((m, i) => t.plan.question({ midi: m, dur: beat * 0.95 }).forEach((e) => ev.push(Object.assign({}, e, { t: e.t + i * beat }))));
     return { ev, len: ms.length * beat };
@@ -5316,6 +5370,86 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
           order: ses.order ? ses.order.map((o) => Object.assign({}, o)) : null, revealAt: ses.revealAt, revealDur: ses.revealDur,
           bed: { on: A.bed.on, t0: A.bed.t0, beat: A.bed.beat, bar: A.bed.bar, midis: A.bed.midis, riding: A.bed.riding, rideHits: A.bed.rideHits } };
       } } };
+})();
+// ---- eartrain/tweaks.js ----
+/* SLP.tweaks and SLP.beat (EarTrainMine only; owner 2026-12-31).
+ *
+ * TWEAKS: small switches in Settings, kept on this device ('eartrain.tweaks'): get(k) · set(k, v) · render()
+ *   root    Real keys: the 1 and its name on the keyboard: 'on' | 'after' (once he has answered) | 'off'   ("I don't need it all the time")
+ *   cs      Real keys: the letter C on every C        fx   the light effects (the marks on the keys always stay)
+ *   sol     the solution's pace: 'quick' = twice as fast as before ("it is a melody to remember") | 'slow'
+ *   sing    after a miss, the silence to sing the solution before it plays
+ *   beat    Colours, Melodies and Kelly's chorus in time, as Name it is ("it was pushing me to answer")
+ *   pulse   what is heard on that beat: 'off' | 'two' (a soft tick on 2 and 4) | 'all'        bars  how long an answer may take: 1 | 2 | 4 bars
+ *
+ * BEAT: the clock of a stage that has none (Colours, Melodies, Kelly). Off: every function gives back what it got, so those stages run as before.
+ *   open({ tempo, out, at }) → the bar line to start on; begins, changes or ends the clock (at every question) · end() · on
+ *   bar(t) / beat(t) the first one at or after t (context time) · q(sec) a length in whole beats, up(sec) rounded up
+ *   bars(n) the seconds he has to name n notes · cad(cue) the short cadence, a chord a beat · frac(b) seconds of a line that starts inside a beat
+ *   per() a solution's step · tail() its last note · lone() the single note before the silence */
+(() => {
+  'use strict';
+  const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
+  const KEY = 'eartrain.tweaks', ALL = { root: ['on', 'after', 'off'], cs: ['on', 'off'], fx: ['on', 'off'], sol: ['quick', 'slow'], sing: ['on', 'off'], beat: ['off', 'on'], pulse: ['off', 'two', 'all'], bars: ['2', '1', '4'] };
+  const prefs = {};
+  for (const k of Object.keys(ALL)) prefs[k] = ALL[k][0];
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k of Object.keys(ALL)) if (ALL[k].includes(o[k])) prefs[k] = o[k]; } catch (e) { /* storage blocked */ }
+  let changed = () => {};
+  function render() {
+    for (const s of document.querySelectorAll('[data-tweak]')) for (const b of s.children) { const on = b.dataset.v === prefs[s.dataset.tweak]; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
+  }
+  function set(k, v) {
+    if (!ALL[k] || !ALL[k].includes(v)) return false;
+    prefs[k] = v;
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* storage blocked */ }
+    if (typeof document !== 'undefined') { render(); changed(k); }
+    return true;
+  }
+  function init(o) {
+    changed = (o && o.changed) || changed;
+    for (const s of document.querySelectorAll('[data-tweak]')) {
+      s.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) set(s.dataset.tweak, b.dataset.v); });
+      s.addEventListener('keydown', (e) => {
+        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], l = Array.from(s.children), i = l.findIndex((b) => b.dataset.v === prefs[s.dataset.tweak]);
+        if (!d) return;
+        e.preventDefault(); const b = l[(i + d + l.length) % l.length]; set(s.dataset.tweak, b.dataset.v); b.focus();
+      });
+    }
+    render();
+  }
+  SLP.tweaks = { get: (k) => prefs[k], is: (k) => prefs[k] === 'on', set, init, render, get all() { return Object.assign({}, prefs); } };
+
+  // ---------- the beat ----------
+  const bed = () => SLP.earAudio.bed, EPS = 0.02;
+  let cur = null;   // { tempo, pulse, beat, t0 }
+  const quick = () => prefs.sol === 'quick';
+  // ticks in the bar: soft, never the ride cymbal
+  const ticks = (b) => (prefs.pulse === 'off' ? null : (prefs.pulse === 'two' ? [1, 3] : [0, 1, 2, 3]).map((i) => ({ t: i * b, kind: 'tick', vel: 0.35, accent: false })));
+  function open(o) {
+    if (prefs.beat !== 'on') { end(); return o.at; }
+    if (!cur || !bed().on || cur.tempo !== o.tempo || cur.pulse !== prefs.pulse) {
+      const beat = 60 / o.tempo;
+      const r = bed().start({ out: o.out, midis: [], tempo: o.tempo, bpb: 4, ride: ticks(beat), at: o.at });
+      if (!r) return o.at;
+      cur = { tempo: o.tempo, pulse: prefs.pulse, beat, t0: r.t0 };
+      return r.t0;
+    }
+    return bar(o.at);
+  }
+  function end() { if (!cur) return; cur = null; bed().stop(0.05); }
+  const next = (t, u) => cur.t0 + Math.max(0, Math.ceil((t - EPS - cur.t0) / u)) * u;
+  const bar = (t) => (cur ? next(t, 4 * cur.beat) : t), beat = (t) => (cur ? next(t, cur.beat) : t);
+  const q = (s) => (cur ? Math.max(1, Math.round(s / cur.beat)) * cur.beat : s), up = (s) => (cur ? Math.ceil((s - EPS) / cur.beat) * cur.beat : s);
+  // one note: 1, 2 or 4 bars. A line: half a bar more for every note after the first, at 1 bar; twice that at 2
+  const bars = (n) => (cur ? Number(prefs.bars) * Math.ceil(((n || 1) + 1) / 2) * 4 * cur.beat : 0);
+  function cad(r) {
+    if (!cur) return r;
+    const at = (t) => Math.round(t / 0.6) * cur.beat;
+    return Object.assign({}, r, { events: r.events.map((e) => Object.assign({}, e, { t: at(e.t), dur: cur.beat * (at(e.t) > 2.5 * cur.beat ? 1.3 : 0.9) })), dur: 4 * cur.beat });
+  }
+  const per = () => (cur ? cur.beat * (quick() ? 0.5 : 1) : quick() ? 0.375 : 0.75);
+  SLP.beat = { open, end, bar, beat, q, up, bars, cad, per, tail: () => per() * (quick() ? 1.5 : 1), lone: () => q(0.75), frac: (b) => (cur ? (b - Math.floor(b)) * cur.beat : 0),
+    get on() { return !!cur; }, get debug() { return cur && Object.assign({}, cur); } };
 })();
 // ---- eartrain/plan.js ----
 /* SLP.plan (EarTrainMine only; owner 2026-12-26: his mix-ups "all over the board, with melodies too", and the questions "should have some
@@ -6293,14 +6427,15 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
  *            "working it out" there. A note that is felt or instant: the note and the chord, and on.
  *   what     the note's default way: the app's (HOME: up from #4 on, down to 4, "what goes up goes up"), or the one he picked in the Ways sheet.
  *            One pick per note for every exercise; only where the chord cannot take it (fits) that chord keeps its own.
- *   how      after a right answer: the note, then the way. After a miss: the note, the way's first note, a silence to sing it, the whole way.
+ *   how      after a right answer: the note, then the way. After a miss: the note, the way's first note, a silence to sing it (Settings can leave it out), the whole way.
+ *            The way itself goes twice as fast as at first (owner 2026-12-31: "it is a melody to remember"; SLP.beat.per, Settings: Quick / Slow).
  *
  * Pure (jsc): a way = { id, name, path, at }: path = semitones over the root (12 = the upper 1, more = above it), at = where the note itself is.
  *   Ways that start at the note go home; the others arrive at it, from something he hears already. ctx = 'key' or the chord ('maj7' '7' 'm7' 'm7b5').
  *   home(ctx, semi) the app's default path or null (the 1 is home) · list(ctx, semi, state) · find(ctx, semi, id, state)
  *   current(state, ctx, semi) the way that plays now, or null · weak(state, ctx, deg) · fits(ctx, semi, path)
  *   label(ctx, x) · numbers(ctx, way) · midis(way, midi, low) the way's notes, the note itself at midi (arriving ways: an octave up if they would lie under low)
- *   lesson(way, { midi, t, per, wait, miss, low }) → { notes: [{ t, midi, x, dur, fresh }], sing: [from, to] | null, land, end }, from t = after the note
+ *   lesson(way, { midi, t, per, wait, miss, low, lone, tail }) → { notes: [{ t, midi, x, dur, fresh }], sing: [from, to] | null, land, end }, from t = after the note
  *   choose(state, ctx, semi, id, now) · keepOwn(state, ctx, semi, path | null, now) → state
  *   heard(semi, way) · best(state, semi) → { path, say } the way after which he was right · words(state) for the Map
  * Kept in state.degrees.ways['all:8'] = { t, picks: [{ c, p }] newest first (c = where he picked it), own: { c, p }, seen: { path: [right, all] } }: there the
@@ -6389,14 +6524,15 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   function lesson(w, o) {
     const ms = midis(w, o.midi, o.low), n = ms.length, notes = [], put = (t, i, dur, fresh) => notes.push({ t, midi: ms[i], x: w.path[i], dur, fresh: !!fresh });
+    const lone = o.lone || o.per, tail = o.tail || o.per;   // the first note alone, before the silence · the last one, a little longer
     let t = o.t, sing = null;
     if (o.miss) {
-      if (w.at) { put(t, 0, o.per * 0.95, true); t += o.per; }
+      if (w.at) { put(t, 0, lone * 0.95, true); t += lone; }
       sing = [t, t + o.wait(n)]; t = sing[1];
     }
-    for (let i = o.miss || w.at ? 0 : 1; i < n; i++) { put(t, i, i === n - 1 ? o.per * 1.6 : o.per * 0.97, i === 0); t += o.per; }
+    for (let i = o.miss || w.at ? 0 : 1; i < n; i++) { put(t, i, i === n - 1 ? tail * 1.6 : o.per * 0.97, i === 0); t += o.per; }
     const land = notes[notes.length - 1].t;
-    return { notes, sing, land, end: land + o.per * 1.8 };
+    return { notes, sing, land, end: land + tail * 1.8 };
   }
 
   // ---------- what he picked, and which way worked ----------
@@ -6456,12 +6592,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     let cT = at + beat, sing = null;
     if (w) {
       heard(semi, w);
-      const l = lesson(w, { midi, t: at + beat, per: beat, wait: (n) => Math.min(4, n) * beat, miss: !right && !(o.pick == null && E.prefs && E.prefs.handsFree), low: 45 });
+      const quick = SLP.tweaks.get('sol') === 'quick', per = quick ? beat / 2 : beat;
+      const l = lesson(w, { midi, t: at + beat, per, lone: beat, tail: quick ? beat * 0.75 : beat, wait: (n) => Math.min(4, n) * beat, miss: !right && SLP.tweaks.is('sing') && !(o.pick == null && E.prefs && E.prefs.handsFree), low: 45 });
       for (const n of l.notes) events.push({ t: n.t, kind: 'tone', midi: n.midi, dur: n.dur, timbre: 'piano' });
       order.push({ what: 'way', t: l.notes[0].t });
       const all = l.notes.find((n) => n.fresh && (!l.sing || n.t >= l.sing[1] - 1e-6));
       if (all) order.push({ what: 'whole', t: all.t });   // the numbers line starts again here
-      cT = l.land + beat; sing = l.sing;
+      cT = at + beat * Math.ceil((l.land - at) / beat + 0.5 - 1e-6); sing = l.sing;   // the chord on the beat after it has landed
     }
     events.push(Object.assign({}, chord, { t: cT })); order.push({ what: 'chord', t: cT });
     return { events, dur: cT + chord.dur, order, sing };
@@ -6493,11 +6630,12 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   const keyOf = (x) => ({ deg: T.degOf(x), hi: x === 12 });
   // the solution in Colours and Melodies, t = where the note itself started: { events, lit: [{ t, x, fresh }], sing, end }
-  const PER = 0.75, HOLD = 1.2;
+  // (SLP.beat: on the beat when the stage has one)
+  const B = SLP.beat, HOLD = 1.2;
   function after(ctx, root, w, midi, t, miss) {
-    const l = lesson(w, { midi, t: t + HOLD, per: PER, wait: (n) => Math.max(1.5, Math.min(2.8, 0.5 * n + 0.5)), miss, low: 55 });
-    const events = under(ctx, root, t + HOLD, l.land - t - HOLD - 0.03, w).concat(under(ctx, root, l.land, 1.3, w, true), l.notes.map((n) => piano(n)));
-    return { events, lit: l.notes.map((n) => ({ t: n.t, x: n.x, fresh: n.fresh })), sing: l.sing, end: l.end };
+    const hold = B.q(HOLD), l = lesson(w, { midi, t: t + hold, per: B.per(), lone: B.lone(), tail: B.tail(), wait: (n) => B.q(Math.max(1.5, Math.min(2.8, 0.5 * n + 0.5))), miss: miss && SLP.tweaks.is('sing'), low: 55 });
+    const events = under(ctx, root, t + hold, l.land - t - hold - 0.03, w).concat(under(ctx, root, l.land, 1.3, w, true), l.notes.map((n) => piano(n)));
+    return { events, lit: l.notes.map((n) => ({ t: n.t, x: n.x, fresh: n.fresh })), sing: l.sing, end: B.up(l.end) };
   }
   function sound(events) {
     const o = api.engine.output;
@@ -6515,7 +6653,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const dark = () => { for (const b of $('#wyPad').children) b.classList.remove('on'); };
   function play(w) {
     quiet(); SLP.fx.clear('#wyPad'); dark();
-    const per = PER, ms = midis(w, cur.midi, isKey(cur.ctx) ? 45 : 55), t0 = 0.55, end = t0 + ms.length * per + 0.7;
+    const per = B.per(), ms = midis(w, cur.midi, isKey(cur.ctx) ? 45 : 55), t0 = 0.55, end = t0 + (ms.length - 1) * per + 1.45;
     const st = sound(under(cur.ctx, cur.root, 0, end, w).concat(ms.map((m, i) => piano({ t: t0 + i * per, midi: m, dur: i === ms.length - 1 ? 1.2 : per * 0.97 }))));
     if (st == null) return;
     cur.playing = w.id; heard(cur.semi, w); rows();
@@ -6859,7 +6997,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     for (const k of l.keys) {
       const one = k.deg === '1' && k.m >= b.at, name = k.deg === '1' ? T.keyName(b.at) : nameOf(root, k.deg);
       const e = h('button', { type: 'button', tabindex: '-1', class: 'rk-k' + (k.black ? ' flat' : '') + (one ? ' one' : ''), 'data-m': String(k.m), 'aria-label': name + (one ? (k.hi ? ', the upper 1' : ', the 1') : '') },
-        h('span', { class: 'tk-l', text: '' }), one ? h('span', { class: 'rk-n', text: k.hi ? (narrow ? 'hi' : 'high') : name }) : k.m % 12 === 0 ? h('span', { class: 'rk-c', text: 'C' }) : null);
+        h('span', { class: 'tk-l', text: '' }), one ? h('span', { class: 'rk-n', text: k.hi ? (narrow ? 'hi' : 'high') : name }) : null, k.m % 12 === 0 ? h('span', { class: 'rk-c', text: 'C' }) : null);
       e.style.left = k.left + '%'; e.style.width = k.width + '%';
       e.style.setProperty('--dc', api.colourOf(k.deg));
       e._k = k; b.keys.push(e); b.el.append(e);
@@ -6873,6 +7011,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       if (!on) { b.sig = ''; continue; }
       build(b, b.root(), !!b.full());
       b.el.classList.toggle('turn', canPress(b));
+      // Settings (owner 2026-12-31): the 1 and its name always, only once he has answered, or never; the letter C on every C
+      const r = SLP.tweaks.get('root'); b.el.classList.toggle('noroot', r === 'off' || (r === 'after' && !(b.told ? b.told() : true))); b.el.classList.toggle('nocs', !SLP.tweaks.is('cs'));
       const base = Array.from(b.pad.querySelectorAll('.ton-k')), text = {};
       for (const k of base) if (k.dataset.hi !== '1') text[k.dataset.deg] = k.querySelector('.tk-l').textContent.split('/')[0];
       for (const e of b.keys) { const t = text[e._k.deg] || '', l = e.querySelector('.tk-l'); if (l.textContent !== t) { l.textContent = t; l.classList.toggle('long', t.length > 2); } }
@@ -7180,7 +7320,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const SLP = (typeof self !== 'undefined' ? self : globalThis).SLP ||= {};
   if (typeof document === 'undefined') return;
   const $ = SLP.ui.$, h = SLP.ui.h, A = SLP.earAudio, T = () => SLP.tonal, E = () => SLP.earTonal;
-  const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = () => !SLP.tweaks.is('fx') || still(), still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NS = 'http://www.w3.org/2000/svg';
   const log = [];   // tests: what was shown on which key
   let api = { colourOf: () => '#888' }, cv = null, g = null, items = [], raf = 0, heat = 0;
@@ -7360,13 +7500,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   let beatN = null;
   function beats() {
     const b = A && A.bed;
-    if (!b || !b.on || !b.t0 || !b.beat || calm() || document.hidden) { beatN = null; return; }
+    if (!b || !b.on || !b.t0 || !b.beat || still() || document.hidden) { beatN = null; return; }
     const x = (b.now - b.t0) / b.beat, n = Math.floor(x);
     if (n === beatN || n < 0) return;
     beatN = n;
     if (x - n > 0.35) return;
     const one = n % 4 === 0, dur = Math.min(700, b.beat * 900);
-    for (const el of document.querySelectorAll('.ton-warm .tw.on:not(.muted), .ch-c.cur')) {
+    for (const el of document.querySelectorAll('.ton-warm .tw.on:not(.muted), .ch-c.cur' + (SLP.beat.on ? ', .etm-own .ton-ring-box' : ''))) {
       if (el.offsetWidth && el.animate) el.animate([{ boxShadow: '0 0 0 ' + (one ? 4 : 2) + 'px color-mix(in srgb, var(--gold) ' + (one ? 55 : 35) + '%, transparent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: dur, easing: 'ease-out' });
     }
   }
@@ -7726,6 +7866,19 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     || { t: n.t, kind: 'tone', midi: n.midi + oct, dur: n.dur, timbre: 'piano', vel: 1 });
   // the whole line as it sounds: its notes, and under a line that moves its chords
   const line = (oct) => tones(ses.mel.notes, oct).concat(ses.mel.source === 'new' ? LV().harmony(ses.mel, ses.keyPc) : []);
+  // in time (SLP.beat, a switch in Settings): lines start on a bar line, his turn is whole bars, and it goes on by itself. Without it every time stays as it was
+  const B = SLP.beat, grid = (at) => B.open({ tempo: tempoNow(), out: out(), at });
+  const inBeat = () => (ses.mel.notes[0].beat == null ? 0 : B.frac(ses.mel.notes[0].beat));   // Kelly often starts inside a beat
+  const playLine = (at) => sound(line(octave()), at + inBeat());
+  function soon(fn) { const at = grid(now() + 0.1); if (at - now() > 0.4) later(at - 0.2, () => fn(at)); else fn(at); }
+  let win = 0;
+  // his turn ends on a bar line: the notes are told, or (after a miss) the next line comes
+  function arm(from, secs, fn) {
+    clearTimeout(win); if (!B.on) return;
+    const end = B.bar(from + secs - 0.2), n = ses.n, was = ses.phase; ring(end);
+    win = setTimeout(() => { if (ses.on && ses.n === n && (ses.phase === was || was === 'point')) fn(end); }, Math.max(0, (end - 0.15 - now()) * 1000));
+  }
+  const turn = (from) => arm(from, B.bars(one() < 0 ? ses.mel.notes.length : 1), (end) => finish(true, end)), rest = (from) => arm(from, B.bars(1), (end) => { A.stop(); ask(end); });
   const octave = () => (kelly() ? 0 : (E().prefs && E().prefs.pianoOctave) || 0);   // Kelly: at the pitch he played it
 
   // the key: as the other stages (Settings: Song key = Bb, Fixed, New key each set)
@@ -7750,7 +7903,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
 
   // one cadence everywhere, I–IV–V–I (owner 2026-12-27): short before a melody, with 1 5 3 1 after it in a new key (plan.keyGround)
-  const short = (k) => T().plan.cadence({ keyPc: k, kind: 'triads', tempo: kelly() ? 80 : prefs.tempo, deep: true });
+  const short = (k) => B.cad(T().plan.cadence({ keyPc: k, kind: 'triads', tempo: kelly() ? 80 : prefs.tempo, deep: true }));
 
   // ---------- one melody ----------
   function start() {
@@ -7759,18 +7912,18 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.on = true; ses.gen++; ses.n = 0; ses.keyPc = null; ses.started = false; ses.msg = ''; ses.recent = []; ses.again = []; ses.arrive = null; ses.lastOne = null; ses.mel = null;
     ses.rng = T().rng(ses.seed != null ? ses.seed : Math.floor(Math.random() * 1e9));
     SLP.pwa.hold({ title: kelly() ? "Kelly's chorus 1" : 'Melodies', play: () => { if (!ses.on) start(); }, pause: stop }, true);
-    ask(now() + 0.15);
+    ask(grid(now() + 0.15));
   }
   function stop() {
     if (!ses.on) return;
-    ses.on = false; ses.gen++; clear(); A.stop(); ring(0);
+    ses.on = false; ses.gen++; clear(); clearTimeout(win); A.stop(); B.end(); ring(0);
     ses.phase = 'idle'; ses.lit = null; ses.litI = -1; ses.at = -1;
     SLP.fx.clear('#mlPad'); SLP.fx.setHeat(0);
     SLP.pwa.release();
     render();
   }
   function ask(at) {
-    clear();
+    clear(); clearTimeout(win); ring(0);
     const t = T(), p = E().prefs || {};
     if (ses.arrive != null) ses.keyPc = ses.arrive;   // where his ear is now
     const k = keyNow();
@@ -7794,16 +7947,16 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (ses.mel.source === 'new') ses.mel.place = 'From ' + t.keyName(k) + ' to ' + t.keyName((k + ses.mel.to) % 12);
     SLP.fx.clear('#mlPad'); ses.comp = -1; ses.way = ''; ses.at = -1; ses.place = -1; ses.root = null; R.mine(PAD, null);
     ses.picks = []; ses.right = null; ses.marks = null; ses.replays = 0; ses.lit = null; ses.litI = -1; ses.msg = ses.back ? 'This one again' : '';
-    const pre = ses.newKey ? t.plan.keyGround({ keyPc: k, tempo: kelly() ? 80 : prefs.tempo, range: p.range })
-      : short(k);
+    const pre = ses.newKey ? t.plan.keyGround({ keyPc: k, tempo: B.on ? tempoNow() : kelly() ? 80 : prefs.tempo, range: p.range })
+      : short(k), t0 = pre.dur + inBeat();
     // the single notes of the grounding (1 5 3 1) on the same piano as the melody
-    const pn = SLP.earPiano, evs = pre.events.map((e) => (pn && pn.voice(e)) || e).concat(line(octave()).map((e) => Object.assign(e, { t: e.t + pre.dur })));
+    const pn = SLP.earPiano, evs = pre.events.map((e) => (pn && pn.voice(e)) || e).concat(line(octave()).map((e) => Object.assign(e, { t: e.t + t0 })));
     const st = sound(evs, at);
     ses.phase = 'cue'; ses.ground = ses.newKey;
     if (ses.newKey && pre.lit) for (const x of pre.lit) later(st + x.t, () => { if (ses.phase !== 'cue') return; ses.lit = x.deg; ses.litHi = x.hi; ses.bloom++; render(); });
     later(st + pre.dur - 0.05, () => { ses.phase = 'melody'; ses.lit = null; render(); });
-    follow(st + pre.dur);
-    later(st + pre.dur + ses.mel.dur, heard);
+    follow(st + t0);
+    later(st + t0 + ses.mel.dur, heard);
     if (!kelly() && ses.newKey && (p.key === 'each') && ses.n > 0) ses.msg = 'New key: ' + t.keyName(k) + '.';
     render();
   }
@@ -7822,20 +7975,20 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   // the melody has been heard: the silence to sing it, then the keys
   function heard() { if (prefs.sing) gap(); else keys(); }
   function gap() {
-    clear();
+    clear(); clearTimeout(win);
     ses.phase = 'sing'; ses.at = -1;
-    const end = now() + ses.mel.dur + 0.6;
+    const end = B.on ? B.bar(B.bar(now() - 0.3) + inBeat() + ses.mel.dur - 0.3) : now() + ses.mel.dur + 0.6;   // in time: as many bars as the line, from the next bar line
     ring(end);
     later(end, keys);
     render();
   }
-  function keys() { clear(); ring(0); ses.at = -1; ses.phase = kind() === 'out' && ses.place < 0 ? 'point' : 'answer'; ses.answerT = now(); ses.msg = ''; render(); }
+  function keys() { clear(); ring(0); ses.at = -1; ses.phase = kind() === 'out' && ses.place < 0 ? 'point' : 'answer'; ses.answerT = now(); ses.msg = ''; if (B.on) turn(now()); render(); }
   // One outside: the place first. His first tap counts; a wrong one shows the right place, the line sounds again, and he names the number
   function point(i) {
     if (!ses.on || ses.phase !== 'point' || !ses.mel || !ses.mel.notes[i]) return false;
     ses.place = i; ses.phase = 'answer'; ses.answerT = now();
     if (i === one()) ses.msg = 'Yes, that one is outside';
-    else { ses.msg = 'Not that one: it is note ' + (one() + 1); const st = sound(line(octave()), now() + 0.15); follow(st); ses.answerT = 0; }
+    else { ses.msg = 'Not that one: it is note ' + (one() + 1); const st = playLine(B.beat(now() + 0.15)); follow(st); ses.answerT = 0; if (B.on) turn(st + ses.mel.dur); }
     render();
     return true;
   }
@@ -7854,8 +8007,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     return true;
   }
   function undo() { if (ses.on && ses.phase === 'answer' && one() < 0 && ses.picks.length) { ses.picks.pop(); render(); } }
-  function finish(skipped) {
-    clear();
+  function finish(skipped, when) {
+    clear(); clearTimeout(win); ring(0);
     const notes = ses.mel.notes, o = one();
     ses.at = -1; ses.lenMsg = '';
     ses.marks = notes.map((n, i) => (ses.picks[i] ? ses.picks[i].deg === n.deg : null));
@@ -7869,7 +8022,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (o >= 0) { ses.lastOne = notes[o].deg; ses.arrive = ses.mel.source === 'new' ? landed() : null; if (!all && !real() && ses.mel.source === 'new' && ses.picks[o] && T().degOf(notes[o].midi - ses.keyPc) === ses.picks[o].deg) ses.lenMsg = 'That is its number in the old key'; }
     ses.n++;
     if (!all) { ses.again.push({ mel: ses.mel, keyPc: ses.keyPc, tempo: tempoNow(), due: ses.n + 2 }); if (ses.again.length > 4) ses.again.shift(); }
-    show(now() + 0.35, all ? (o < 0 ? ask : () => tell(o)) : null);
+    show(when || (B.on ? B.beat(now() + 0.08) : now() + 0.35), all ? (o < 0 ? ask : () => tell(o)) : null);
   }
   // the engine: every note in the 'melody' context (Kelly's lines: 'kelly'); support and the recent run stay as they were (they steer the other stages)
   function record(all) {
@@ -7892,13 +8045,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   }
   // the melody again, every note lit in time with its number; then (all right) the next melody by itself, or it waits
   function show(at, then) {
-    clear();
+    clear(); clearTimeout(win); ring(0);
     ses.phase = 'reveal'; ses.lit = null; ses.litI = -1; ses.way = '';
     if (ses.right === true) ses.msg = ses.lenMsg || ses.mel.place || '';
     // Kelly: over the band, from the beat his line starts in; each note's degree over the chord goes on its tile
     const notes = ses.mel.notes, last = notes[notes.length - 1], beat = 60 / tempoNow(), band = kelly() && SLP.chordEar;
     const pre = band ? (notes[0].beat - Math.floor(notes[0].beat)) * beat : 0;
-    const evs = line(octave()).map((e) => Object.assign(e, { t: e.t + pre }));
+    const evs = line(octave()).map((e) => Object.assign(e, { t: e.t + pre }));   // pre: what of the beat is over when his line starts
     const st = sound(band ? SLP.chordEar.backing({ from: notes[0].beat, to: last.beat + last.dur / beat, tempo: tempoNow() }).concat(evs) : evs, at) + pre;
     notes.forEach((n, i) => later(st + n.t + SLP.fx.lat(), () => {
       ses.litI = i; ses.lit = n.deg; ses.litHi = hiOf(n); ses.bloom++; render();
@@ -7910,8 +8063,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     }));
     later(st + ses.mel.dur + 0.15, () => {
       ses.lit = null;
-      if (then) { ses.litI = notes.length; render(); later(st + ses.mel.dur + 0.75, () => then(now() + 0.1)); }
-      else { ses.phase = ses.right === false ? 'missed' : 'skipped'; ses.litI = notes.length; ses.msg = ses.lenMsg || ses.mel.place || ''; render(); if (one() >= 0) { ses.phase = 'missed'; render(); later(now() + 0.6, () => tell(one())); } else if (ses.right === false) later(now() + 0.6, () => compare(ses.marks.indexOf(false))); }
+      if (then) { ses.litI = notes.length; render(); later(st + ses.mel.dur + (B.on ? 0.4 : 0.75), () => (then === ask ? soon(ask) : then())); }
+      else { ses.phase = ses.right === false ? 'missed' : 'skipped'; ses.litI = notes.length; ses.msg = ses.lenMsg || ses.mel.place || ''; render(); if (one() >= 0) { ses.phase = 'missed'; render(); later(now() + 0.6, () => tell(one())); } else if (ses.right === false) later(now() + 0.6, () => compare(ses.marks.indexOf(false))); else if (B.on) rest(now() + 0.3); }
     });
     render();
   }
@@ -7928,20 +8081,20 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   // next; missed or shown → its solution, and it waits. New key: 3 2 1 of the new key after every answer, unless the solution was just that
   function tell(i) {
     const o1 = i === one(), good = o1 && ses.right === true;
-    if (good && !ses.weak && ses.mel.source !== 'new') { ask(now() + 0.1); return; }
-    clear();
+    if (good && !ses.weak && ses.mel.source !== 'new') { soon(ask); return; }
+    clear(); clearTimeout(win); ring(0);
     if (good) ses.phase = 'tell';
-    const n = ses.mel.notes[i], pk = ses.picks[i], miss = !!pk && pk.deg !== n.deg, evs = [];
+    const n = ses.mel.notes[i], pk = ses.picks[i], miss = !!pk && pk.deg !== n.deg, evs = [], one1 = miss ? B.q(1) : 0;
     if (miss) { let m = n.midi - T().semis(n.deg) + T().semis(pk.deg) + (pk.hi ? 12 : 0); while (m - n.midi > 6) m -= 12; while (n.midi - m > 6) m += 12; evs.push({ t: 0, midi: m, dur: 0.85 }); }
-    evs.push({ t: miss ? 1 : 0, midi: n.midi, dur: 1.1 });
+    evs.push({ t: one1, midi: n.midi, dur: 1.1 });
     const slip = !!(miss && ses.slips && ses.slips[i]);
-    const my = slip ? null : miss || (o1 && (!good || ses.weak)) ? SLP.ways.current(ST(), 'key', T().semis(n.deg)) : null, l = my && SLP.ways.after('key', keyOfNote(n), my, n.midi + octave(), miss ? 1 : 0, !good);
-    const home = o1 && ses.mel.source === 'new' && !(my && my.path.join() === '4,2,0') ? homeward(n, l ? l.end + 0.25 : miss ? 2.1 : 1.2) : null;
+    const my = slip ? null : miss || (o1 && (!good || ses.weak)) ? SLP.ways.current(ST(), 'key', T().semis(n.deg)) : null, l = my && SLP.ways.after('key', keyOfNote(n), my, n.midi + octave(), one1, !good);
+    const home = o1 && ses.mel.source === 'new' && !(my && my.path.join() === '4,2,0') ? homeward(n, B.up(l ? l.end + 0.25 : miss ? 2.1 : 1.2)) : null;
     A.stop();
-    const st = sound(tones(evs, octave()).concat(l ? l.events : [], home ? home.events : []), now() + 0.08);
+    const st = sound(tones(evs, octave()).concat(l ? l.events : [], home ? home.events : []), B.beat(now() + 0.08));
     SLP.fx.clear('#mlPad'); mark(i); ses.comp = i; ses.way = slip ? R.why(keyOfNote(n), n.deg) : ''; render();
     if (miss) later(st + SLP.fx.lat(), () => SLP.fx.note('#mlPad', { deg: pk.deg, hi: pk.hi, role: 'you' }));
-    later(st + (miss ? 1 : 0) + SLP.fx.lat(), () => SLP.fx.note('#mlPad', { deg: n.deg, hi: hiOf(n), role: 'real', yes: good }));
+    later(st + one1 + SLP.fx.lat(), () => SLP.fx.note('#mlPad', { deg: n.deg, hi: hiOf(n), role: 'real', yes: good }));
     if (l) {
       l.lit.forEach((x, k) => later(st + x.t + SLP.fx.lat(), () => { const a = SLP.ways.keyOf(x.x); SLP.fx.note('#mlPad', { deg: a.deg, hi: a.hi, role: 'walk' }); if (k && !x.fresh) SLP.fx.path('#mlPad', SLP.ways.keyOf(l.lit[k - 1].x), a); }));
       if (!l.sing) later(st + l.lit[0].t + SLP.fx.lat() - 0.02, () => { ses.way = 'The solution: ' + SLP.ways.numbers('key', my); render(); });
@@ -7949,13 +8102,15 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       SLP.ways.heard(T().semis(n.deg), my);
     }
     if (home) home.lit.forEach((x, k) => later(st + x.t + SLP.fx.lat(), () => { if (!k) { ses.way = '3 2 1: home is ' + T().keyName(landed()) + ' now'; SLP.fx.clear('#mlPad'); render(); } SLP.fx.note('#mlPad', { deg: x.deg, role: 'walk' }); if (k) SLP.fx.path('#mlPad', { deg: home.lit[k - 1].deg }, { deg: x.deg }); }));
-    if (good) later(st + (home ? home.end : l ? l.end : 1.3) + 0.2, () => ask(now() + 0.1));
+    const end = home ? home.end : l ? l.end : miss ? 2.2 : 1.3;
+    if (good) later(st + end + (B.on ? -0.4 : 0.2), () => soon(ask));
+    else if (B.on) rest(st + end);   // in time: it goes on by itself; a tap on a tile, or Ways, holds it
   }
   // 3 2 1 of the key the line landed in, over its I: he hears that he really moved
   function homeward(n, t0) {
-    const m1 = n.midi + octave() - T().semis(n.deg), low = m1 + 4 > 72 ? m1 - 12 : m1, per = 0.75, r = 52 + ((landed() - 52) % 12 + 12) % 12;
+    const m1 = n.midi + octave() - T().semis(n.deg), low = m1 + 4 > 72 ? m1 - 12 : m1, per = B.per(), r = 52 + ((landed() - 52) % 12 + 12) % 12;
     const lit = [['3', 4], ['2', 2], ['1', 0]].map(([deg, s], i) => ({ t: t0 + i * per, deg, midi: low + s })), chord = (t, dur) => [{ t, kind: 'shell', midis: [r, r + 4, r + 7], dur, vel: 1 }, { t, kind: 'root', midi: 40 + ((landed() - 40) % 12 + 12) % 12, dur, vel: 0.8 }];
-    return { lit, end: t0 + 2 * per + 1.3, events: chord(t0, 2 * per - 0.05).concat(chord(t0 + 2 * per, 1.3), tones(lit.map((x, i) => ({ t: x.t, midi: x.midi, dur: i === 2 ? 1.2 : per * 0.97 })), 0)) };
+    return { lit, end: B.up(t0 + 2 * per + 1.3), events: chord(t0, 2 * per - 0.05).concat(chord(t0 + 2 * per, 1.3), tones(lit.map((x, i) => ({ t: x.t, midi: x.midi, dur: i === 2 ? 1.2 : per * 0.97 })), 0)) };
   }
   // the note whose ways are asked: the tile he compared, else the first one he missed
   const wayI = () => (ses.comp >= 0 ? ses.comp : one() >= 0 ? one() : ses.marks ? ses.marks.indexOf(false) : -1), waysOk = () => ses.on && ses.phase === 'missed' && !!ses.mel && wayI() >= 0;
@@ -7965,7 +8120,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!ses.on) { start(); return; }
     if (ses.phase === 'answer' || ses.phase === 'point') finish(true);
     else if (ses.phase === 'sing') keys();
-    else if (ses.phase === 'missed' || ses.phase === 'skipped') { A.stop(); ask(now() + 0.15); }
+    else if (ses.phase === 'missed' || ses.phase === 'skipped') { A.stop(); ask(B.on ? B.beat(now() + 0.08) : now() + 0.15); }   // Next does not wait for the bar line, as in Name it
   }
   // the harmony again (owner 2026-12-22: "4 notes cells has their internal key which divert my ear"): the cadence alone, any time
   // before the last note is named and after a miss; the picks stay. It counts as help, like Replay
@@ -7979,12 +8134,13 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   // held while the ways sound (SLP.ways): after a miss it just waits; a line that was sounding or being sung comes again
   function hold() {
     const was = ses.phase;
-    clear(); A.stop(); ring(0); ses.phase = 'held'; render();
+    clear(); clearTimeout(win); A.stop(); B.end(); ring(0); ses.phase = 'held'; render();
     return () => {
       if (!ses.on || ses.phase !== 'held') return;
-      if (was === 'tell') { ask(now() + 0.15); return; }
-      if (was === 'reveal') { show(now() + 0.15, ses.right === true ? (one() < 0 ? ask : () => tell(one())) : null); return; }
-      if (was === 'cue' || was === 'melody' || was === 'sing') { ses.phase = 'melody'; ses.lit = null; const st = sound(line(octave()), now() + 0.15); follow(st); later(st + ses.mel.dur, heard); } else ses.phase = was;
+      const at = grid(now() + 0.15);
+      if (was === 'tell') { ask(at); return; }
+      if (was === 'reveal') { show(at, ses.right === true ? (one() < 0 ? ask : () => tell(one())) : null); return; }
+      if (was === 'cue' || was === 'melody' || was === 'sing') { ses.phase = 'melody'; ses.lit = null; const st = playLine(at); follow(st); later(st + ses.mel.dur, heard); } else { ses.phase = was; if (B.on) { if (was === 'answer' || was === 'point') turn(at); else rest(at); } }
       render();
     };
   }
@@ -7993,14 +8149,15 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (ses.phase === 'sing') keys();   // heard again, sung in his own time
     // under a line that moves: its own chords, so the harmony brings him to the new key and not back
     const mv = ses.mel.source === 'new', wait = ses.phase === 'answer' || ses.phase === 'point';
-    sound(mv ? LV().harmony(ses.mel, ses.keyPc) : short(ses.keyPc).events, now() + 0.1);
+    sound(mv ? LV().harmony(ses.mel, ses.keyPc) : short(ses.keyPc).events, B.beat(now() + 0.1));
+    if (B.on) { if (wait) turn(now() + 3); else rest(now() + 3); }
     if (wait) { ses.replays++; ses.msg = mv ? 'The chords again: listen to the last one' : 'The key again: ' + T().keyName(ses.keyPc); render(); }
   }
   function replay() {
     if (!ses.on || !ses.mel) return;
-    if (ses.phase === 'answer' || ses.phase === 'point') { ses.replays++; clear(); follow(sound(line(octave()), now() + 0.1)); }
-    else if (ses.phase === 'sing') { clear(); ring(0); ses.phase = 'melody'; const st = sound(line(octave()), now() + 0.1); follow(st); later(st + ses.mel.dur, heard); render(); }
-    else if (ses.phase === 'missed' || ses.phase === 'skipped') show(now() + 0.1, null);
+    if (ses.phase === 'answer' || ses.phase === 'point') { ses.replays++; clear(); const st = playLine(B.beat(now() + 0.1)); follow(st); if (B.on) turn(st + ses.mel.dur); }
+    else if (ses.phase === 'sing') { clear(); ring(0); ses.phase = 'melody'; const st = playLine(B.beat(now() + 0.1)); follow(st); later(st + ses.mel.dur, heard); render(); }
+    else if (ses.phase === 'missed' || ses.phase === 'skipped') show(B.beat(now() + 0.1), null);
   }
   // the silence to sing in, on or off (kept); in the middle of it off opens the keys, before the first tap on gives it now
   function singFirst() {
@@ -8246,7 +8403,19 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   const prefs = { set: 'auto', open: 1, ropen: 1, find: false, search: false };   // ropen: what is open in Real keys
   const save = K.store('eartrain.colours', prefs, (o, p) => { if (SETS.some((x) => x[0] === o.set)) p.set = o.set; if (o.open >= 1 && o.open <= C().GROUPS.length) p.open = Math.round(o.open); if (o.ropen >= 1 && o.ropen <= C().GROUPS.length) p.ropen = Math.round(o.ropen); p.find = o.find === true; p.search = o.search === true; });
   const ses = { on: false, gen: 0, timers: [], phase: 'idle', q: null, n: 0, left: 0, pick: null, right: null, lit: null, litT: '', again: [], back: false, answerT: 0, pickHi: false, litHi: false, want: null, helped: false, msg: '', rng: null, hint: null, tried: [], found: false, had: null };
-  const k = K.kit(ses, () => api), W = () => SLP.ways;
+  const k = K.kit(ses, () => api), W = () => SLP.ways, B = SLP.beat;
+  // in time (SLP.beat, a switch in Settings): the bar line a question starts on; without it: at itself
+  const grid = (at) => { const p = E().prefs || {}; return B.open({ tempo: typeof p.tempo === 'number' ? p.tempo : 80, out: k.out(), at }); };
+  // the next question on its bar line; what is on the screen stays until just before it
+  function soon(fn) { const at = grid(k.now() + 0.1); if (at - k.now() > 0.4) k.later(at - 0.2, () => fn(at)); else fn(at); }
+  let win = 0;   // the answer's time runs out on a bar line, then the note is told (only in time)
+  function arm(from) {
+    clearTimeout(win); k.ring('#clArc', 0);
+    if (!B.on) return;
+    const end = B.bar(from + B.bars(1) - 0.1), n = ses.n;
+    k.ring('#clArc', end);
+    win = setTimeout(() => { if (ses.on && ses.phase === 'answer' && ses.n === n) finish(null, false, null, end); }, Math.max(0, (end - 0.15 - k.now()) * 1000));
+  }
   // Real keys (SLP.real, owner 2026-12-29): its own progress, the chord with its root's name, the answer a real key
   const R = SLP.real, PAD = '#clPad', real = () => R.isOn('colours'), ST = () => R.get('colours');
   // else the quality only, never the root's name (owner 2026-12-23)
@@ -8267,45 +8436,45 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     SLP.pwa.hold({ title: 'Colours', play: () => { if (!ses.on) start(); }, pause: stop }, true);
     const n = open(), g = newest();
     ses.shown = n; ses.hint = null; ses.tried = [];
-    if (prefs.find) ask(k.now() + 0.15); else intro(g, k.now() + 0.15);   // Find it: the notes are not played before he sings them
+    if (prefs.find) ask(grid(k.now() + 0.15)); else intro(g, grid(k.now() + 0.15));   // Find it: the notes are not played before he sings them
   }
   function stop() {
     if (!ses.on) return;
-    ses.on = false; ses.gen++; k.clear(); A.stop(); k.ring('#clArc', 0);
+    ses.on = false; ses.gen++; k.clear(); clearTimeout(win); A.stop(); B.end(); k.ring('#clArc', 0);
     ses.phase = 'idle'; ses.lit = null; ses.q = null;
     SLP.fx.clear('#clPad'); SLP.fx.setHeat(0);
     SLP.pwa.release();
     render();
   }
   // another chord than the one that sounded last: its cadence, else null
-  function turn(q) { const id = q.root + q.kind; if (ses.heard === id) return null; ses.heard = id; return C().cadence(q.root, q.kind); }
+  function turn(q) { const id = q.root + q.kind; if (ses.heard === id) return null; ses.heard = id; return B.cad(C().cadence(q.root, q.kind)); }
   // a new group (and the newest one at Start): the chord, then each of its notes with its number
   function intro(g, at) {
     k.clear(); SLP.fx.clear('#clPad');
     const root = Math.floor(ses.rng() * 12), q = { root, kind: g.kind }, ev = [], lit = [];
     const cue = turn(q), t0 = cue ? cue.dur : 0;
-    let t = t0 + 0.9;
+    let t = t0 + B.q(0.9);
     if (cue) ev.push(...cue.events);
     ev.push(...under(q, t0, 1.6));
     g.semis.forEach((s) => {
       const m = place(root, s);
-      if (g.semis.length > 1) { ev.push(k.piano({ t, midi: m, dur: 0.85 })); lit.push([t, s]); t += 1; if ((g.semis.indexOf(s) + 1) % 2 === 0) ev.push(...under(q, t, 1.8)); return; }
+      if (g.semis.length > 1) { ev.push(k.piano({ t, midi: m, dur: 0.85 })); lit.push([t, s]); t += B.q(1); if ((g.semis.indexOf(s) + 1) % 2 === 0) ev.push(...under(q, t, 1.8)); return; }
       for (let i = 0; i < 2; i++) {
         lit.push([t + 0.1, s]);
-        t = solved(ev, lit, q, s, m, t, W().current(ST(), q.kind, s), false).end + 0.3;
+        t = B.up(solved(ev, lit, q, s, m, t, W().current(ST(), q.kind, s), false).end + 0.3);
       }
     });
     ses.q = Object.assign({ semi: null, midi: null }, q); ses.phase = 'intro'; ses.right = null; ses.pick = null; ses.lit = null; ses.group = g; ses.back = false;
     const st = k.sound(ev, at);
     let prev = null;
     for (const [x, s, hi] of lit) k.later(st + x + SLP.fx.lat(), () => { ses.lit = s; ses.litHi = !!hi; ses.bloom = (ses.bloom || 0) + 1; render(); if (g.semis.length === 1 && s === g.semis[0]) SLP.fx.clear('#clPad'); SLP.fx.note('#clPad', { deg: deg(s), hi: !!hi, role: 'walk' }); if (prev && g.semis.length === 1 && s !== g.semis[0]) SLP.fx.path('#clPad', prev, { deg: deg(s), hi: !!hi }); prev = { deg: deg(s), hi: !!hi }; });
-    k.later(st + t + 0.3, () => { ses.left = PER; ask(k.now() + 0.1, { root, kind: g.kind }); });
+    k.later(st + t + 0.3 - (B.on ? 0.5 : 0), () => { ses.left = PER; soon((x) => ask(x, { root, kind: g.kind })); });
     render();
   }
   // the note at t over its chord, then its solution w (null: the note and the chord, nothing more). Fills ev and lit → { end, sing }
   function solved(ev, lit, q, semi, midi, t, w, miss) {
-    ev.push(...under(q, t, w ? 1.17 : 1.7), k.piano({ t: t + 0.03, midi, dur: w ? 1.15 : 1.4 }));
-    if (!w) return { end: t + 1.7, sing: null };
+    ev.push(...under(q, t, w ? 1.17 : 1.7), k.piano({ t: t + (B.on ? 0 : 0.03), midi, dur: w ? 1.15 : 1.4 }));
+    if (!w) return { end: t + B.q(1.7), sing: null };
     const l = W().after(q.kind, q.root, w, midi, t, miss);
     ev.push(...l.events); lit.push(...l.lit.map((n) => [n.t, ((n.x % 12) + 12) % 12, n.x === 12, n.fresh]));
     return l;
@@ -8325,7 +8494,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!back) ses.want = null;
     if (back) { ses.again = ses.again.filter((x) => x !== back); ses.q = Object.assign({}, back.q); ses.left = 1; }
     else { if (!keep) ses.left = PER; ses.q = C().ask({ state: ST(), open: open(), only: only(), rng: R, last: ses.q && ses.q.semi != null ? ses.q : null, range: (E().prefs && E().prefs.range) || 'middle', chord: keep, want, more: prefs.find ? (kd, s) => 0.6 * F().missed(ST(), kd, s) : null }); }
-    ses.left--; ses.back = !!back; ses.pick = null; ses.pickHi = false; ses.litHi = false; ses.right = null; ses.lit = null; ses.helped = false; ses.msg = ''; ses.hint = null; ses.tried = []; ses.found = false; ses.had = null; ses.my = null; ses.sing = false; ses.slip = false; SLP.real.mine(PAD, null);
+    ses.left--; ses.back = !!back; ses.pick = null; ses.pickHi = false; ses.litHi = false; ses.right = null; ses.lit = null; ses.helped = false; ses.msg = ''; ses.hint = null; ses.tried = []; ses.found = false; ses.had = null; ses.my = null; ses.sing = false; ses.slip = false; SLP.real.mine(PAD, null); clearTimeout(win); k.ring('#clArc', 0);
     const cue = turn(ses.q);
     const go = prefs.find ? sing : listen;
     if (!cue) { go(at); return; }
@@ -8335,8 +8504,8 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     render();
   }
   function listen(at) {
-    const q = ses.q, st = k.sound([...under(q, 0, 2.6), k.piano({ t: 0.75, midi: q.midi, dur: 1.4 })], at);
-    if (ses.phase !== 'answer') { ses.phase = 'listen'; k.later(st + 0.8, () => { ses.phase = 'answer'; ses.answerT = st + 2.1; render(); }); }
+    const q = ses.q, n1 = B.q(0.75), st = k.sound([...under(q, 0, 2.6), k.piano({ t: n1, midi: q.midi, dur: 1.4 })], at);
+    if (ses.phase !== 'answer') { ses.phase = 'listen'; k.later(st + n1 + 0.05, () => { ses.phase = 'answer'; ses.answerT = st + n1 + 1.35; arm(st); render(); }); } else arm(st);
     render();
   }
   // ---------- Find it: the chord and the number, a silence to sing in, the note, his own word ----------
@@ -8346,19 +8515,20 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     ses.phase = 'sing'; ses.lit = null; ses.litHi = false;
     if (hint) {
       let m = q.midi - q.semi + ses.hint; if (m < 52) m += 12;
-      ev.push(k.piano({ t: 0.35, midi: m, dur: 1.2 }));
+      ev.push(k.piano({ t: 0.35, midi: m, dur: 1.2 }));   // not in time: it is only a hint
     }
     const st = k.sound(ev, at);
     if (hint) k.later(st + 0.35 + SLP.fx.lat(), () => { SLP.fx.clear('#clPad'); SLP.fx.note('#clPad', { deg: deg(ses.hint % 12), hi: ses.hint === 12, role: 'walk' }); ses.lit = ses.hint % 12; ses.litHi = ses.hint === 12; ses.bloom = (ses.bloom || 0) + 1; render(); });
-    k.later(st + CHORD, () => { ses.lit = null; ses.litHi = false; const end = k.now() + GAP; k.ring('#clArc', end); k.later(end, heard); render(); });
+    const chord = B.q(CHORD), end = B.on ? Math.max(B.bar(st + B.bars(1) - 0.1), B.bar(st + chord + 1)) : 0;   // in time: the note comes on a bar line
+    k.later(st + chord, () => { ses.lit = null; ses.litHi = false; const to = end || k.now() + GAP; k.ring('#clArc', to); k.later(to - (end ? 0.12 : 0), () => heard(end)); render(); });
     render();
   }
   // one note to start from: his way's first note, or the nearest note of the chord
-  function hint() { if (!ses.on || ses.phase !== 'sing') return; ses.hint = F().hint(ST(), ses.q.kind, ses.q.semi); ses.helped = true; sing(k.now() + 0.08, true); }
+  function hint() { if (!ses.on || ses.phase !== 'sing') return; ses.hint = F().hint(ST(), ses.q.kind, ses.q.semi); ses.helped = true; sing(B.beat(k.now() + 0.08), true); }
   // the note itself; then he says what he sang
-  function heard() {
+  function heard(at) {
     k.clear(); k.ring('#clArc', 0); SLP.fx.clear('#clPad');
-    const q = ses.q, st = k.sound([...under(q, 0, 2.2), k.piano({ t: 0.03, midi: q.midi, dur: 1.8 })], k.now() + 0.08);
+    const q = ses.q, st = k.sound([...under(q, 0, 2.2), k.piano({ t: 0.03, midi: q.midi, dur: 1.8 })], at || B.beat(k.now() + 0.08));
     ses.phase = 'judge'; ses.lit = null; ses.litHi = false; ses.told = false;
     k.later(st + 0.03 + SLP.fx.lat(), () => { ses.told = true; ses.lit = q.semi; ses.bloom = (ses.bloom || 0) + 1; render(); SLP.fx.note('#clPad', { deg: deg(q.semi), role: 'real' }); });
     render();
@@ -8373,14 +8543,14 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (!had) { ses.again.push({ q: Object.assign({}, q), due: ses.n + 2 }); if (ses.again.length > 4) ses.again.shift(); }
     if (!my && had) { ses.phase = 'reveal'; ses.my = null; ses.lit = q.semi; k.later(k.now() + 0.7, onward); render(); return; }   // a strong note: on
     SLP.fx.clear('#clPad');
-    tell(k.now() + 0.08, null, false, !had, my);
+    tell(B.beat(k.now() + 0.08), null, false, !had, my);
   }
   // ---------- Search: he looks for the note himself ----------
   function search(pick, hi) {
-    const q = ses.q, at = k.now() + 0.08;
+    const q = ses.q, at = B.beat(k.now() + 0.08), c2 = B.q(1.45);
     k.clear(); SLP.fx.clear('#clPad');
     ses.tried = ses.tried.filter((x) => x !== pick).concat(pick); ses.phase = 'search'; ses.lit = null;
-    const st = k.sound([...under(q, 0, 1.35), k.piano({ t: 0.03, midi: nearTo(q, pick), dur: 1.1 }), ...under(q, 1.45, 2.4), k.piano({ t: 1.6, midi: q.midi, dur: 1.4 })], at);
+    const st = k.sound([...under(q, 0, 1.35), k.piano({ t: 0.03, midi: nearTo(q, pick), dur: 1.1 }), ...under(q, c2, 2.4), k.piano({ t: c2 + 0.15, midi: q.midi, dur: 1.4 })], at);
     k.later(st + 0.03 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), hi: !!hi, role: 'you' }));
     render();
   }
@@ -8391,7 +8561,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       const q = ses.q;
       A.stop(); k.clear(); k.ring('#clArc', 0); SLP.fx.clear('#clPad');
       ses.again = []; ses.want = null; ses.left = PER; ses.shown = open();
-      ask(k.now() + 0.1, q ? { root: q.root, kind: q.kind } : null);
+      ask(grid(k.now() + 0.1), q ? { root: q.root, kind: q.kind } : null);
     }
     render();
   }
@@ -8403,7 +8573,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       SLP.fx.tap('#clPad', d, hi);
       if (s !== ses.q.semi) { search(s, hi); return; }
       ses.found = true; ses.slip = false; R.mine(PAD, key, true); k.clear(); SLP.fx.clear('#clPad');
-      tell(k.now() + 0.08, null, !!hi && s === 0, false, solutionOf(ses.q));
+      tell(B.beat(k.now() + 0.08), null, !!hi && s === 0, false, solutionOf(ses.q));
       return;
     }
     if (!ses.on || ses.phase !== 'answer') return;
@@ -8411,9 +8581,9 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     if (semi == null || (key == null && !tones(q).concat(q.semi).includes(semi))) return;
     finish(semi, !!hi && semi === 0, key);
   }
-  function finish(pick, hi, key) {
-    k.clear();
-    const q = ses.q, right = pick === q.semi, at = k.now() + 0.08;
+  function finish(pick, hi, key, when) {
+    k.clear(); clearTimeout(win); k.ring('#clArc', 0);
+    const q = ses.q, right = pick === q.semi, at = when || B.beat(k.now() + 0.08);
     ses.pick = pick; ses.pickHi = !!hi; ses.right = pick == null ? null : right; ses.n++;
     ses.slip = pick != null && key != null && R.slipped(q.root, deg(q.semi), key);   // his ear was right: no ear miss is written, and no solution plays
     ses.want = right || ses.slip ? null : pick; R.mine(PAD, key, right, ses.slip);
@@ -8431,7 +8601,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
   function tell(at, pick, own, miss, my, hi) {
     const q = ses.q, ev = [], lit = [];
     let t = 0;
-    if (pick != null) { ev.push(...under(q, 0, 1.5), k.piano({ t: 0.05, midi: nearTo(q, pick), dur: 1.1 })); t = 1.6; }
+    if (pick != null) { ev.push(...under(q, 0, 1.5), k.piano({ t: 0.05, midi: nearTo(q, pick), dur: 1.1 })); t = B.q(1.6); }
     lit.push([t, q.semi, own]);
     const sv = solved(ev, lit, q, q.semi, q.midi, t, my, miss), sing = sv.sing;
     t = sv.end; if (!prefs.find) W().heard(q.semi, my);
@@ -8442,7 +8612,7 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     // on the keys, as they sound: his note, the real one, and where it leans
     if (pick != null) { $('#clPad').dataset.now = 'you'; k.later(st + 0.05 + SLP.fx.lat(), () => SLP.fx.note('#clPad', { deg: deg(pick), hi: !!hi, role: 'you' })); }
     lit.forEach(([x, s, up, fresh], i) => k.later(st + x + 0.02 + SLP.fx.lat(), () => { SLP.fx.note('#clPad', { deg: deg(s), hi: !!up, role: i ? 'walk' : 'real', yes: ses.right === true || ses.found }); if (i && !fresh) SLP.fx.path('#clPad', { deg: deg(lit[i - 1][1]), hi: !!lit[i - 1][2] }, { deg: deg(s), hi: !!up }); }));
-    k.later(st + t + (miss ? 0.7 : ses.slip ? 1.6 : 0.15), onward);
+    k.later(st + t + (B.on ? (ses.slip ? 1.2 : -0.4) : miss ? 0.7 : ses.slip ? 1.6 : 0.15), onward);
     render();
   }
   const nearTo = (q, semi) => { let m = q.midi - q.semi + semi; if (m - q.midi > 6) m -= 12; if (q.midi - m > 6) m += 12; return m < 59 ? m + 12 : m; };
@@ -8453,37 +8623,37 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
       ses.shown = n; save();
       const g = newest();
       if (real() || !(g.ms && K.reach(g.ms, api.banner))) api.banner('New: ' + C().groupName(g));
-      intro(g, k.now() + 1.2);
+      intro(g, grid(k.now() + 1.2));
       return;
     }
-    ask(k.now() + 0.1);
+    soon(ask);
   }
   // the ways of the note just named (or of any tile, SLP.omit): what runs is held, and goes on when he closes them
   const waysOk = () => ses.on && (ses.phase === 'reveal' || (ses.phase === 'judge' && ses.told)) && !!ses.q && ses.q.semi != null;
   function ways() { if (waysOk()) { const q = ses.q; W().open({ ctx: q.kind, semi: q.semi, root: q.root, midi: q.midi, go: hold() }); } }
   function hold() {
     const was = ses.phase, q = ses.q;
-    A.stop(); k.clear(); k.ring('#clArc', 0); ses.phase = 'held'; ses.sing = false; render();
+    A.stop(); k.clear(); clearTimeout(win); B.end(); k.ring('#clArc', 0); ses.phase = 'held'; ses.sing = false; render();
     return () => {
       if (!ses.on || ses.phase !== 'held') return;
       if (was === 'reveal') onward();
       else if (was === 'judge') { ses.phase = was; ses.told = true; ses.lit = q.semi; render(); }
-      else if (was === 'sing' || (was === 'cue' && prefs.find)) sing(k.now() + 0.1);
-      else if (was === 'search') { ses.phase = was; again(k.now() + 0.1); }
-      else if (was === 'intro') { ses.left = PER; ask(k.now() + 0.1, { root: q.root, kind: q.kind }); }
-      else { ses.helped = true; listen(k.now() + 0.1); }
+      else if (was === 'sing' || (was === 'cue' && prefs.find)) sing(grid(k.now() + 0.1));
+      else if (was === 'search') { ses.phase = was; again(grid(k.now() + 0.1)); }
+      else if (was === 'intro') { ses.left = PER; ask(grid(k.now() + 0.1), { root: q.root, kind: q.kind }); }
+      else { ses.helped = true; listen(grid(k.now() + 0.1)); }
     };
   }
   function next() {
     if (!ses.on) { start(); return; }
-    if (ses.phase === 'answer') finish(null); else if (ses.phase === 'sing') heard(); else if (ses.phase === 'search') { k.clear(); SLP.fx.clear('#clPad'); tell(k.now() + 0.08, null, false, !ses.slip, ses.slip ? null : solutionOf(ses.q)); } else if (ses.phase === 'cue') { A.stop(); k.clear(); (prefs.find ? sing : listen)(k.now() + 0.1); } else if (ses.phase === 'intro') { A.stop(); ses.left = PER; ask(k.now() + 0.1, { root: ses.q.root, kind: ses.q.kind }); } else if (ses.phase === 'reveal') { A.stop(); k.clear(); onward(); }
+    if (ses.phase === 'answer') finish(null); else if (ses.phase === 'sing') heard(); else if (ses.phase === 'search') { k.clear(); SLP.fx.clear('#clPad'); tell(B.beat(k.now() + 0.08), null, false, !ses.slip, ses.slip ? null : solutionOf(ses.q)); } else if (ses.phase === 'cue') { A.stop(); k.clear(); (prefs.find ? sing : listen)(B.beat(k.now() + 0.1)); } else if (ses.phase === 'intro') { A.stop(); ses.left = PER; ask(B.beat(k.now() + 0.1), { root: ses.q.root, kind: ses.q.kind }); } else if (ses.phase === 'reveal') { A.stop(); k.clear(); if (B.on && open() <= ses.shown) ask(B.beat(k.now() + 0.08)); else onward(); }   // Next does not wait for the bar line, as in Name it
   }
   function replay() {
-    if (ses.on && ses.phase === 'search') { again(k.now() + 0.08); return; }
-    if (ses.on && ses.phase === 'judge' && ses.told) { k.sound([...under(ses.q, 0, 2.2), k.piano({ t: 0.03, midi: ses.q.midi, dur: 1.8 })], k.now() + 0.08); return; }
-    if (ses.on && ses.phase === 'answer') { listen(k.now() + 0.08); ses.answerT = k.now() + 2.1; }
+    if (ses.on && ses.phase === 'search') { again(B.beat(k.now() + 0.08)); return; }
+    if (ses.on && ses.phase === 'judge' && ses.told) { k.sound([...under(ses.q, 0, 2.2), k.piano({ t: 0.03, midi: ses.q.midi, dur: 1.8 })], B.beat(k.now() + 0.08)); return; }
+    if (ses.on && ses.phase === 'answer') { listen(B.beat(k.now() + 0.08)); ses.answerT = k.now() + 2.1; }
   }
-  function chord() { if (ses.on && ses.phase === 'sing') { sing(k.now() + 0.08); return; } if (ses.on && ses.phase === 'search') { k.sound(under(ses.q, 0, 2.6), k.now() + 0.08); return; } if (ses.on && ses.phase === 'answer') { k.sound(under(ses.q, 0, 2.6), k.now() + 0.08); ses.helped = true; } }
+  function chord() { if (ses.on && ses.phase === 'sing') { sing(B.beat(k.now() + 0.08)); return; } if (ses.on && ses.phase === 'search') { k.sound(under(ses.q, 0, 2.6), B.beat(k.now() + 0.08)); return; } if (ses.on && ses.phase === 'answer') { k.sound(under(ses.q, 0, 2.6), B.beat(k.now() + 0.08)); ses.helped = true; } }
   function key(e) {
     if (e.metaKey || e.ctrlKey) return false;
     const b = e.target && e.target.closest && e.target.closest('button');
@@ -9508,19 +9678,20 @@ button.tw { font: inherit; color: inherit; background: none; min-height: 30px; c
     SLP.fx.init({ engine, colourOf });
     SLP.pwa.init({ ctx: () => ctx, status });
     E().init({ status, engine, song: () => ({ grid: { chords: ['Bb7'] } }), isActive: () => ui.screen === 'play' && !ui.song && !ui.mel,
-      warm: true, keep: true, stings: true, deepRoot: true, ground: true, cue: true, green: true, real: SLP.real.tonal, voice: (e) => SLP.earPiano.voice(e),
+      warm: true, keep: true, stings: true, deepRoot: true, ground: true, cue: true, green: true, real: SLP.real.tonal, windowBars: () => Number(SLP.tweaks.get('bars')), walkPace: () => (SLP.tweaks.get('sol') === 'quick' ? 0.5 : 1), voice: (e) => SLP.earPiano.voice(e),
       onMilestone: (m) => banner(msText(m.id, m.text)),
       settingsOpen: () => ui.screen === 'settings',
       onRender: () => { renderPlayBits(); SLP.real.render(); SLP.fx.tonal(); SLP.omit.paint(); } });
     S6().init({ engine, banner, colourOf, onRender: () => renderPlayBits() });
     for (const x of MODS()) x.init({ engine, banner, colourOf, onRender: () => { renderPlayBits(); SLP.real.render(); SLP.omit.paint(); } });
     SLP.ways.init({ engine, colourOf });
+    SLP.tweaks.init({ changed: () => SLP.real.render() });
     SLP.omit.init({ refresh: renderAll, save: (s) => { E().setState(s); if (SLP.tonalSync && SLP.tonalSync.changed) SLP.tonalSync.changed(); } });
     if (ui.mel === 'melodies' || ui.mel === 'kelly') M().setMode(ui.mel);
     const ton = () => (E().exercise === 'keep' ? 'keep' : 'name'), CO = SLP.earColours, keyT = () => { const s = E().debug.ses, p = E().prefs, k = p.key === 'fixed' && !s.on ? T().keyPc(p.fixedKey) : null; return k == null ? s.keyPc : k; };
     SLP.real.init({ colourOf, here, starts: ['#tonStart', '#clStart', '#mlStart', '#etmStages'],
-      boards: [{ pad: '#tonPad', stage: ton, root: keyT, press: (m, d, hi) => E().answer(d, hi, m) }, { pad: '#clPad', stage: () => 'colours', root: () => CO.root, press: (m, d, hi) => CO.answer(d, hi, m) },
-        { pad: '#mlPad', stage: () => M().mode, root: () => M().root, full: () => M().full, press: (m, d, hi) => M().answer(d, hi, m) }],
+      boards: [{ pad: '#tonPad', stage: ton, root: keyT, told: () => E().debug.ses.phase === 'revealed', press: (m, d, hi) => E().answer(d, hi, m) }, { pad: '#clPad', stage: () => 'colours', root: () => CO.root, told: () => { const s = CO.debug.ses; return s.phase === 'reveal' || (s.phase === 'judge' && s.told); }, press: (m, d, hi) => CO.answer(d, hi, m) },
+        { pad: '#mlPad', stage: () => M().mode, root: () => M().root, full: () => M().full, told: () => ['reveal', 'missed', 'skipped', 'tell'].includes(M().debug.ses.phase), press: (m, d, hi) => M().answer(d, hi, m) }],
       switches: [{ btn: '#rkTon', title: '#tonMapH', stage: ton, changed: () => E().render() }, { btn: '#rkCl', title: '#clMapH', stage: () => 'colours', changed: CO.changed }, { btn: '#rkMl', title: '#mlMapH', stage: () => M().mode, changed: () => M().changed() }] });
     // Colours has its own screen since 2026-12-22: the old listening run is not opened here any more
     if (E().exercise === 'colours') { E().setPref('exercise', 'name'); if (!ui.song && !ui.mel) ui.mel = 'colours'; }
